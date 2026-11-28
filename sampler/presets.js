@@ -21,18 +21,21 @@ const SOPLO = { zonas: [{ baja: 0, alta: 127, raiz: 60, capas: [{ mod: {} }] }] 
 // lo que va debajo de todos los de soplo: el volumen como lo usan las pruebas de sonido
 const BASE_SOPLO = { vat: 30, vrt: 120, vvs: 0 };
 
+// (2026-11-28) La trutruka y el ñolkiñ de cañería, afinados con las melodías de las grabaciones
+// tocadas como las toca la caja (notas sueltas, fuerza 100): la trutruka con ataque de 5 ms y sin
+// golpe de lengua (antes las notas cortas no alcanzaban a sonar), el ñolkiñ con menos aliento.
 // Los de fábrica: el nombre (castellano, se traduce al mostrarlo), el instrumento y los
 // parámetros de la capa 1 que cambian (los demás quedan como vienen).
 export const FABRICA = [
   {
     nombre: 'Trutruka (cañería de agua y cacho de vaca)',
     inst: SOPLO,
-    capa1: { ...BASE_SOPLO, smt: 1, stb: 1, stn: 28, stf: -50, sgm: 1, sdc: 20, slh: 35, sdh: 90, sfh: 50, slb: 1, slg: 1, slt: 60, sai: 60, sru: 15, sgl: 30, srs: 30, svn: 20, vat: 30, vrt: 80, sds: 20, sdt: 300 },
+    capa1: { ...BASE_SOPLO, smt: 1, stb: 1, stn: 28, stf: -50, sgm: 1, sdc: 20, slh: 35, sdh: 90, sfh: 50, slb: 1, slg: 1, slt: 60, sai: 60, sru: 5, sgl: 0, srs: 30, svn: 20, vat: 5, vrt: 80, sds: 20, sdt: 300 },
   },
   {
     nombre: 'Ñolkiñ de cañería (gas y cacho de cabra)',
     inst: SOPLO,
-    capa1: { ...BASE_SOPLO, smt: 1, stb: 1, stn: 43, stf: -30, sgm: 1, slb: 1, ssn: 1, sdc: 10, slh: 18, sdh: 45, sfh: 60, slg: 1, slt: 80, sgl: 40, srs: 40, svn: 30, sai: 55, vat: 100, vrt: 80, sin: 18, siv: 6, sca: 30, sru: 100, sbo: 100 },
+    capa1: { ...BASE_SOPLO, smt: 1, stb: 1, stn: 43, stf: -30, sgm: 1, slb: 1, ssn: 1, sdc: 10, slh: 18, sdh: 45, sfh: 60, slg: 1, slt: 80, sgl: 0, srs: 40, svn: 30, sai: 65, vat: 60, vrt: 80, sin: 18, siv: 6, sca: 30, sru: 70, sbo: 100 },
   },
   {
     nombre: 'Ñolkiñ de tallo (con cono de hoja)',

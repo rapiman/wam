@@ -4168,12 +4168,12 @@ var FABRICA = [
   {
     nombre: "Trutruka (ca\xF1er\xEDa de agua y cacho de vaca)",
     inst: SOPLO,
-    capa1: { ...BASE_SOPLO, smt: 1, stb: 1, stn: 28, stf: -50, sgm: 1, sdc: 20, slh: 35, sdh: 90, sfh: 50, slb: 1, slg: 1, slt: 60, sai: 60, sru: 15, sgl: 30, srs: 30, svn: 20, vat: 30, vrt: 80, sds: 20, sdt: 300 }
+    capa1: { ...BASE_SOPLO, smt: 1, stb: 1, stn: 28, stf: -50, sgm: 1, sdc: 20, slh: 35, sdh: 90, sfh: 50, slb: 1, slg: 1, slt: 60, sai: 60, sru: 5, sgl: 0, srs: 30, svn: 20, vat: 5, vrt: 80, sds: 20, sdt: 300 }
   },
   {
     nombre: "\xD1olki\xF1 de ca\xF1er\xEDa (gas y cacho de cabra)",
     inst: SOPLO,
-    capa1: { ...BASE_SOPLO, smt: 1, stb: 1, stn: 43, stf: -30, sgm: 1, slb: 1, ssn: 1, sdc: 10, slh: 18, sdh: 45, sfh: 60, slg: 1, slt: 80, sgl: 40, srs: 40, svn: 30, sai: 55, vat: 100, vrt: 80, sin: 18, siv: 6, sca: 30, sru: 100, sbo: 100 }
+    capa1: { ...BASE_SOPLO, smt: 1, stb: 1, stn: 43, stf: -30, sgm: 1, slb: 1, ssn: 1, sdc: 10, slh: 18, sdh: 45, sfh: 60, slg: 1, slt: 80, sgl: 0, srs: 40, svn: 30, sai: 65, vat: 60, vrt: 80, sin: 18, siv: 6, sca: 30, sru: 70, sbo: 100 }
   },
   {
     nombre: "\xD1olki\xF1 de tallo (con cono de hoja)",
