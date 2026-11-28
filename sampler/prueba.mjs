@@ -547,4 +547,21 @@ function dB24() {
   a.ver('… y lo que no es un preset no se toma', desempaquetar({ formato: 'otro', estado: {} }) === null && desempaquetar(null) === null ? 1 : 0, 1, 0);
 }
 
+// 2026-11-28: mientras la nota se afirma, el largo del tubo cortado no salta de una solución a la
+// otra (antes saltaba ≈ 100 muestras y se oía un golpe de ruido en la trutruka)
+{
+  const e = estadoDeFabrica(FABRICA[0], N.PARAMS);
+  const p = {};
+  for (const [id, x] of Object.entries(e.parameterValues)) p[id] = x.value;
+  const L = correr(nuevo(e.inst.zonas, []), 0.5, [[0, 'on', 59, 100]], p).L;
+  let mx = 0, sum = 0, n = 0;
+  for (let i = Math.round(0.1 * FM); i < L.length; i++) {
+    const d = L[i] - 2 * L[i - 1] + L[i - 2];
+    mx = Math.max(mx, Math.abs(d));
+    sum += d * d;
+    n++;
+  }
+  a.ver('trutruka: sin golpes de ruido al afirmarse la nota (pico de la 2.ª diferencia / su RMS)', mx / Math.sqrt(sum / n) < 10 ? 1 : 0, 1, 0);
+}
+
 a.cerrar();

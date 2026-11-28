@@ -1851,12 +1851,13 @@ function nucleoSampler() {
     return { g0, p };
   };
   const fasePerdida = (p, th) => -Math.atan2(p * Math.sin(th), 1 - p * Math.cos(th));
-  const largoPara = (G, f, N0, fm, extra = 0) => {
+  const largoPara = (G, f, N0, fm, extra = 0, cerca = void 0) => {
     const th = 2 * Math.PI * f / fm;
     const [Rr, Ri] = respuestaCacho(G, th);
     const L = perdidas(G, Math.max(2, N0) * C_AIRE / fm, fm);
     const fi = Math.atan2(Ri, Rr) + fasePerdida(L.p, th) + Math.PI + extra;
-    let m = Math.round((2 * th * N0 - fi) / (2 * Math.PI));
+    const ref = cerca !== void 0 && Math.abs(cerca - N0) < 0.75 * Math.PI / th ? cerca : N0;
+    let m = Math.round((2 * th * ref - fi) / (2 * Math.PI));
     let N2 = (fi + 2 * Math.PI * m) / (2 * th);
     while (N2 < 2) N2 += Math.PI / th;
     return N2;
@@ -1881,7 +1882,7 @@ function nucleoSampler() {
     const d2 = dr * dr + di * di;
     return [(nr * dr + ni * di) / d2, (ni * dr - nr * di) / d2];
   };
-  const cortarTubo = (G, meta, k, paso, fL, aspira, fm, B = null, flujo = false) => {
+  const cortarTubo = (G, meta, k, paso, fL, aspira, fm, B = null, flujo = false, cerca = void 0) => {
     const N0 = fm / (2 * paso) - G.M;
     const th = 2 * Math.PI * meta / fm;
     const wL = 2 * Math.PI * Math.min(0.2 * fm, fL) / fm;
@@ -1891,7 +1892,7 @@ function nucleoSampler() {
     const fLab = -Math.atan2(-(a1 * Math.sin(th) + a2 * Math.sin(2 * th)), 1 + a1 * Math.cos(th) + a2 * Math.cos(2 * th));
     const resto = Math.pow(2, (flujo ? RESTO_FLUJO(k, aspira) : -(8 + 90 / (k * k)) + (aspira ? 65 : 0)) / 1200);
     const [hr, hi] = respBoq(B, 2 * Math.PI * meta * resto / fm);
-    return largoPara(G, meta * resto, N0, fm, -fLab + Math.atan2(hi, hr));
+    return largoPara(G, meta * resto, N0, fm, -fLab + Math.atan2(hi, hr), cerca);
   };
   const resonancias = (G, Nc, fm, B = null) => {
     const clave = `${Math.round(Nc * 100)}|${B ? Math.round(B.f) : 0}`;
@@ -2405,7 +2406,7 @@ function nucleoSampler() {
             if (cap.medMeta !== claveM || cap.medG !== G) {
               cap.medMeta = claveM;
               cap.medG = G;
-              cap.medN = cortarTubo(G, meta, k, paso2, fLm, M.aspira, fm, M.B, M.flujo);
+              cap.medN = cortarTubo(G, meta, k, paso2, fLm, M.aspira, fm, M.B, M.flujo, cap.medN);
             }
             M.Nc = cap.medN;
           }

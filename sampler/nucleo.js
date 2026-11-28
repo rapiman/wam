@@ -360,12 +360,18 @@ export function nucleoSampler() {
   const fasePerdida = (p, th) => -Math.atan2(p * Math.sin(th), 1 - p * Math.cos(th));
   // El largo del tubo recto (en muestras, cada sentido) para que una resonancia caiga en `f`,
   // el más cercano a `N0`.
-  const largoPara = (G, f, N0, fm, extra = 0) => {
+  // (2026-11-28) `cerca`: el largo que tenía hasta ahora. Las soluciones están separadas media
+  // onda; con el redondeo puro, cuando la cuenta caía cerca de la mitad el largo saltaba de una a
+  // otra (≈ 100 muestras) mientras la nota se afirmaba, y se oía un golpe de ruido (JP: «hay un
+  // ruido que no sé qué lo provoca», en la trutruka). Ahora se queda con la más cercana a la de
+  // antes mientras esa siga siendo una solución razonable (a menos de 3/4 de media onda de N0).
+  const largoPara = (G, f, N0, fm, extra = 0, cerca = undefined) => {
     const th = (2 * Math.PI * f) / fm;
     const [Rr, Ri] = respuestaCacho(G, th);
     const L = perdidas(G, (Math.max(2, N0) * C_AIRE) / fm, fm);
     const fi = Math.atan2(Ri, Rr) + fasePerdida(L.p, th) + Math.PI + extra;
-    let m = Math.round((2 * th * N0 - fi) / (2 * Math.PI));
+    const ref = cerca !== undefined && Math.abs(cerca - N0) < (0.75 * Math.PI) / th ? cerca : N0;
+    let m = Math.round((2 * th * ref - fi) / (2 * Math.PI));
     let N = (fi + 2 * Math.PI * m) / (2 * th);
     while (N < 2) N += Math.PI / th;
     return N;
@@ -398,7 +404,7 @@ export function nucleoSampler() {
   // separadas por `paso`; el labio afinado en `fL`): se suma la fase del resonador del labio y lo
   // que igual queda alto (medido: unas 8 centésimas, más en los armónicos bajos; aspirado, con el
   // labio abajo de la nota, unas 65 bajo).
-  const cortarTubo = (G, meta, k, paso, fL, aspira, fm, B = null, flujo = false) => {
+  const cortarTubo = (G, meta, k, paso, fL, aspira, fm, B = null, flujo = false, cerca = undefined) => {
     const N0 = fm / (2 * paso) - G.M;
     const th = (2 * Math.PI * meta) / fm;
     const wL = (2 * Math.PI * Math.min(0.2 * fm, fL)) / fm;
@@ -408,7 +414,7 @@ export function nucleoSampler() {
     const fLab = -Math.atan2(-(a1 * Math.sin(th) + a2 * Math.sin(2 * th)), 1 + a1 * Math.cos(th) + a2 * Math.cos(2 * th));
     const resto = Math.pow(2, (flujo ? RESTO_FLUJO(k, aspira) : -(8 + 90 / (k * k)) + (aspira ? 65 : 0)) / 1200);
     const [hr, hi] = respBoq(B, (2 * Math.PI * meta * resto) / fm);
-    return largoPara(G, meta * resto, N0, fm, -fLab + Math.atan2(hi, hr));
+    return largoPara(G, meta * resto, N0, fm, -fLab + Math.atan2(hi, hr), cerca);
   };
   // Las resonancias del tubo entero (picos de la impedancia en la boquilla), hasta 3 kHz.
   const resonancias = (G, Nc, fm, B = null) => {
@@ -1000,7 +1006,7 @@ export function nucleoSampler() {
             if (cap.medMeta !== claveM || cap.medG !== G) {
               cap.medMeta = claveM;
               cap.medG = G;
-              cap.medN = cortarTubo(G, meta, k, paso, fLm, M.aspira, fm, M.B, M.flujo);
+              cap.medN = cortarTubo(G, meta, k, paso, fLm, M.aspira, fm, M.B, M.flujo, cap.medN);
             }
             M.Nc = cap.medN;
           }
