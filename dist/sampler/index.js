@@ -2069,7 +2069,7 @@ function nucleoSampler() {
       l.b[l.i] = x;
       l.i = l.i + 1 & MAXL - 1;
     };
-    const nuevoSoplo = () => ({ a: lineaS(), b: lineaS(), j: lineaS(), k: lineaS(), lpA: 0, lpB: 0, dx: 0, dy: 0, y1: 0, y2: 0, z1: 0, cx: 0, gfase: 0, q1: 0, q2: 0, q3: 0, q4: 0, op: 0, uf: 0, ev: 0, m1: 0, m2: 0, m3: 0, m4: 0, nl: 0, nh: 0, na: 0, na1: [0, 0, 0, 0], na2: [0, 0, 0, 0], b1: [0, 0, 0, 0], b2: [0, 0, 0, 0], rl: [0, 0, 0, 0] });
+    const nuevoSoplo = () => ({ a: lineaS(), b: lineaS(), j: lineaS(), k: lineaS(), lpA: 0, lpB: 0, dx: 0, dy: 0, y1: 0, y2: 0, z1: 0, cx: 0, gfase: 0, q1: 0, q2: 0, q3: 0, q4: 0, op: 0, uf: 0, ev: 0, m1: 0, m2: 0, m3: 0, m4: 0, nl: 0, nh: 0, na: 0, pulA: 0.5, na1: [0, 0, 0, 0], na2: [0, 0, 0, 0], b1: [0, 0, 0, 0], b2: [0, 0, 0, 0], rl: [0, 0, 0, 0] });
     const CAL = [1.0195, 1.07, 1.009, 1.025];
     const CONTROL_DE = [null, "rueda", "aliento", "expresion", "presion"];
     const vivo = {};
@@ -2083,6 +2083,24 @@ function nucleoSampler() {
       const rn = azar();
       p *= M.resp * (1 + 1.5 * M.gp) * M.dip;
       p += (M.aspira ? st.na * 3.2 * 0.3 : rn) * (M.ruido * 0.12 + M.asp * 0.25) * p;
+      st.nl += M.nLp * (rn - st.nl);
+      st.nh += M.nHp * (st.nl - st.nh);
+      const nivelR = M.ruido * (1 + 1.5 * M.ruido) * 0.04 * M.env * (1 + 3 * M.gp);
+      let nb;
+      if (M.aspira) {
+        let u = (st.nl - st.nh) * (0.05 + 2.5 * st.pulA * st.pulA);
+        for (const [F, e] of [[M.nAH, st.na1], [M.nAL, st.na2]]) {
+          const o = F[0] * u + F[1] * e[0] + F[2] * e[1] - F[3] * e[2] - F[4] * e[3];
+          e[1] = e[0];
+          e[0] = u;
+          e[3] = e[2];
+          e[2] = o;
+          u = o;
+        }
+        st.na = u;
+        nb = u * 3.2;
+      } else nb = (st.nl - st.nh) * 2.2 * (0.3 + 1.4 * st.pulA);
+      const iny = nb * nivelR * 0.8;
       let pul = 0.5;
       let y;
       if (M.tipo === 0) {
@@ -2102,7 +2120,7 @@ function nucleoSampler() {
         if (x > 1) x = 1;
         else if (x < -1) x = -1;
         pul = Math.min(1, Math.abs(x));
-        x += 0.5 * z;
+        x += 0.5 * z + iny;
         ponerS(st.a, x);
         if (M.w2 > 0) ponerS(st.b, x);
         y = 0.3 * x;
@@ -2154,6 +2172,7 @@ function nucleoSampler() {
           st.m3 = o;
           z = o;
         }
+        z += iny;
         ponerS(st.a, M.med ? -z : z);
         if (M.med) {
           const G = M.G;
@@ -2213,7 +2232,7 @@ function nucleoSampler() {
         if (ca\u00F1a > 1) ca\u00F1a = 1;
         else if (ca\u00F1a < -1) ca\u00F1a = -1;
         pul = Math.abs(ca\u00F1a);
-        const q = p + pd * ca\u00F1a;
+        const q = p + pd * ca\u00F1a + iny;
         ponerS(st.a, q);
         const z = q - st.dx + 0.995 * st.dy;
         st.dx = q;
@@ -2229,28 +2248,14 @@ function nucleoSampler() {
         else if (ca\u00F1a < -1) ca\u00F1a = -1;
         pul = Math.abs(ca\u00F1a);
         ponerS(st.b, temp);
-        ponerS(st.a, p - pd * ca\u00F1a - temp);
+        ponerS(st.a, p - pd * ca\u00F1a - temp + iny);
         const z = ultimo - st.dx + 0.995 * st.dy;
         st.dx = ultimo;
         st.dy = z;
         y = 0.5 * z;
       }
-      st.nl += M.nLp * (rn - st.nl);
-      st.nh += M.nHp * (st.nl - st.nh);
-      let ru = (st.nl - st.nh) * 2.2 * M.ruido * (1 + 1.5 * M.ruido) * 0.04 * M.env * (1 + 3 * M.gp);
-      if (M.aspira) {
-        let u = (st.nl - st.nh) * (0.05 + 2.5 * pul * pul);
-        for (const [F, e] of [[M.nAH, st.na1], [M.nAL, st.na2]]) {
-          const o = F[0] * u + F[1] * e[0] + F[2] * e[1] - F[3] * e[2] - F[4] * e[3];
-          e[1] = e[0];
-          e[0] = u;
-          e[3] = e[2];
-          e[2] = o;
-          u = o;
-        }
-        st.na = u;
-        ru = u * 3.2 * M.ruido * (1 + 1.5 * M.ruido) * 0.04 * M.env * (1 + 3 * M.gp);
-      } else ru *= 0.3 + 1.4 * pul;
+      st.pulA = pul;
+      const ru = nb * nivelR * 0.2;
       let sal = y + ru;
       if (M.boca) {
         for (let j = 0; j < 2; j++) {
