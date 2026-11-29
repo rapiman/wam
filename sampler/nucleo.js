@@ -102,8 +102,8 @@ export function nucleoSampler() {
   const JET_ARRANQUE = 0.045;
   const JET_ABAJO = 2.0;
   const JET_CAIDA = 2.2;
-  const JET_CAIDA_FIN = 1.4;
-  const JET_CAIDA_T = 0.1;
+  const JET_CAIDA_FIN = 1.2;
+  const JET_CAIDA_T = 0.015;
   // cuánto del aire turbulento entra al chorro, y cuánto y qué tan seguido sube y baja (Hz)
   const JET_RUIDO = 13;
   const JET_RAFAGA = 1.2;
@@ -1146,7 +1146,9 @@ export function nucleoSampler() {
           const ev = cap.eV;
           if (ev && ev.fase >= 4 && nivel < 0.9 * ev.desde) {
             cap.jb = (cap.jb || 0) + CADA;
-            fj = Math.max(fj, JET_CAIDA_FIN + (JET_CAIDA - JET_CAIDA_FIN) * Math.exp(-cap.jb / (JET_CAIDA_T * fm)));
+            // (solo esta ley: con la de la presión, al bajar el soplo el chorro seguía alargándose y la de abajo
+            // quedaba ≈ 355–365 Hz, baja; la grabación 380)
+            fj = JET_CAIDA_FIN + (JET_CAIDA - JET_CAIDA_FIN) * Math.exp(-cap.jb / (JET_CAIDA_T * fm));
           } else cap.jb = 0;
           M.J *= fj;
           M.jk = 1 - Math.exp((-2 * Math.PI * JET_CORTE) / fm);
