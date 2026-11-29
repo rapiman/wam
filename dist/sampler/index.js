@@ -2892,6 +2892,8 @@ var TEXTOS = {
   "Partir de:": ["Start from:", "Partir de:", "Partir de :", "Abiapuntua:", "\u041D\u0430\u0447\u0430\u0442\u044C \u0441:", "\u5143\u306B\u3059\u308B:", "\uC2DC\uC791 \uBAA8\uC591:", "\u8D77\u59CB\u5F62\u72B6:", "\u0E40\u0E23\u0E34\u0E48\u0E21\u0E08\u0E32\u0E01:"],
   Saxo: ["Sax", "Sax", "Saxo", "Saxoa", "\u0421\u0430\u043A\u0441\u043E\u0444\u043E\u043D", "\u30B5\u30C3\u30AF\u30B9", "\uC0C9\uC18C\uD3F0", "\u8428\u514B\u65AF", "\u0E41\u0E0B\u0E47\u0E01\u0E42\u0E0B\u0E42\u0E1F\u0E19"],
   "Barrido sync": ["Sync sweep", "Varredura sync", "Balayage sync", "Sync ekorketa", "\u0421\u0438\u043D\u043A-\u0441\u0432\u0438\u043F", "\u30B7\u30F3\u30AF\u30B9\u30A4\u30FC\u30D7", "\uC2F1\uD06C \uC2A4\uC715", "\u540C\u6B65\u626B\u9891", "\u0E0B\u0E34\u0E07\u0E01\u0E4C\u0E2A\u0E27\u0E35\u0E1B"],
+  "Bombo tipo 808": ["808-style kick", "Bumbo tipo 808", "Grosse caisse type 808", "808 motako bonboa", "\u0411\u043E\u0447\u043A\u0430 \u0432 \u0441\u0442\u0438\u043B\u0435 808", "808\u98A8\u30AD\u30C3\u30AF", "808 \uC2A4\uD0C0\uC77C \uD0A5", "808 \u98CE\u683C\u5E95\u9F13", "\u0E01\u0E23\u0E30\u0E40\u0E14\u0E37\u0E48\u0E2D\u0E07\u0E41\u0E1A\u0E1A 808"],
+  "Bombo tipo 909": ["909-style kick", "Bumbo tipo 909", "Grosse caisse type 909", "909 motako bonboa", "\u0411\u043E\u0447\u043A\u0430 \u0432 \u0441\u0442\u0438\u043B\u0435 909", "909\u98A8\u30AD\u30C3\u30AF", "909 \uC2A4\uD0C0\uC77C \uD0A5", "909 \u98CE\u683C\u5E95\u9F13", "\u0E01\u0E23\u0E30\u0E40\u0E14\u0E37\u0E48\u0E2D\u0E07\u0E41\u0E1A\u0E1A 909"],
   Sync: ["Sync", "Sync", "Sync", "Sync", "\u0421\u0438\u043D\u0445\u0440.", "\u30B7\u30F3\u30AF", "\uC2F1\uD06C", "\u540C\u6B65", "\u0E0B\u0E34\u0E07\u0E01\u0E4C"],
   "Sync por la envolvente de altura": ["Sync by the pitch envelope", "Sync pela envolvente de altura", "Sync par l\u2019enveloppe de hauteur", "Sync tonu-inguratzailearen arabera", "\u0421\u0438\u043D\u0445\u0440. \u043E\u0442 \u043E\u0433\u0438\u0431\u0430\u044E\u0449\u0435\u0439 \u0432\u044B\u0441\u043E\u0442\u044B", "\u30D4\u30C3\u30C1\u30A8\u30F3\u30D9\u30ED\u30FC\u30D7\u306B\u3088\u308B\u30B7\u30F3\u30AF", "\uD53C\uCE58 \uC5D4\uBCA8\uB85C\uD504\uC5D0 \uB530\uB978 \uC2F1\uD06C", "\u7531\u97F3\u9AD8\u5305\u7EDC\u63A7\u5236\u540C\u6B65", "\u0E0B\u0E34\u0E07\u0E01\u0E4C\u0E15\u0E32\u0E21\u0E40\u0E2D\u0E19\u0E40\u0E27\u0E42\u0E25\u0E1B\u0E02\u0E2D\u0E07\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E40\u0E2A\u0E35\u0E22\u0E07"],
   "Sync por altura": ["Sync by pitch", "Sync por altura", "Sync par hauteur", "Sync tonuz", "\u0421\u0438\u043D\u0445\u0440. \u0432\u044B\u0441\u043E\u0442\u043E\u0439", "\u30D4\u30C3\u30C1\u3067\u30B7\u30F3\u30AF", "\uD53C\uCE58\uB85C \uC2F1\uD06C", "\u97F3\u9AD8\u540C\u6B65", "\u0E0B\u0E34\u0E07\u0E01\u0E4C\u0E15\u0E32\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E07"],
@@ -3529,7 +3531,9 @@ var FORMATO_ONDA = "pz-sampler-onda";
 var EN_CAJA_ONDA = "onda:";
 var TODO = (capas) => ({ zonas: [{ baja: 0, alta: 127, raiz: 60, capas }] });
 var osc = (forma, mas = {}) => ({ osc: { forma, ancho: 50 }, ...mas });
+var GOLPE = (capas) => ({ zonas: [{ baja: 0, alta: 127, raiz: 60, golpe: true, capas }] });
 var SENO = 0;
+var TRIANGULO = 1;
 var SIERRA = 2;
 var CUADRADA = 3;
 var FABRICA = [
@@ -3577,6 +3581,23 @@ var FABRICA = [
     inst: TODO([osc(SIERRA)]),
     capa1: { osy: 5, vat: 2, vdt: 300, vbp: 50, vst: 700, vsl: 25, vrt: 200 },
     general: { l1v: 7, l1p: 50, l1d: 5 }
+  },
+  {
+    // (2026-11-29, JP: «¿podemos crear un bombo como de las 808 sin sampler, o 909?», «dale con los
+    // bombos»): un seno que parte una octava arriba y cae a la nota en 45 ms, con cola larga. Es un
+    // golpe (soltar la tecla no lo corta) y va dos octavas abajo del teclado: el Do 4 suena en Do 2.
+    nombre: "Bombo tipo 808",
+    inst: GOLPE([osc(SENO, { afinar: -24 })]),
+    capa1: { pi: 12, pl0: 100, pal: 100, pat: 0.5, pdt: 45, vat: 1, vdt: 160, vbp: 55, vst: 750, vsl: 0, vvs: 40 }
+  },
+  {
+    // más corto y más duro: un triángulo que cae dos octavas en 60 ms, un chasquido de 8 ms encima
+    // (una cuadrada filtrada) y algo de distorsión
+    nombre: "Bombo tipo 909",
+    inst: GOLPE([osc(TRIANGULO, { afinar: -24 }), { osc: { forma: CUADRADA, ancho: 50 }, afinar: 7, gan: -9 }]),
+    capa1: { pi: 24, pl0: 100, pal: 100, pat: 0.5, pdt: 60, vat: 0.5, vdt: 90, vbp: 45, vst: 230, vsl: 0, vvs: 40 },
+    capa2: { vat: 0.5, vdt: 8, vbp: 0, vst: 5, vsl: 0, ft: 1, fc: 2500, fr: 5, vvs: 40 },
+    general: { dist: 8 }
   },
   {
     nombre: "Solista cuadrado",

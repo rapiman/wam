@@ -30,7 +30,9 @@ export const EN_CAJA_ONDA = 'onda:';
 // el soplo a rapiman/Neyen.)
 const TODO = (capas) => ({ zonas: [{ baja: 0, alta: 127, raiz: 60, capas }] });
 const osc = (forma, mas = {}) => ({ osc: { forma, ancho: 50 }, ...mas });
+const GOLPE = (capas) => ({ zonas: [{ baja: 0, alta: 127, raiz: 60, golpe: true, capas }] });
 const SENO = 0;
+const TRIANGULO = 1;
 const SIERRA = 2;
 const CUADRADA = 3;
 export const FABRICA = [
@@ -78,6 +80,23 @@ export const FABRICA = [
     inst: TODO([osc(SIERRA)]),
     capa1: { osy: 5, vat: 2, vdt: 300, vbp: 50, vst: 700, vsl: 25, vrt: 200 },
     general: { l1v: 7, l1p: 50, l1d: 5 },
+  },
+  {
+    // (2026-11-29, JP: «¿podemos crear un bombo como de las 808 sin sampler, o 909?», «dale con los
+    // bombos»): un seno que parte una octava arriba y cae a la nota en 45 ms, con cola larga. Es un
+    // golpe (soltar la tecla no lo corta) y va dos octavas abajo del teclado: el Do 4 suena en Do 2.
+    nombre: 'Bombo tipo 808',
+    inst: GOLPE([osc(SENO, { afinar: -24 })]),
+    capa1: { pi: 12, pl0: 100, pal: 100, pat: 0.5, pdt: 45, vat: 1, vdt: 160, vbp: 55, vst: 750, vsl: 0, vvs: 40 },
+  },
+  {
+    // más corto y más duro: un triángulo que cae dos octavas en 60 ms, un chasquido de 8 ms encima
+    // (una cuadrada filtrada) y algo de distorsión
+    nombre: 'Bombo tipo 909',
+    inst: GOLPE([osc(TRIANGULO, { afinar: -24 }), { osc: { forma: CUADRADA, ancho: 50 }, afinar: 7, gan: -9 }]),
+    capa1: { pi: 24, pl0: 100, pal: 100, pat: 0.5, pdt: 60, vat: 0.5, vdt: 90, vbp: 45, vst: 230, vsl: 0, vvs: 40 },
+    capa2: { vat: 0.5, vdt: 8, vbp: 0, vst: 5, vsl: 0, ft: 1, fc: 2500, fr: 5, vvs: 40 },
+    general: { dist: 8 },
   },
   {
     nombre: 'Solista cuadrado',

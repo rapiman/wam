@@ -36,6 +36,8 @@ const TEXTOS = {
   'Partir de:': ['Start from:', 'Partir de:', 'Partir de :', 'Abiapuntua:', 'Начать с:', '元にする:', '시작 모양:', '起始形状:', 'เริ่มจาก:'],
   Saxo: ['Sax', 'Sax', 'Saxo', 'Saxoa', 'Саксофон', 'サックス', '색소폰', '萨克斯', 'แซ็กโซโฟน'],
   'Barrido sync': ['Sync sweep', 'Varredura sync', 'Balayage sync', 'Sync ekorketa', 'Синк-свип', 'シンクスイープ', '싱크 스윕', '同步扫频', 'ซิงก์สวีป'],
+  'Bombo tipo 808': ['808-style kick', 'Bumbo tipo 808', 'Grosse caisse type 808', '808 motako bonboa', 'Бочка в стиле 808', '808風キック', '808 스타일 킥', '808 风格底鼓', 'กระเดื่องแบบ 808'],
+  'Bombo tipo 909': ['909-style kick', 'Bumbo tipo 909', 'Grosse caisse type 909', '909 motako bonboa', 'Бочка в стиле 909', '909風キック', '909 스타일 킥', '909 风格底鼓', 'กระเดื่องแบบ 909'],
   Sync: ['Sync', 'Sync', 'Sync', 'Sync', 'Синхр.', 'シンク', '싱크', '同步', 'ซิงก์'],
   'Sync por la envolvente de altura': ['Sync by the pitch envelope', 'Sync pela envolvente de altura', 'Sync par l’enveloppe de hauteur', 'Sync tonu-inguratzailearen arabera', 'Синхр. от огибающей высоты', 'ピッチエンベロープによるシンク', '피치 엔벨로프에 따른 싱크', '由音高包络控制同步', 'ซิงก์ตามเอนเวโลปของระดับเสียง'],
   'Sync por altura': ['Sync by pitch', 'Sync por altura', 'Sync par hauteur', 'Sync tonuz', 'Синхр. высотой', 'ピッチでシンク', '피치로 싱크', '音高同步', 'ซิงก์ตามเสียง'],
