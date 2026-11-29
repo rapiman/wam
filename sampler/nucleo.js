@@ -92,6 +92,8 @@ export function nucleoSampler() {
   // el vibrato del labio: cuánto angosta el aire por centésima (el volumen baja al subir la nota) y,
   // al tempo, cuántas vueltas por tiempo (negra) del anfitrión
   const VB_AIRE = 0.005;
+  const BISEL_BOCA = 7;
+  const JET_MAX = 2.4;
   const FIGURAS_VIBRATO = [['Libre', 0], ['1/4', 1], ['1/8', 2], ['1/8 tresillo', 3], ['1/16', 4], ['1/16 tresillo', 6], ['1/32', 8]];
   const CUERPOS = ['Madera', 'Campana', 'Caja'];
   const TRAMOS = [
@@ -188,6 +190,12 @@ export function nucleoSampler() {
         [
           { id: 'smt', nombre: 'Modelo', sub: 'sop1', tipo: 'choice', opciones: MODELOS, defecto: 0, min: 0, max: 2 },
           { id: 'sex', nombre: 'Extremo del tubo', corto: 'Extremo', sub: 'sop1', solo: [0], tipo: 'choice', opciones: ['Abierto', 'Cerrado'], defecto: 0, min: 0, max: 1 },
+          { id: 'sbm', nombre: 'Tubo del bisel', corto: 'Tubo', sub: 'sop1', solo: [0], tipo: 'choice', opciones: ['Sigue la nota', 'Con medidas'], defecto: 0, min: 0, max: 1 },
+          { id: 'sb1', nombre: 'Largo de arriba', corto: 'Largo arriba', sub: 'sop1', solo: [0], min: 1, max: 150, defecto: 9, unidad: 'cm', paso: 0.1, dec: 1 },
+          { id: 'sd1', nombre: 'Diámetro de arriba', corto: 'Diám. arriba', sub: 'sop1', solo: [0], min: 2, max: 40, defecto: 12, unidad: 'mm', paso: 0.1, dec: 1 },
+          { id: 'sb2', nombre: 'Largo de abajo', corto: 'Largo abajo', sub: 'sop1', solo: [0], min: 0, max: 150, defecto: 18, unidad: 'cm', paso: 0.1, dec: 1 },
+          { id: 'sd2', nombre: 'Diámetro de abajo', corto: 'Diám. abajo', sub: 'sop1', solo: [0], min: 2, max: 40, defecto: 8, unidad: 'mm', paso: 0.1, dec: 1 },
+          { id: 'sja', nombre: 'Soplo en diagonal', corto: 'Diagonal', sub: 'sop1', solo: [0], min: 0, max: 100, defecto: 0, unidad: '%', paso: 1 },
           { id: 'sfo', nombre: 'Tubo de la caña', corto: 'Tubo de la caña', sub: 'sop1', solo: [2], tipo: 'choice', opciones: ['Recto', 'Cónico'], defecto: 0, min: 0, max: 1 },
           { id: 'stb', nombre: 'Largo del tubo', corto: 'Largo', sub: 'sop1', solo: [1], tipo: 'choice', opciones: ['Sigue la nota', 'Fijo'], defecto: 0, min: 0, max: 1 },
           { id: 'stn', nombre: 'Nota del tubo', sub: 'sop1', solo: [1], nota: true, min: 24, max: 96, defecto: 36, paso: 1 },
@@ -677,7 +685,7 @@ export function nucleoSampler() {
       let pul = 0.5;
       let y;
       if (M.tipo === 0) {
-        st.lpA = (1 - M.ap) * leerS(st.a, M.N) + M.ap * st.lpA;
+        st.lpA = (1 - M.ap) * (M.bm ? leerS(st.bv || (st.bv = lineaS()), M.D1) : leerS(st.a, M.N)) + M.ap * st.lpA;
         let t = -st.lpA;
         if (M.w2 > 0) {
           st.lpB = (1 - M.ap) * leerS(st.b, M.N2) + M.ap * st.lpB;
@@ -689,14 +697,47 @@ export function nucleoSampler() {
         let pd = p - 0.5 * z;
         ponerS(st.j, pd);
         pd = leerS(st.j, M.J) * (1 + M.gri * 2);
-        let x = pd * (pd * pd - 1);
-        if (x > 1) x = 1;
+        // («Soplo en diagonal»: el chorro no pega justo en el filo sino corrido; la curva queda dispareja y
+        // salen los armónicos pares —JP: la pifilka «colocándola en diagonal agrega sonidos más armónicos»)
+        const pdo = pd + M.jo;
+        let x = pdo * (pdo * pdo - 1) - M.jo * (M.jo * M.jo - 1);
+        // (en el tubo con medidas el chorro se aplana de a poco: recortado en seco quedaba una onda
+        // cuadrada, «un pitido de Nintendo»)
+        if (M.bm) x = Math.tanh(x);
+        else if (x > 1) x = 1;
         else if (x < -1) x = -1;
         pul = Math.min(1, Math.abs(x));
         x += 0.5 * z + iny;
+        if (M.bm) {
+          // el tubo con medidas: lo que baja por el tramo de arriba llega a la juntura; lo que vuelve del
+          // tramo de abajo (rebotado en el fondo: igual si es cerrado, al revés si es abierto)
+          const t2 = st.t2 || (st.t2 = lineaS());
+          const aJ = leerS(st.a, M.D1);
+          let bJ;
+          if (M.D2 >= 1) bJ = (M.fondoCerrado ? 0.995 : -0.98) * leerS(t2, 2 * M.D2);
+          else bJ = M.fondoCerrado ? aJ : -aJ;
+          ponerS(t2, (1 + M.kj) * aJ - M.kj * bJ);
+          ponerS(st.bv, M.kj * aJ + (1 - M.kj) * bJ);
+        }
         ponerS(st.a, x);
         if (M.w2 > 0) ponerS(st.b, x);
         y = 0.3 * x;
+        if (M.bm) {
+          // lo que se oye: la presión en la boca del tubo (el chorro más lo que vuelve del tubo), no el
+          // chorro solo; menos lo que el chorro da quieto con esta presión (al irse el aire no queda desnivel)
+          const q0 = p + M.jo;
+          const x0 = Math.tanh(q0 * (q0 * q0 - 1) - M.jo * (M.jo * M.jo - 1));
+          y = 0.6 * (x - x0 + 0.8 * st.lpA);
+          // (dos pasos altos en ≈ 115 Hz: el tubo cerrado guarda una onda muy lenta que, al irse el aire,
+          // sonaba como un golpe grave; el tubo no tiene nada que decir tan abajo)
+          const yd = y - (st.ydx || 0) + 0.985 * (st.ydy || 0);
+          st.ydx = y;
+          st.ydy = yd;
+          const ye = yd - (st.yex || 0) + 0.985 * (st.yey || 0);
+          st.yex = yd;
+          st.yey = ye;
+          y = ye;
+        }
         // un tubo CERRADO da solo los armónicos impares: se le restan los pares con lo que sonó
         // medio período antes (así el modelo queda estable también en lo muy agudo, la pifilka)
         if (M.cerrado) {
@@ -1056,6 +1097,26 @@ export function nucleoSampler() {
         M.N2 = g.sdf > 0 ? N * Math.pow(2, g.sdf / 1200) : 0;
         M.w2 = g.sdf > 0 ? suave((a - g.sde / 100) / 0.15 + 0.5) : 0;
         M.pb = 0.6 + 0.8 * Math.min(1, a);
+        M.jo = 0.6 * (g.sja / 100);
+        // (2026-11-29) «Tubo del bisel: con medidas» (la pifilka de JP: 27 cm, los 9 de arriba de 1,2 cm y
+        // los de abajo más angostos, cerrada): dos tramos rectos con su juntura (la onda se refleja en el
+        // cambio de ancho) y el fondo cerrado o abierto; las resonancias salen de la forma. La tecla solo
+        // afina el chorro (con él se elige cuál resonancia suena). La boca alarga el tramo de arriba
+        // (corrección de la boca y de la ventana del bisel: ≈ 1,5 radios más un poco por la ventana)
+        M.bm = g.sbm >= 0.5;
+        if (M.bm) {
+          // (el chorro va más lento con menos presión: más largo en el tiempo; al empezar y al apagarse
+          // el soplo, el chorro lento elige la resonancia de abajo —la pifilka grabada parte en ≈ 387 Hz y,
+          // al irse el aire, cae a la octava de abajo—)
+          M.J *= Math.min(JET_MAX, 1 / Math.sqrt(Math.max(0.02, nivel)));
+          const r1 = g.sd1 / 2000;
+          const r2 = g.sd2 / 2000;
+          M.D1 = Math.max(1, ((g.sb1 / 100 + BISEL_BOCA * r1) / C_AIRE) * fm);
+          M.D2 = (g.sb2 / 100 / C_AIRE) * fm;
+          M.kj = (r1 * r1 - r2 * r2) / (r1 * r1 + r2 * r2);
+          M.cerrado = false;
+          M.fondoCerrado = g.sex >= 0.5;
+        }
       } else if (M.tipo === 1) {
         // los labios a la nota (con la embocadura y, sin «salto», subiendo con el aire)
         const labio = Math.pow(2, ((emb - 0.5) * 6 + (1 - salto) * 4 * Math.max(0, a - 0.5)) / 12);
@@ -1441,7 +1502,7 @@ export function nucleoSampler() {
 
     // Lo de cada capa (1, 2, 3) que dicen los parámetros, leído una vez por bloque. Los nombres
     // (`c1vat`…) se arman una sola vez: armarlos en cada bloque costaba más que el sonido.
-    const CLAVES = ['smt', 'sex', 'sfo', 'stb', 'stn', 'sgm', 'slm', 'slc', 'sdc', 'slh', 'sdh', 'sfh', 'spa', 'scb', 'shz', 'shf', 'sen', 'svu', 'ssn', 'slb', 'sbq', 'sbv', 'sbg', 'sbr', 'stf', 'sai', 'sem', 'sru', 'ssu', 'sds', 'sdt', 'sdx', 'slg', 'slt', 'sgl', 'srs', 'svn', 'sin', 'siv', 'stl', 'svb', 'svv', 'svq', 'svi', 'svs', 'sda', 'sdd', 'svl', 'ssl', 'sst', 'sdl', 'sdm', 'slp', 'ssa', 'sas', 'sgr', 'sgi', 'sap', 'sca', 'sbo', 'sf1', 'sf2', 'stc', 'sdf', 'sde', 'sfa', 'mhm', 'mhi', 'mhz', 'mrm', 'mrf', 'mrz', 'mcm', 'mct', 'mcy', 'niv', 'afi', 'vat', 'val', 'vdt', 'vbp', 'vst', 'vsl', 'vrt', 'vvs', 'vvt', 'vkt', 'ft', 'fc', 'fr', 'fi', 'fl0', 'fat', 'fal', 'fdt', 'fbp', 'fst', 'fsl', 'frt', 'frl', 'fvi', 'fvt', 'fkc', 'fkt', 'pi', 'pl0', 'pat', 'pal', 'pdt', 'prt', 'prl', 'pvi', 'pvt'];
+    const CLAVES = ['smt', 'sex', 'sbm', 'sb1', 'sd1', 'sb2', 'sd2', 'sja', 'sfo', 'stb', 'stn', 'sgm', 'slm', 'slc', 'sdc', 'slh', 'sdh', 'sfh', 'spa', 'scb', 'shz', 'shf', 'sen', 'svu', 'ssn', 'slb', 'sbq', 'sbv', 'sbg', 'sbr', 'stf', 'sai', 'sem', 'sru', 'ssu', 'sds', 'sdt', 'sdx', 'slg', 'slt', 'sgl', 'srs', 'svn', 'sin', 'siv', 'stl', 'svb', 'svv', 'svq', 'svi', 'svs', 'sda', 'sdd', 'svl', 'ssl', 'sst', 'sdl', 'sdm', 'slp', 'ssa', 'sas', 'sgr', 'sgi', 'sap', 'sca', 'sbo', 'sf1', 'sf2', 'stc', 'sdf', 'sde', 'sfa', 'mhm', 'mhi', 'mhz', 'mrm', 'mrf', 'mrz', 'mcm', 'mct', 'mcy', 'niv', 'afi', 'vat', 'val', 'vdt', 'vbp', 'vst', 'vsl', 'vrt', 'vvs', 'vvt', 'vkt', 'ft', 'fc', 'fr', 'fi', 'fl0', 'fat', 'fal', 'fdt', 'fbp', 'fst', 'fsl', 'frt', 'frl', 'fvi', 'fvt', 'fkc', 'fkt', 'pi', 'pl0', 'pat', 'pal', 'pdt', 'prt', 'prl', 'pvi', 'pvt'];
     for (const pre of ['vvp', 'vkp', 'fvp', 'fkp']) for (const L of 'ADSR') CLAVES.push(pre + L);
     const DEFECTO = {};
     for (const q of PARAMS) if (q.id.startsWith('c1')) DEFECTO[q.id.slice(2)] = q.defecto;

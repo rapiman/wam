@@ -1598,6 +1598,8 @@ function nucleoSampler() {
   const MODELOS = ["Bisel", "Labios", "Ca\xF1a"];
   const FUENTES_AIRE = ["Intensidad", "Rueda", "Aliento", "Expresi\xF3n", "Aftertouch"];
   const VB_AIRE = 5e-3;
+  const BISEL_BOCA = 7;
+  const JET_MAX = 2.4;
   const FIGURAS_VIBRATO = [["Libre", 0], ["1/4", 1], ["1/8", 2], ["1/8 tresillo", 3], ["1/16", 4], ["1/16 tresillo", 6], ["1/32", 8]];
   const CUERPOS = ["Madera", "Campana", "Caja"];
   const TRAMOS = [
@@ -1691,6 +1693,12 @@ function nucleoSampler() {
         [
           { id: "smt", nombre: "Modelo", sub: "sop1", tipo: "choice", opciones: MODELOS, defecto: 0, min: 0, max: 2 },
           { id: "sex", nombre: "Extremo del tubo", corto: "Extremo", sub: "sop1", solo: [0], tipo: "choice", opciones: ["Abierto", "Cerrado"], defecto: 0, min: 0, max: 1 },
+          { id: "sbm", nombre: "Tubo del bisel", corto: "Tubo", sub: "sop1", solo: [0], tipo: "choice", opciones: ["Sigue la nota", "Con medidas"], defecto: 0, min: 0, max: 1 },
+          { id: "sb1", nombre: "Largo de arriba", corto: "Largo arriba", sub: "sop1", solo: [0], min: 1, max: 150, defecto: 9, unidad: "cm", paso: 0.1, dec: 1 },
+          { id: "sd1", nombre: "Di\xE1metro de arriba", corto: "Di\xE1m. arriba", sub: "sop1", solo: [0], min: 2, max: 40, defecto: 12, unidad: "mm", paso: 0.1, dec: 1 },
+          { id: "sb2", nombre: "Largo de abajo", corto: "Largo abajo", sub: "sop1", solo: [0], min: 0, max: 150, defecto: 18, unidad: "cm", paso: 0.1, dec: 1 },
+          { id: "sd2", nombre: "Di\xE1metro de abajo", corto: "Di\xE1m. abajo", sub: "sop1", solo: [0], min: 2, max: 40, defecto: 8, unidad: "mm", paso: 0.1, dec: 1 },
+          { id: "sja", nombre: "Soplo en diagonal", corto: "Diagonal", sub: "sop1", solo: [0], min: 0, max: 100, defecto: 0, unidad: "%", paso: 1 },
           { id: "sfo", nombre: "Tubo de la ca\xF1a", corto: "Tubo de la ca\xF1a", sub: "sop1", solo: [2], tipo: "choice", opciones: ["Recto", "C\xF3nico"], defecto: 0, min: 0, max: 1 },
           { id: "stb", nombre: "Largo del tubo", corto: "Largo", sub: "sop1", solo: [1], tipo: "choice", opciones: ["Sigue la nota", "Fijo"], defecto: 0, min: 0, max: 1 },
           { id: "stn", nombre: "Nota del tubo", sub: "sop1", solo: [1], nota: true, min: 24, max: 96, defecto: 36, paso: 1 },
@@ -2124,7 +2132,7 @@ function nucleoSampler() {
       let pul = 0.5;
       let y;
       if (M.tipo === 0) {
-        st.lpA = (1 - M.ap) * leerS(st.a, M.N) + M.ap * st.lpA;
+        st.lpA = (1 - M.ap) * (M.bm ? leerS(st.bv || (st.bv = lineaS()), M.D1) : leerS(st.a, M.N)) + M.ap * st.lpA;
         let t2 = -st.lpA;
         if (M.w2 > 0) {
           st.lpB = (1 - M.ap) * leerS(st.b, M.N2) + M.ap * st.lpB;
@@ -2136,14 +2144,37 @@ function nucleoSampler() {
         let pd = p - 0.5 * z;
         ponerS(st.j, pd);
         pd = leerS(st.j, M.J) * (1 + M.gri * 2);
-        let x = pd * (pd * pd - 1);
-        if (x > 1) x = 1;
+        const pdo = pd + M.jo;
+        let x = pdo * (pdo * pdo - 1) - M.jo * (M.jo * M.jo - 1);
+        if (M.bm) x = Math.tanh(x);
+        else if (x > 1) x = 1;
         else if (x < -1) x = -1;
         pul = Math.min(1, Math.abs(x));
         x += 0.5 * z + iny;
+        if (M.bm) {
+          const t22 = st.t2 || (st.t2 = lineaS());
+          const aJ = leerS(st.a, M.D1);
+          let bJ;
+          if (M.D2 >= 1) bJ = (M.fondoCerrado ? 0.995 : -0.98) * leerS(t22, 2 * M.D2);
+          else bJ = M.fondoCerrado ? aJ : -aJ;
+          ponerS(t22, (1 + M.kj) * aJ - M.kj * bJ);
+          ponerS(st.bv, M.kj * aJ + (1 - M.kj) * bJ);
+        }
         ponerS(st.a, x);
         if (M.w2 > 0) ponerS(st.b, x);
         y = 0.3 * x;
+        if (M.bm) {
+          const q0 = p + M.jo;
+          const x0 = Math.tanh(q0 * (q0 * q0 - 1) - M.jo * (M.jo * M.jo - 1));
+          y = 0.6 * (x - x0 + 0.8 * st.lpA);
+          const yd = y - (st.ydx || 0) + 0.985 * (st.ydy || 0);
+          st.ydx = y;
+          st.ydy = yd;
+          const ye = yd - (st.yex || 0) + 0.985 * (st.yey || 0);
+          st.yex = yd;
+          st.yey = ye;
+          y = ye;
+        }
         if (M.cerrado) {
           ponerS(st.k, y);
           y = 0.7 * (y - leerS(st.k, M.medio));
@@ -2442,6 +2473,18 @@ function nucleoSampler() {
         M.N2 = g.sdf > 0 ? N2 * Math.pow(2, g.sdf / 1200) : 0;
         M.w2 = g.sdf > 0 ? suave((a - g.sde / 100) / 0.15 + 0.5) : 0;
         M.pb = 0.6 + 0.8 * Math.min(1, a);
+        M.jo = 0.6 * (g.sja / 100);
+        M.bm = g.sbm >= 0.5;
+        if (M.bm) {
+          M.J *= Math.min(JET_MAX, 1 / Math.sqrt(Math.max(0.02, nivel2)));
+          const r1 = g.sd1 / 2e3;
+          const r2 = g.sd2 / 2e3;
+          M.D1 = Math.max(1, (g.sb1 / 100 + BISEL_BOCA * r1) / C_AIRE * fm);
+          M.D2 = g.sb2 / 100 / C_AIRE * fm;
+          M.kj = (r1 * r1 - r2 * r2) / (r1 * r1 + r2 * r2);
+          M.cerrado = false;
+          M.fondoCerrado = g.sex >= 0.5;
+        }
       } else if (M.tipo === 1) {
         const labio = Math.pow(2, ((emb - 0.5) * 6 + (1 - salto) * 4 * Math.max(0, a - 0.5)) / 12);
         let fL;
@@ -2763,7 +2806,7 @@ function nucleoSampler() {
       if (k === 3) return 2 * ph - 1;
       return l.azar;
     };
-    const CLAVES = ["smt", "sex", "sfo", "stb", "stn", "sgm", "slm", "slc", "sdc", "slh", "sdh", "sfh", "spa", "scb", "shz", "shf", "sen", "svu", "ssn", "slb", "sbq", "sbv", "sbg", "sbr", "stf", "sai", "sem", "sru", "ssu", "sds", "sdt", "sdx", "slg", "slt", "sgl", "srs", "svn", "sin", "siv", "stl", "svb", "svv", "svq", "svi", "svs", "sda", "sdd", "svl", "ssl", "sst", "sdl", "sdm", "slp", "ssa", "sas", "sgr", "sgi", "sap", "sca", "sbo", "sf1", "sf2", "stc", "sdf", "sde", "sfa", "mhm", "mhi", "mhz", "mrm", "mrf", "mrz", "mcm", "mct", "mcy", "niv", "afi", "vat", "val", "vdt", "vbp", "vst", "vsl", "vrt", "vvs", "vvt", "vkt", "ft", "fc", "fr", "fi", "fl0", "fat", "fal", "fdt", "fbp", "fst", "fsl", "frt", "frl", "fvi", "fvt", "fkc", "fkt", "pi", "pl0", "pat", "pal", "pdt", "prt", "prl", "pvi", "pvt"];
+    const CLAVES = ["smt", "sex", "sbm", "sb1", "sd1", "sb2", "sd2", "sja", "sfo", "stb", "stn", "sgm", "slm", "slc", "sdc", "slh", "sdh", "sfh", "spa", "scb", "shz", "shf", "sen", "svu", "ssn", "slb", "sbq", "sbv", "sbg", "sbr", "stf", "sai", "sem", "sru", "ssu", "sds", "sdt", "sdx", "slg", "slt", "sgl", "srs", "svn", "sin", "siv", "stl", "svb", "svv", "svq", "svi", "svs", "sda", "sdd", "svl", "ssl", "sst", "sdl", "sdm", "slp", "ssa", "sas", "sgr", "sgi", "sap", "sca", "sbo", "sf1", "sf2", "stc", "sdf", "sde", "sfa", "mhm", "mhi", "mhz", "mrm", "mrf", "mrz", "mcm", "mct", "mcy", "niv", "afi", "vat", "val", "vdt", "vbp", "vst", "vsl", "vrt", "vvs", "vvt", "vkt", "ft", "fc", "fr", "fi", "fl0", "fat", "fal", "fdt", "fbp", "fst", "fsl", "frt", "frl", "fvi", "fvt", "fkc", "fkt", "pi", "pl0", "pat", "pal", "pdt", "prt", "prl", "pvi", "pvt"];
     for (const pre of ["vvp", "vkp", "fvp", "fkp"]) for (const L of "ADSR") CLAVES.push(pre + L);
     const DEFECTO = {};
     for (const q of PARAMS) if (q.id.startsWith("c1")) DEFECTO[q.id.slice(2)] = q.defecto;
@@ -3821,6 +3864,18 @@ var TEXTOS = {
   "Resonancia de la pared": ["Wall resonance", "Resson\xE2ncia da parede", "R\xE9sonance de la paroi", "Hormaren erresonantzia", "\u0420\u0435\u0437\u043E\u043D\u0430\u043D\u0441 \u0441\u0442\u0435\u043D\u043A\u0438", "\u58C1\u306E\u5171\u9CF4", "\uBCBD \uACF5\uBA85", "\u7BA1\u58C1\u5171\u9E23", "\u0E40\u0E23\u0E42\u0E0B\u0E41\u0E19\u0E19\u0E0B\u0E4C\u0E02\u0E2D\u0E07\u0E1C\u0E19\u0E31\u0E07"],
   "Res. pared": ["Wall res.", "Res. parede", "R\xE9s. paroi", "Horma erres.", "\u0420\u0435\u0437. \u0441\u0442\u0435\u043D\u043A\u0438", "\u58C1\u306E\u5171\u9CF4", "\uBCBD \uACF5\uBA85", "\u58C1\u5171\u9E23", "\u0E40\u0E23\u0E42\u0E0B\u0E2F \u0E1C\u0E19\u0E31\u0E07"],
   "Se desinfla desde": ["Deflates from", "Murcha a partir de", "Se d\xE9gonfle \xE0 partir de", "Hemendik aurrera puzgabetzen da", "\u0421\u0434\u0443\u0432\u0430\u0435\u0442\u0441\u044F \u043E\u0442", "\u3057\u307C\u307F\u59CB\u3081\u308B\u9577\u3055", "\uBC14\uB78C \uBE60\uC9C0\uB294 \uAE38\uC774", "\u6CC4\u6C14\u8D77\u59CB\u957F\u5EA6", "\u0E22\u0E38\u0E1A\u0E15\u0E31\u0E49\u0E07\u0E41\u0E15\u0E48"],
+  "Tubo del bisel": ["Edge-tone tube", "Tubo do bisel", "Tube du biseau", "Ahokoaren hodia", "\u0422\u0440\u0443\u0431\u043A\u0430 \u0441\u0432\u0438\u0441\u0442\u043A\u0430", "\u30A8\u30C3\u30B8\u306E\u30C1\u30E5\u30FC\u30D6", "\uC5D0\uC9C0 \uAD00", "\u8FB9\u68F1\u7BA1", "\u0E17\u0E48\u0E2D\u0E02\u0E2D\u0E07\u0E1B\u0E32\u0E01\u0E40\u0E1B\u0E48\u0E32"],
+  "Largo de arriba": ["Upper length", "Comprimento de cima", "Longueur du haut", "Goiko luzera", "\u0414\u043B\u0438\u043D\u0430 \u0432\u0435\u0440\u0445\u043D\u0435\u0439 \u0447\u0430\u0441\u0442\u0438", "\u4E0A\u306E\u9577\u3055", "\uC704\uCABD \uAE38\uC774", "\u4E0A\u6BB5\u957F\u5EA6", "\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E2A\u0E48\u0E27\u0E19\u0E1A\u0E19"],
+  "Largo arriba": ["Upper len.", "Compr. cima", "Long. haut", "Goiko luz.", "\u0414\u043B\u0438\u043D\u0430 \u0432\u0435\u0440\u0445", "\u4E0A\u306E\u9577\u3055", "\uC704 \uAE38\uC774", "\u4E0A\u6BB5\u957F", "\u0E22\u0E32\u0E27\u0E1A\u0E19"],
+  "Di\xE1metro de arriba": ["Upper diameter", "Di\xE2metro de cima", "Diam\xE8tre du haut", "Goiko diametroa", "\u0414\u0438\u0430\u043C\u0435\u0442\u0440 \u0432\u0435\u0440\u0445\u043D\u0435\u0439 \u0447\u0430\u0441\u0442\u0438", "\u4E0A\u306E\u76F4\u5F84", "\uC704\uCABD \uC9C0\uB984", "\u4E0A\u6BB5\u76F4\u5F84", "\u0E40\u0E2A\u0E49\u0E19\u0E1C\u0E48\u0E32\u0E19\u0E28\u0E39\u0E19\u0E22\u0E4C\u0E01\u0E25\u0E32\u0E07\u0E2A\u0E48\u0E27\u0E19\u0E1A\u0E19"],
+  "Di\xE1m. arriba": ["Upper diam.", "Di\xE2m. cima", "Diam. haut", "Goiko diam.", "\u0414\u0438\u0430\u043C. \u0432\u0435\u0440\u0445", "\u4E0A\u306E\u76F4\u5F84", "\uC704 \uC9C0\uB984", "\u4E0A\u6BB5\u5F84", "\u0E1C\u0E48\u0E32\u0E19\u0E28\u0E01. \u0E1A\u0E19"],
+  "Largo de abajo": ["Lower length", "Comprimento de baixo", "Longueur du bas", "Beheko luzera", "\u0414\u043B\u0438\u043D\u0430 \u043D\u0438\u0436\u043D\u0435\u0439 \u0447\u0430\u0441\u0442\u0438", "\u4E0B\u306E\u9577\u3055", "\uC544\uB798\uCABD \uAE38\uC774", "\u4E0B\u6BB5\u957F\u5EA6", "\u0E04\u0E27\u0E32\u0E21\u0E22\u0E32\u0E27\u0E2A\u0E48\u0E27\u0E19\u0E25\u0E48\u0E32\u0E07"],
+  "Largo abajo": ["Lower len.", "Compr. baixo", "Long. bas", "Beheko luz.", "\u0414\u043B\u0438\u043D\u0430 \u043D\u0438\u0437", "\u4E0B\u306E\u9577\u3055", "\uC544\uB798 \uAE38\uC774", "\u4E0B\u6BB5\u957F", "\u0E22\u0E32\u0E27\u0E25\u0E48\u0E32\u0E07"],
+  "Di\xE1metro de abajo": ["Lower diameter", "Di\xE2metro de baixo", "Diam\xE8tre du bas", "Beheko diametroa", "\u0414\u0438\u0430\u043C\u0435\u0442\u0440 \u043D\u0438\u0436\u043D\u0435\u0439 \u0447\u0430\u0441\u0442\u0438", "\u4E0B\u306E\u76F4\u5F84", "\uC544\uB798\uCABD \uC9C0\uB984", "\u4E0B\u6BB5\u76F4\u5F84", "\u0E40\u0E2A\u0E49\u0E19\u0E1C\u0E48\u0E32\u0E19\u0E28\u0E39\u0E19\u0E22\u0E4C\u0E01\u0E25\u0E32\u0E07\u0E2A\u0E48\u0E27\u0E19\u0E25\u0E48\u0E32\u0E07"],
+  "Di\xE1m. abajo": ["Lower diam.", "Di\xE2m. baixo", "Diam. bas", "Beheko diam.", "\u0414\u0438\u0430\u043C. \u043D\u0438\u0437", "\u4E0B\u306E\u76F4\u5F84", "\uC544\uB798 \uC9C0\uB984", "\u4E0B\u6BB5\u5F84", "\u0E1C\u0E48\u0E32\u0E19\u0E28\u0E01. \u0E25\u0E48\u0E32\u0E07"],
+  "Soplo en diagonal": ["Diagonal blowing", "Sopro na diagonal", "Souffle en diagonale", "Zeharka putz egitea", "\u0412\u0434\u0443\u0432\u0430\u043D\u0438\u0435 \u043F\u043E\u0434 \u0443\u0433\u043B\u043E\u043C", "\u659C\u3081\u306E\u5439\u304D\u8FBC\u307F", "\uBE44\uC2A4\uB4EC\uD788 \uBD88\uAE30", "\u659C\u5439", "\u0E40\u0E1B\u0E48\u0E32\u0E40\u0E09\u0E35\u0E22\u0E07"],
+  Diagonal: ["Diagonal", "Diagonal", "Diagonale", "Zeharka", "\u041F\u043E\u0434 \u0443\u0433\u043B\u043E\u043C", "\u659C\u3081", "\uBE44\uC2A4\uB4EC\uD788", "\u659C\u5439", "\u0E40\u0E09\u0E35\u0E22\u0E07"],
+  "Pifilka de madera": ["Wooden pifilka", "Pifilka de madeira", "Pifilka en bois", "Egurrezko pifilka", "\u0414\u0435\u0440\u0435\u0432\u044F\u043D\u043D\u0430\u044F \u043F\u0438\u0444\u0438\u043B\u044C\u043A\u0430", "\u6728\u88FD\u306E\u30D4\u30D5\u30A3\u30EB\u30AB", "\uB098\uBB34 \uD53C\uD544\uCE74", "\u6728\u5236\u76AE\u83F2\u5C14\u5361", "\u0E1B\u0E34\u0E1F\u0E34\u0E25\u0E01\u0E32\u0E44\u0E21\u0E49"],
   "Temblor del labio": ["Lip tremble", "Tremor do l\xE1bio", "Tremblement des l\xE8vres", "Ezpainaren dardara", "\u0414\u0440\u043E\u0436\u0430\u043D\u0438\u0435 \u0433\u0443\u0431", "\u5507\u306E\u9707\u3048", "\uC785\uC220 \uB5A8\uB9BC", "\u5634\u5507\u98A4\u52A8", "\u0E23\u0E34\u0E21\u0E1D\u0E35\u0E1B\u0E32\u0E01\u0E2A\u0E31\u0E48\u0E19"],
   Temblor: ["Tremble", "Tremor", "Tremblement", "Dardara", "\u0414\u0440\u043E\u0436\u0430\u043D\u0438\u0435", "\u9707\u3048", "\uB5A8\uB9BC", "\u98A4\u52A8", "\u0E2A\u0E31\u0E48\u0E19"],
   "Cacho blando": ["Soft horn", "Chifre macio", "Pavillon souple", "Adar biguna", "\u041C\u044F\u0433\u043A\u0438\u0439 \u0440\u0430\u0441\u0442\u0440\u0443\u0431", "\u67D4\u3089\u304B\u3044\u89D2", "\uBD80\uB4DC\uB7EC\uC6B4 \uBFD4", "\u8F6F\u5587\u53ED\u53E3", "\u0E1B\u0E32\u0E01\u0E41\u0E15\u0E23\u0E19\u0E38\u0E48\u0E21"],
@@ -4349,6 +4404,13 @@ var FABRICA = [
     nombre: "\xD1olki\xF1 de tallo (con cono de hoja)",
     inst: SOPLO,
     capa1: { ...BASE_SOPLO, smt: 1, stb: 1, sgm: 1, slm: 1, slc: 149, sdc: 20, slh: 20, sdh: 80, sfh: 0, spa: 30, scb: 50, ssn: 1, slb: 1, sgl: 40, srs: 0, svn: 30, sai: 75, vrt: 80, sin: 15, siv: 2.5, sru: 0, sbo: 40, sca: 100, vat: 160, stc: 6, slg: 1, slt: 40, svb: 70, svv: 13, svi: 100, svs: 85, ssl: 400, sst: 30, sdl: 500, sda: 120, sdd: 2, shz: 1 }
+  },
+  {
+    // (2026-11-29) la pifilka de madera de JP: 27 cm, los 9 de arriba de 12 mm y los de abajo de ≈ 8 mm,
+    // cerrada; suena en la 2.ª resonancia (≈ 770 Hz con la tecla Sol 5), como la grabación
+    nombre: "Pifilka de madera",
+    inst: SOPLO,
+    capa1: { ...BASE_SOPLO, smt: 0, sex: 1, sbm: 1, sb1: 9, sd1: 12, sb2: 18, sd2: 8, sai: 40, sap: 60, sru: 15, srs: 15, svn: 40, sin: 8, siv: 9, vat: 30, vrt: 90 }
   }
 ];
 function estadoDeFabrica(P, params) {
@@ -5180,7 +5242,7 @@ function crearCaratula(nodo) {
   const CARPETAS = [
     ["facil", "F\xE1cil", () => [marco(hojas.general, titulo(t("Filtro")), moldeado.crearGrupo(["ft", "fc", "fr", "fi"]))]],
     ["fuente", "Fuente", () => [ayuda, marcoTec, filaZona, filaCapas, filaDir, marcoOnda, filaTajadas, filaCapa, filaEstirar, filaCapaFuente]],
-    ["soplo", "Soplo", () => [marco(el("div", `color:${v("tinta2")};font-size:11px;`, t("Para una capa con la fuente \xABSoplo\xBB: el modelo del tubo y c\xF3mo se toca. La envolvente de Volumen es el soplo.")), titulo(t("Tubo")), moldeado.crearGrupo(["smt", "sex", "sfo", "stb", "stn", "stf"]), titulo(t("Medidas del tubo")), moldeado.crearGrupo(["sgm", "slm", "slc", "sdc", "ssn"]), moldeado.crearGrupo(["slh", "sdh", "sfh", "spa", "scb", "shz", "shf", "sen", "svu"]), moldeado.crearGrupo(["slb", "sbq", "sbv", "sbg", "sbr"]), filaMateriales, titulo(t("Interpretaci\xF3n")), moldeado.crearGrupo(["sai", "sem", "sru", "ssu", "ssa", "sas", "sgr", "slp"]), moldeado.crearGrupo(["slg", "slt", "sgl", "srs", "svn"]), moldeado.crearGrupo(["sgi", "sap", "sca", "stc", "sdf", "sde", "sfa"]), moldeado.crearGrupo(["sbo", "sf1", "sf2"]), titulo(t("Desv\xEDo de la nota")), moldeado.crearGrupo(["sds", "sdt", "sdx", "sin", "siv", "stl"]), moldeado.crearGrupo(["svb", "svv", "svq", "svi", "svs", "svl"]), moldeado.crearGrupo(["ssl", "sst", "sdl", "sdm", "sda", "sdd"]))]],
+    ["soplo", "Soplo", () => [marco(el("div", `color:${v("tinta2")};font-size:11px;`, t("Para una capa con la fuente \xABSoplo\xBB: el modelo del tubo y c\xF3mo se toca. La envolvente de Volumen es el soplo.")), titulo(t("Tubo")), moldeado.crearGrupo(["smt", "sex", "sfo", "stb", "stn", "stf"]), moldeado.crearGrupo(["sbm", "sb1", "sd1", "sb2", "sd2", "sja"]), titulo(t("Medidas del tubo")), moldeado.crearGrupo(["sgm", "slm", "slc", "sdc", "ssn"]), moldeado.crearGrupo(["slh", "sdh", "sfh", "spa", "scb", "shz", "shf", "sen", "svu"]), moldeado.crearGrupo(["slb", "sbq", "sbv", "sbg", "sbr"]), filaMateriales, titulo(t("Interpretaci\xF3n")), moldeado.crearGrupo(["sai", "sem", "sru", "ssu", "ssa", "sas", "sgr", "slp"]), moldeado.crearGrupo(["slg", "slt", "sgl", "srs", "svn"]), moldeado.crearGrupo(["sgi", "sap", "sca", "stc", "sdf", "sde", "sfa"]), moldeado.crearGrupo(["sbo", "sf1", "sf2"]), titulo(t("Desv\xEDo de la nota")), moldeado.crearGrupo(["sds", "sdt", "sdx", "sin", "siv", "stl"]), moldeado.crearGrupo(["svb", "svv", "svq", "svi", "svs", "svl"]), moldeado.crearGrupo(["ssl", "sst", "sdl", "sdm", "sda", "sdd"]))]],
     ["filtro", "Filtro", () => (moldeado.ponerHoja("fil"), [moldeado.el])],
     ["volumen", "Volumen", () => (moldeado.ponerHoja("vol"), [moldeado.el])],
     ["altura", "Altura", () => (moldeado.ponerHoja("alt"), [moldeado.el])],

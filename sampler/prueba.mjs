@@ -596,4 +596,26 @@ function dB24() {
   a.ver('… y a 180', vuelta(180), 6, 0.7);
 }
 
+// 2026-11-29: la pifilka de madera (bisel con tubo con medidas: 9 cm de 12 mm + 18 cm de 8 mm, cerrada)
+// suena en la 2.ª resonancia del tubo, ≈ 770 Hz como la grabación de JP, con la tecla Sol 5
+{
+  const e = estadoDeFabrica(FABRICA.find((P) => P.nombre === 'Pifilka de madera'), N.PARAMS);
+  const p = {};
+  for (const [id, x] of Object.entries(e.parameterValues)) p[id] = x.value;
+  const L = correr(nuevo(e.inst.zonas, []), 0.6, [[0, 'on', 79, 100]], p).L;
+  const s = L.subarray(Math.round(0.2 * FM), Math.round(0.5 * FM));
+  let mejor = 0, fMejor = 0;
+  for (let f = 300; f <= 1200; f += 2) {
+    let re = 0, im = 0;
+    for (let i = 0; i < s.length; i++) {
+      const w = (2 * Math.PI * f * i) / FM;
+      re += s[i] * Math.cos(w);
+      im += s[i] * Math.sin(w);
+    }
+    const m = re * re + im * im;
+    if (m > mejor) { mejor = m; fMejor = f; }
+  }
+  a.ver('pifilka de madera: la nota (Hz)', fMejor, 768, 20);
+}
+
 a.cerrar();

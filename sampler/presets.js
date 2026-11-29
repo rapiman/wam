@@ -56,6 +56,13 @@ export const FABRICA = [
     inst: SOPLO,
     capa1: { ...BASE_SOPLO, smt: 1, stb: 1, sgm: 1, slm: 1, slc: 149, sdc: 20, slh: 20, sdh: 80, sfh: 0, spa: 30, scb: 50, ssn: 1, slb: 1, sgl: 40, srs: 0, svn: 30, sai: 75, vrt: 80, sin: 15, siv: 2.5, sru: 0, sbo: 40, sca: 100, vat: 160, stc: 6, slg: 1, slt: 40, svb: 70, svv: 13, svi: 100, svs: 85, ssl: 400, sst: 30, sdl: 500, sda: 120, sdd: 2, shz: 1 },
   },
+  {
+    // (2026-11-29) la pifilka de madera de JP: 27 cm, los 9 de arriba de 12 mm y los de abajo de ≈ 8 mm,
+    // cerrada; suena en la 2.ª resonancia (≈ 770 Hz con la tecla Sol 5), como la grabación
+    nombre: 'Pifilka de madera',
+    inst: SOPLO,
+    capa1: { ...BASE_SOPLO, smt: 0, sex: 1, sbm: 1, sb1: 9, sd1: 12, sb2: 18, sd2: 8, sai: 40, sap: 60, sru: 15, srs: 15, svn: 40, sin: 8, siv: 9, vat: 30, vrt: 90 },
+  },
 ];
 
 // El estado (como el de `getState`) de un preset de fábrica: todos los parámetros como vienen,
