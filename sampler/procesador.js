@@ -1,13 +1,13 @@
 // EL PROCESADOR DEL SAMPLER (hilo de audio). Va como texto con `mandarConFunciones` junto con
-// `nucleoSampler`: tiene que bastarse solo.
+// `nucleoSampler` y `osciladorSampler`: tiene que bastarse solo.
 //
 // Recibe: las notas por MIDI (`wam-midi`: 0x90 encender, 0x80 apagar, CC 120/123 callar todo) y,
 // por el puerto, lo que manda el nodo: { pz: 'muestra', m, canales, fm } (los canales ya
 // decodificados), { pz: 'quitar', m }, { pz: 'inst', inst } (las zonas) y { pz: 'callar' }.
-export function procesadorSampler(moduleId, nucleo) {
+export function procesadorSampler(moduleId, nucleo, oscilador) {
   const ambito = globalThis.webAudioModules.getModuleScope(moduleId);
   const { WamProcessor, WamParameterInfo } = ambito;
-  const N = nucleo();
+  const N = nucleo(oscilador);
   const ids = N.PARAMS.map((p) => p.id);
 
   class ProcesadorSampler extends WamProcessor {

@@ -1590,7 +1590,7 @@ function mandarConFunciones(audioWorklet, fn, moduleId, ...cosas) {
 }
 
 // sampler/nucleo.js
-function nucleoSampler() {
+function nucleoSampler(oscilador) {
   const TIPOS_FILTRO = ["Apagado", "Pasa bajos", "Pasa altos", "Pasa banda"];
   const FORMAS = ["Seno", "Tri\xE1ngulo", "Cuadrada", "Sierra", "Azar"];
   const DESTINOS = ["Altura", "Volumen", "Filtro", "Distorsi\xF3n", "Paneo", "Sync"];
@@ -1729,88 +1729,7 @@ function nucleoSampler() {
   const val = (p, id, def) => p[id] === void 0 ? def : p[id];
   const POL = [1, 0, -1];
   const porTiempo = (pol, cant, x) => Math.pow(2, POL[Math.round(pol)] * cant * x * 3);
-  const TABLA = 2048;
-  const NIVELES = [64, 32, 16, 8, 4, 2, 1];
-  const CUANTOS = [16, 32, 64];
-  const SENO2 = new Float32Array(TABLA);
-  for (let i = 0; i < TABLA; i++) SENO2[i] = Math.sin(2 * Math.PI * i / TABLA);
-  const armonicosDeOsc = (osc2) => {
-    const n = CUANTOS.includes(Math.round(Number(osc2 && osc2.n))) ? Math.round(Number(osc2.n)) : 32;
-    const dado = osc2 && Array.isArray(osc2.arm);
-    const arm = new Float64Array(n);
-    const fas = new Float64Array(n);
-    for (let k = 0; k < n; k++) {
-      arm[k] = dado ? Math.max(0, Math.min(1, Number(osc2.arm[k]) || 0)) : k === 0 ? 1 : 0;
-      fas[k] = osc2 && Array.isArray(osc2.fas) ? Number(osc2.fas[k]) || 0 : 0;
-    }
-    return { n, arm, fas };
-  };
-  const cacheTablas = /* @__PURE__ */ new Map();
-  const tablasDibujadas = (osc2) => {
-    const { n, arm, fas } = armonicosDeOsc(osc2);
-    const clave = `${n}|${arm.join(",")}|${fas.join(",")}`;
-    const ya = cacheTablas.get(clave);
-    if (ya) return ya;
-    const suma = new Float64Array(TABLA);
-    const fotos = [];
-    for (let k = 0; k < n; k++) {
-      if (arm[k] > 0) {
-        const a = arm[k] * Math.cos(fas[k]);
-        const b = arm[k] * Math.sin(fas[k]);
-        for (let i = 0; i < TABLA; i++) {
-          const j = (k + 1) * i & TABLA - 1;
-          suma[i] += a * SENO2[j] + b * SENO2[j + TABLA / 4 & TABLA - 1];
-        }
-      }
-      if (NIVELES.includes(k + 1)) fotos.push({ h: k + 1, t: Float32Array.from(suma) });
-    }
-    let pico = 0;
-    for (let i = 0; i < TABLA; i++) pico = Math.max(pico, Math.abs(suma[i]));
-    const escala2 = pico > 1e-6 ? 1 / pico : 0;
-    const tablas = fotos.reverse().map(({ h, t: t2 }) => {
-      const o = new Float32Array(TABLA + 1);
-      for (let i = 0; i < TABLA; i++) o[i] = t2[i] * escala2;
-      o[TABLA] = o[0];
-      return { h, t: o };
-    });
-    if (cacheTablas.size >= 12) cacheTablas.delete(cacheTablas.keys().next().value);
-    cacheTablas.set(clave, tablas);
-    return tablas;
-  };
-  const tablaPara = (tablas, f) => {
-    const caben = 0.48 / Math.max(1e-6, f);
-    for (const x of tablas) if (x.h <= caben) return x.t;
-    return tablas[tablas.length - 1].t;
-  };
-  const cicloDibujado = (osc2, puntos = 256) => {
-    const t2 = tablasDibujadas(osc2)[0].t;
-    const o = new Float32Array(puntos);
-    for (let i = 0; i < puntos; i++) o[i] = t2[Math.round(i * TABLA / puntos) & TABLA - 1];
-    return o;
-  };
-  const armonicosDeCiclo = (ciclo, n) => {
-    const P = ciclo.length;
-    const arm = [];
-    const fas = [];
-    let max = 0;
-    for (let k = 1; k <= n; k++) {
-      let a = 0;
-      let b = 0;
-      for (let i = 0; i < P; i++) {
-        const w = 2 * Math.PI * k * i / P;
-        a += ciclo[i] * Math.sin(w);
-        b += ciclo[i] * Math.cos(w);
-      }
-      const m = k < P / 2 ? Math.hypot(a, b) : 0;
-      arm.push(m);
-      fas.push(m > 0 ? Math.atan2(b, a) : 0);
-      max = Math.max(max, m);
-    }
-    return {
-      arm: arm.map((m) => max > 0 ? Math.round(m / max * 1e3) / 1e3 : 0).map((m) => m < 4e-3 ? 0 : m),
-      fas: fas.map((x) => Math.round(x * 1e3) / 1e3)
-    };
-  };
+  const { armonicosDeOsc, tablasDibujadas, tablaPara, cicloDibujado, armonicosDeCiclo, cruda, oscilar } = oscilador();
   function crear(fm) {
     const muestras = /* @__PURE__ */ new Map();
     let zonas = [];
@@ -2069,44 +1988,6 @@ function nucleoSampler() {
     function callar() {
       for (const v2 of voces) v2.ahogo = v2.ahogo || AHOGO_S * fm;
     }
-    const blep = (t2, dt) => {
-      if (t2 < dt) {
-        const x = t2 / dt;
-        return x + x - x * x - 1;
-      }
-      if (t2 > 1 - dt) {
-        const x = (t2 - 1) / dt;
-        return x * x + x + x + 1;
-      }
-      return 0;
-    };
-    const onda = (c, t2, dt) => {
-      if (c.forma === 0) return Math.sin(2 * Math.PI * t2);
-      if (c.forma === 1) return 1 - 4 * Math.abs(t2 - 0.5);
-      if (c.forma === 2) return 2 * t2 - 1 - blep(t2, dt);
-      if (c.forma === 4) {
-        const x = t2 * TABLA;
-        const i = x | 0;
-        return c.tab[i] + (c.tab[i + 1] - c.tab[i]) * (x - i);
-      }
-      const w = c.ancho;
-      let t22 = t2 + 1 - w;
-      if (t22 >= 1) t22 -= 1;
-      return (t2 < w ? 1 : -1) + blep(t2, dt) - blep(t22, dt);
-    };
-    const cruda = (c, t2) => {
-      if (c.forma === 0) return Math.sin(2 * Math.PI * t2);
-      if (c.forma === 1) return 1 - 4 * Math.abs(t2 - 0.5);
-      if (c.forma === 2) return 2 * t2 - 1;
-      if (c.forma === 4) return c.tab[Math.round(t2 * TABLA) & TABLA - 1];
-      return t2 < c.ancho ? 1 : -1;
-    };
-    const oscilar = (cap, t2, dt) => {
-      const c = cap.c;
-      if (!(cap.sy > 1)) return onda(c, t2, dt);
-      const x = t2 * cap.sy;
-      return onda(c, x - Math.floor(x), dt * cap.sy) + 0.5 * cap.syJ * blep(t2, dt);
-    };
     const forma = (k, ph, l) => {
       if (k === 0) return Math.sin(2 * Math.PI * ph);
       if (k === 1) return 1 - 4 * Math.abs(ph - 0.5);
@@ -2471,11 +2352,136 @@ function nucleoSampler() {
   return { PARAMS, TIPOS_FILTRO, FORMAS, DESTINOS, POLARIDAD, crear, cicloDibujado, armonicosDeCiclo, armonicosDeOsc };
 }
 
+// sampler/oscilador.js
+function osciladorSampler() {
+  const TABLA = 2048;
+  const NIVELES = [64, 32, 16, 8, 4, 2, 1];
+  const CUANTOS = [16, 32, 64];
+  const SENO2 = new Float32Array(TABLA);
+  for (let i = 0; i < TABLA; i++) SENO2[i] = Math.sin(2 * Math.PI * i / TABLA);
+  const armonicosDeOsc = (osc2) => {
+    const n = CUANTOS.includes(Math.round(Number(osc2 && osc2.n))) ? Math.round(Number(osc2.n)) : 32;
+    const dado = osc2 && Array.isArray(osc2.arm);
+    const arm = new Float64Array(n);
+    const fas = new Float64Array(n);
+    for (let k = 0; k < n; k++) {
+      arm[k] = dado ? Math.max(0, Math.min(1, Number(osc2.arm[k]) || 0)) : k === 0 ? 1 : 0;
+      fas[k] = osc2 && Array.isArray(osc2.fas) ? Number(osc2.fas[k]) || 0 : 0;
+    }
+    return { n, arm, fas };
+  };
+  const cacheTablas = /* @__PURE__ */ new Map();
+  const tablasDibujadas = (osc2) => {
+    const { n, arm, fas } = armonicosDeOsc(osc2);
+    const clave = `${n}|${arm.join(",")}|${fas.join(",")}`;
+    const ya = cacheTablas.get(clave);
+    if (ya) return ya;
+    const suma = new Float64Array(TABLA);
+    const fotos = [];
+    for (let k = 0; k < n; k++) {
+      if (arm[k] > 0) {
+        const a = arm[k] * Math.cos(fas[k]);
+        const b = arm[k] * Math.sin(fas[k]);
+        for (let i = 0; i < TABLA; i++) {
+          const j = (k + 1) * i & TABLA - 1;
+          suma[i] += a * SENO2[j] + b * SENO2[j + TABLA / 4 & TABLA - 1];
+        }
+      }
+      if (NIVELES.includes(k + 1)) fotos.push({ h: k + 1, t: Float32Array.from(suma) });
+    }
+    let pico = 0;
+    for (let i = 0; i < TABLA; i++) pico = Math.max(pico, Math.abs(suma[i]));
+    const escala2 = pico > 1e-6 ? 1 / pico : 0;
+    const tablas = fotos.reverse().map(({ h, t: t2 }) => {
+      const o = new Float32Array(TABLA + 1);
+      for (let i = 0; i < TABLA; i++) o[i] = t2[i] * escala2;
+      o[TABLA] = o[0];
+      return { h, t: o };
+    });
+    if (cacheTablas.size >= 12) cacheTablas.delete(cacheTablas.keys().next().value);
+    cacheTablas.set(clave, tablas);
+    return tablas;
+  };
+  const tablaPara = (tablas, f) => {
+    const caben = 0.48 / Math.max(1e-6, f);
+    for (const x of tablas) if (x.h <= caben) return x.t;
+    return tablas[tablas.length - 1].t;
+  };
+  const cicloDibujado = (osc2, puntos = 256) => {
+    const t2 = tablasDibujadas(osc2)[0].t;
+    const o = new Float32Array(puntos);
+    for (let i = 0; i < puntos; i++) o[i] = t2[Math.round(i * TABLA / puntos) & TABLA - 1];
+    return o;
+  };
+  const armonicosDeCiclo = (ciclo, n) => {
+    const P = ciclo.length;
+    const arm = [];
+    const fas = [];
+    let max = 0;
+    for (let k = 1; k <= n; k++) {
+      let a = 0;
+      let b = 0;
+      for (let i = 0; i < P; i++) {
+        const w = 2 * Math.PI * k * i / P;
+        a += ciclo[i] * Math.sin(w);
+        b += ciclo[i] * Math.cos(w);
+      }
+      const m = k < P / 2 ? Math.hypot(a, b) : 0;
+      arm.push(m);
+      fas.push(m > 0 ? Math.atan2(b, a) : 0);
+      max = Math.max(max, m);
+    }
+    return {
+      arm: arm.map((m) => max > 0 ? Math.round(m / max * 1e3) / 1e3 : 0).map((m) => m < 4e-3 ? 0 : m),
+      fas: fas.map((x) => Math.round(x * 1e3) / 1e3)
+    };
+  };
+  const blep = (t2, dt) => {
+    if (t2 < dt) {
+      const x = t2 / dt;
+      return x + x - x * x - 1;
+    }
+    if (t2 > 1 - dt) {
+      const x = (t2 - 1) / dt;
+      return x * x + x + x + 1;
+    }
+    return 0;
+  };
+  const onda = (c, t2, dt) => {
+    if (c.forma === 0) return Math.sin(2 * Math.PI * t2);
+    if (c.forma === 1) return 1 - 4 * Math.abs(t2 - 0.5);
+    if (c.forma === 2) return 2 * t2 - 1 - blep(t2, dt);
+    if (c.forma === 4) {
+      const x = t2 * TABLA;
+      const i = x | 0;
+      return c.tab[i] + (c.tab[i + 1] - c.tab[i]) * (x - i);
+    }
+    const w = c.ancho;
+    let t22 = t2 + 1 - w;
+    if (t22 >= 1) t22 -= 1;
+    return (t2 < w ? 1 : -1) + blep(t2, dt) - blep(t22, dt);
+  };
+  const cruda = (c, t2) => {
+    if (c.forma === 0) return Math.sin(2 * Math.PI * t2);
+    if (c.forma === 1) return 1 - 4 * Math.abs(t2 - 0.5);
+    if (c.forma === 2) return 2 * t2 - 1;
+    if (c.forma === 4) return c.tab[Math.round(t2 * TABLA) & TABLA - 1];
+    return t2 < c.ancho ? 1 : -1;
+  };
+  const oscilar = (cap, t2, dt) => {
+    const c = cap.c;
+    if (!(cap.sy > 1)) return onda(c, t2, dt);
+    const x = t2 * cap.sy;
+    return onda(c, x - Math.floor(x), dt * cap.sy) + 0.5 * cap.syJ * blep(t2, dt);
+  };
+  return { TABLA, CUANTOS, armonicosDeOsc, tablasDibujadas, tablaPara, cicloDibujado, armonicosDeCiclo, blep, onda, cruda, oscilar };
+}
+
 // sampler/procesador.js
-function procesadorSampler(moduleId, nucleo) {
+function procesadorSampler(moduleId, nucleo, oscilador) {
   const ambito = globalThis.webAudioModules.getModuleScope(moduleId);
   const { WamProcessor, WamParameterInfo } = ambito;
-  const N2 = nucleo();
+  const N2 = nucleo(oscilador);
   const ids = N2.PARAMS.map((p) => p.id);
   class ProcesadorSampler extends WamProcessor {
     constructor(options) {
@@ -3620,7 +3626,7 @@ function desempaquetarOnda(d) {
 }
 
 // sampler/caratula.js
-var N = nucleoSampler();
+var N = nucleoSampler(osciladorSampler);
 var NOTA_BAJA = 24;
 var NOTA_ALTA = 108;
 var NOMBRES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
@@ -4974,7 +4980,7 @@ var NodoSampler = class extends WamNode {
     if (!p) {
       p = (async () => {
         await super.addModules(contexto, moduleId);
-        await mandarConFunciones(contexto.audioWorklet, procesadorSampler, moduleId, nucleoSampler);
+        await mandarConFunciones(contexto.audioWorklet, procesadorSampler, moduleId, nucleoSampler, osciladorSampler);
       })();
       mandados.set(contexto, p);
       p.catch(() => mandados.delete(contexto));

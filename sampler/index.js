@@ -11,6 +11,7 @@ import { WebAudioModule, WamNode } from '@webaudiomodules/sdk';
 import descriptor from './descriptor.json';
 import { mandarConFunciones } from '../comun/hilo.js';
 import { nucleoSampler } from './nucleo.js';
+import { osciladorSampler } from './oscilador.js';
 import { procesadorSampler } from './procesador.js';
 import { crearCaratula } from './caratula.js';
 import { energias, golpes } from './tajadas.js';
@@ -32,7 +33,7 @@ export class NodoSampler extends WamNode {
     if (!p) {
       p = (async () => {
         await super.addModules(contexto, moduleId);
-        await mandarConFunciones(contexto.audioWorklet, procesadorSampler, moduleId, nucleoSampler);
+        await mandarConFunciones(contexto.audioWorklet, procesadorSampler, moduleId, nucleoSampler, osciladorSampler);
       })();
       mandados.set(contexto, p);
       p.catch(() => mandados.delete(contexto));

@@ -1,13 +1,14 @@
 // PRUEBA DEL CORAZÓN DEL SAMPLER (Node): las zonas, la altura, el loop y sus tres partes, el golpe
 // de batería, las capas y la envolvente.   node sampler/prueba.mjs
 import { nucleoSampler } from './nucleo.js';
+import { osciladorSampler } from './oscilador.js';
 import { energias, golpes, parejos } from './tajadas.js';
 import { estirarTramos, segundosDe } from './estirar.js';
 import { FM, tono, porDefecto, anotador, pico } from '../comun/probar.mjs';
 import * as PRESETS from './presets.js';
 import { FABRICA, estadoDeFabrica, empaquetar, desempaquetar, empaquetarOnda, desempaquetarOnda } from './presets.js';
 
-const N = nucleoSampler();
+const N = nucleoSampler(osciladorSampler);
 // Los parámetros por capa (2026-11-25): las pruebas de antes hablan de una envolvente y un filtro
 // para todo; `PD` los pasa a las tres capas con sus nombres de ahora.
 const DE_ANTES = { atq: ['vat'], dec: ['vdt'], sos: ['vbp', 'vsl'], sol: ['vrt'], vel: ['vvs'], ftipo: ['ft'], corte: ['fc'], reso: ['fr'], fenv: ['fi'], fatq: ['fat'], fdec: ['fdt'] };

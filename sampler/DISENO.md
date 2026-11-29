@@ -20,6 +20,13 @@ pedazo en una tecla). Más adelante, osciladores y moduladores «al estilo Massi
 - **El cálculo del sonido son cuentas puras** (`nucleo.js`): ni nodos del navegador ni nada de
   afuera. Corre en el hilo de audio, se prueba con Node (`prueba.mjs`) y se puede pasar algún día a
   un plugin nativo (VST).
+- **El oscilador de una capa está aparte** (`oscilador.js`, desde 2026-11-29; JP: «sí, ordena todo»):
+  las formas clásicas, la onda dibujada por armónicos y el sync, también cuentas puras. No es otro
+  plugin: sigue siendo una fuente de la capa, que se combina con los audios (JP: «manteniendo los
+  samples, todo combinado»). El corazón lo recibe como argumento, `nucleoSampler(osciladorSampler)`,
+  porque las dos funciones van como texto al hilo de audio y cada una tiene que bastarse sola. Al
+  moverlo se comprobó que el sonido queda idéntico muestra por muestra (los ocho presets de fábrica
+  y el sync en las cinco formas).
 - **Los audios no van en el estado** (pesan demasiado para la configuración de una caja): el estado
   guarda DIRECCIONES. El hilo principal baja cada audio, lo decodifica y le manda los canales al hilo
   de audio (`ponerMuestra`).

@@ -9,11 +9,12 @@
 import { v, coloresDe, numero, el, lienzo, perilla, casilla, interruptor, elegidor } from '../comun/controles.js';
 import { t } from '../comun/idiomas.js';
 import { nucleoSampler } from './nucleo.js';
+import { osciladorSampler } from './oscilador.js';
 import { parejos } from './tajadas.js';
 import { crearMoldeado } from './moldear.js';
 import { FABRICA, estadoDeFabrica, empaquetar, desempaquetar, sinDireccion, empaquetarOnda, desempaquetarOnda, EN_CAJA_ONDA } from './presets.js';
 
-const N = nucleoSampler();
+const N = nucleoSampler(osciladorSampler);
 const NOTA_BAJA = 24; // C1
 const NOTA_ALTA = 108; // C8
 const NOMBRES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];

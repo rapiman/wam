@@ -34,24 +34,10 @@
 //   - Dos VAIVENES (osciladores lentos: seno, triángulo, cuadrada, sierra o azar) que van a la
 //     altura, al volumen, al corte del filtro, a la distorsión o al paneo.
 //
-// OSCILADORES (paso 5; JP: «formas clásicas y samplers»): una CAPA puede ser, en vez de un audio,
-// un oscilador: `osc: { forma, ancho }` (forma 0 seno, 1 triángulo, 2 sierra, 3 cuadrada; `ancho`
-// del pulso de la cuadrada, 5…95 %). Siempre sigue la altura de la nota; sierra y cuadrada sin
-// el zumbido de lo que se dobla (polyBLEP). Suena mientras dure la envolvente; en una zona de golpe
-// cae a cero en el «decaimiento» (si no, no se apagaría nunca).
-//
-// LA ONDA DIBUJADA (2026-11-29, JP: «¿se podrían dibujar las formas de onda?», «seleccionables a
-// 16/32/64 armónicos»): la forma 4 del oscilador es un ciclo propio, guardado como armónicos:
-// `osc: { forma: 4, n, arm: [cuánto suena cada uno, 0…1], fas: [su fase, en radianes] }`. El ciclo
-// se arma sumando senos en una tabla de 2048 puntos y, para que en lo agudo no aparezcan las
-// frecuencias dobladas, en varias versiones con cada vez menos armónicos (64, 32, 16, 8, 4, 2, 1):
-// cada nota lee la que le cabe bajo la mitad de la frecuencia de muestreo.
-//
-// EL SYNC (2026-11-29, JP, por un sonido «sync» del Korg M1: «guau, sí, obvio»; lo mueven «las dos»,
-// un vaivén y la envolvente de altura): el oscilador de una capa puede ir por dentro «Sync» veces
-// más rápido (1 = apagado, hasta 16) y volver a partir cada vez que la nota completa un ciclo. La
-// nota no cambia; al mover esa velocidad se pasea el brillo. Vale para todas las formas. El salto
-// de cada reinicio se suaviza (polyBLEP) para que no aparezcan las frecuencias dobladas.
+// OSCILADORES (paso 5), LA ONDA DIBUJADA Y EL SYNC (pasos 9 y 10): una CAPA puede ser, en vez de
+// un audio, un oscilador: `osc: { forma, ancho }` o, dibujada, `osc: { forma: 4, n, arm, fas }`.
+// Sus cuentas y su explicación están en `oscilador.js`; acá queda lo que es de la nota: la altura,
+// cuánto vale el sync en cada momento y el paso por las envolventes, el filtro y lo demás.
 //
 // EL LARGO QUE NO CAMBIA CON LA ALTURA (2026-11-25, JP: «mantener el pitch y el largo»): una capa
 // puede traer `var: { [nota]: { m, ini, lIni, lFin, fin } }`, una muestra estirada por el nodo para
@@ -82,8 +68,11 @@
 //
 // (El soplo —el modelado físico de bisel, labios y caña— estuvo acá del 2026-11-25 al 29; ahora es
 // un proyecto aparte, rapiman/Neyen. Una capa guardada con `mod` no suena: se salta sin error.)
+//
+// `oscilador`: la función `osciladorSampler` de `oscilador.js`. Llega como argumento (y no con un
+// import) porque las dos van como texto al hilo de audio y cada una tiene que bastarse sola.
 
-export function nucleoSampler() {
+export function nucleoSampler(oscilador) {
   const TIPOS_FILTRO = ['Apagado', 'Pasa bajos', 'Pasa altos', 'Pasa banda'];
   const FORMAS = ['Seno', 'Triángulo', 'Cuadrada', 'Sierra', 'Azar'];
   const DESTINOS = ['Altura', 'Volumen', 'Filtro', 'Distorsión', 'Paneo', 'Sync'];
@@ -227,98 +216,9 @@ export function nucleoSampler() {
   const POL = [1, 0, -1];
   const porTiempo = (pol, cant, x) => Math.pow(2, POL[Math.round(pol)] * cant * x * 3);
 
-  // --- la onda dibujada: de armónicos a tablas, y de un ciclo dibujado a armónicos
-  const TABLA = 2048;
-  const NIVELES = [64, 32, 16, 8, 4, 2, 1];
-  const CUANTOS = [16, 32, 64];
-  const SENO = new Float32Array(TABLA);
-  for (let i = 0; i < TABLA; i++) SENO[i] = Math.sin((2 * Math.PI * i) / TABLA);
-  // Lo que dice un `osc` dibujado, limpio: cuántos armónicos, cuánto suena cada uno y su fase.
-  const armonicosDeOsc = (osc) => {
-    const n = CUANTOS.includes(Math.round(Number(osc && osc.n))) ? Math.round(Number(osc.n)) : 32;
-    const dado = osc && Array.isArray(osc.arm);
-    const arm = new Float64Array(n);
-    const fas = new Float64Array(n);
-    for (let k = 0; k < n; k++) {
-      arm[k] = dado ? Math.max(0, Math.min(1, Number(osc.arm[k]) || 0)) : k === 0 ? 1 : 0;
-      fas[k] = osc && Array.isArray(osc.fas) ? Number(osc.fas[k]) || 0 : 0;
-    }
-    return { n, arm, fas };
-  };
-  // Las tablas de un `osc` dibujado: [{ h, t }] de más a menos armónicos, todas con la misma escala
-  // (el pico de la más completa queda en 1) y un punto de más al final para leer entre dos.
-  const cacheTablas = new Map();
-  const tablasDibujadas = (osc) => {
-    const { n, arm, fas } = armonicosDeOsc(osc);
-    const clave = `${n}|${arm.join(',')}|${fas.join(',')}`;
-    const ya = cacheTablas.get(clave);
-    if (ya) return ya;
-    const suma = new Float64Array(TABLA);
-    const fotos = [];
-    for (let k = 0; k < n; k++) {
-      if (arm[k] > 0) {
-        const a = arm[k] * Math.cos(fas[k]);
-        const b = arm[k] * Math.sin(fas[k]);
-        for (let i = 0; i < TABLA; i++) {
-          const j = ((k + 1) * i) & (TABLA - 1);
-          suma[i] += a * SENO[j] + b * SENO[(j + TABLA / 4) & (TABLA - 1)];
-        }
-      }
-      if (NIVELES.includes(k + 1)) fotos.push({ h: k + 1, t: Float32Array.from(suma) });
-    }
-    let pico = 0;
-    for (let i = 0; i < TABLA; i++) pico = Math.max(pico, Math.abs(suma[i]));
-    const escala = pico > 1e-6 ? 1 / pico : 0;
-    const tablas = fotos.reverse().map(({ h, t }) => {
-      const o = new Float32Array(TABLA + 1);
-      for (let i = 0; i < TABLA; i++) o[i] = t[i] * escala;
-      o[TABLA] = o[0];
-      return { h, t: o };
-    });
-    if (cacheTablas.size >= 12) cacheTablas.delete(cacheTablas.keys().next().value);
-    cacheTablas.set(clave, tablas);
-    return tablas;
-  };
-  // La tabla que le cabe a una frecuencia (en ciclos por muestra): la de más armónicos que no pasen
-  // de la mitad de la frecuencia de muestreo.
-  const tablaPara = (tablas, f) => {
-    const caben = 0.48 / Math.max(1e-6, f);
-    for (const x of tablas) if (x.h <= caben) return x.t;
-    return tablas[tablas.length - 1].t;
-  };
-  // Para la carátula: el ciclo de un `osc` dibujado en `puntos` puntos (pico 1)…
-  const cicloDibujado = (osc, puntos = 256) => {
-    const t = tablasDibujadas(osc)[0].t;
-    const o = new Float32Array(puntos);
-    for (let i = 0; i < puntos; i++) o[i] = t[Math.round((i * TABLA) / puntos) & (TABLA - 1)];
-    return o;
-  };
-  // … y al revés: los `n` primeros armónicos de un ciclo dibujado (cuánto suena cada uno, con el
-  // más fuerte en 1, y su fase), redondeados para que el estado no pese.
-  const armonicosDeCiclo = (ciclo, n) => {
-    const P = ciclo.length;
-    const arm = [];
-    const fas = [];
-    let max = 0;
-    for (let k = 1; k <= n; k++) {
-      let a = 0;
-      let b = 0;
-      for (let i = 0; i < P; i++) {
-        const w = (2 * Math.PI * k * i) / P;
-        a += ciclo[i] * Math.sin(w);
-        b += ciclo[i] * Math.cos(w);
-      }
-      // (un ciclo de P puntos no dice nada de los armónicos de P/2 para arriba)
-      const m = k < P / 2 ? Math.hypot(a, b) : 0;
-      arm.push(m);
-      fas.push(m > 0 ? Math.atan2(b, a) : 0);
-      max = Math.max(max, m);
-    }
-    return {
-      arm: arm.map((m) => (max > 0 ? Math.round((m / max) * 1000) / 1000 : 0)).map((m) => (m < 0.004 ? 0 : m)),
-      fas: fas.map((x) => Math.round(x * 1000) / 1000),
-    };
-  };
+
+  // --- el oscilador de una capa (formas clásicas, onda dibujada y sync): está en `oscilador.js`
+  const { armonicosDeOsc, tablasDibujadas, tablaPara, cicloDibujado, armonicosDeCiclo, cruda, oscilar } = oscilador();
 
   function crear(fm) {
     const muestras = new Map(); // m → { c: Float32Array[], fm }
@@ -601,51 +501,6 @@ export function nucleoSampler() {
     function callar() {
       for (const v of voces) v.ahogo = v.ahogo || AHOGO_S * fm;
     }
-
-    // El escalón suavizado de polyBLEP: lo que se resta cerca de cada salto de la sierra y la
-    // cuadrada para que no aparezcan las frecuencias dobladas.
-    const blep = (t, dt) => {
-      if (t < dt) {
-        const x = t / dt;
-        return x + x - x * x - 1;
-      }
-      if (t > 1 - dt) {
-        const x = (t - 1) / dt;
-        return x * x + x + x + 1;
-      }
-      return 0;
-    };
-    const onda = (c, t, dt) => {
-      if (c.forma === 0) return Math.sin(2 * Math.PI * t);
-      if (c.forma === 1) return 1 - 4 * Math.abs(t - 0.5);
-      if (c.forma === 2) return 2 * t - 1 - blep(t, dt);
-      if (c.forma === 4) {
-        const x = t * TABLA;
-        const i = x | 0;
-        return c.tab[i] + (c.tab[i + 1] - c.tab[i]) * (x - i);
-      }
-      const w = c.ancho;
-      let t2 = t + 1 - w;
-      if (t2 >= 1) t2 -= 1;
-      return (t < w ? 1 : -1) + blep(t, dt) - blep(t2, dt);
-    };
-    // La forma sin suavizar, en una fase: lo que vale justo antes y justo después de un reinicio.
-    const cruda = (c, t) => {
-      if (c.forma === 0) return Math.sin(2 * Math.PI * t);
-      if (c.forma === 1) return 1 - 4 * Math.abs(t - 0.5);
-      if (c.forma === 2) return 2 * t - 1;
-      if (c.forma === 4) return c.tab[Math.round(t * TABLA) & (TABLA - 1)];
-      return t < c.ancho ? 1 : -1;
-    };
-    // El oscilador de una capa en la fase `t` de la nota: tal cual o, con sync (`sy` > 1), yendo
-    // `sy` veces más rápido por dentro y partiendo de nuevo en cada ciclo de la nota; el salto del
-    // reinicio (`syJ`: de lo que valía a lo que vale al partir) va suavizado.
-    const oscilar = (cap, t, dt) => {
-      const c = cap.c;
-      if (!(cap.sy > 1)) return onda(c, t, dt);
-      const x = t * cap.sy;
-      return onda(c, x - Math.floor(x), dt * cap.sy) + 0.5 * cap.syJ * blep(t, dt);
-    };
 
     // Un vaivén en su fase (0…1): de −1 a 1.
     const forma = (k, ph, l) => {

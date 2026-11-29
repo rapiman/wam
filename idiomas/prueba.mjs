@@ -60,7 +60,8 @@ for (const a of archivos) {
 // el sampler arma muchos nombres por capa: cada parte de cada nombre, y cada opción, en la tabla
 {
   const { nucleoSampler } = await import('../sampler/nucleo.js');
-  for (const p of nucleoSampler().PARAMS) {
+  const { osciladorSampler } = await import('../sampler/oscilador.js');
+  for (const p of nucleoSampler(osciladorSampler).PARAMS) {
     const partes = p.nombre.replace(/^(Banda|Capa) \d+: /, '').split(': ');
     if (/^(Banda|Capa) \d+: /.test(p.nombre)) mirar(p.nombre.split(' ')[0]);
     for (const x of partes) if (!/ \d$/.test(x) || !(x in _TEXTOS)) mirar(x);
