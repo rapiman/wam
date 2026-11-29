@@ -1633,6 +1633,9 @@ function nucleoSampler(oscilador) {
           { id: "osy", nombre: "Sync", sub: "capa", min: 1, max: 16, defecto: 1, paso: 0.01, dec: 2 },
           { id: "ose", nombre: "Sync por la envolvente de altura", corto: "Sync por altura", sub: "capa", min: -15, max: 15, defecto: 0, paso: 0.01, dec: 2 },
           { id: "opo", nombre: "Posici\xF3n de la onda", corto: "Posici\xF3n", sub: "capa", min: 0, max: 100, defecto: 0, unidad: "%", paso: 0.1, dec: 1 },
+          { id: "uvo", nombre: "Voces del un\xEDsono", corto: "Voces", sub: "capa", min: 1, max: 8, defecto: 1, paso: 1 },
+          { id: "uaf", nombre: "Apertura de afinaci\xF3n del un\xEDsono", corto: "Apertura", sub: "capa", min: 0, max: 100, defecto: 20, unidad: "ct", paso: 0.1, dec: 1 },
+          { id: "uan", nombre: "Apertura est\xE9reo del un\xEDsono", corto: "Est\xE9reo", sub: "capa", min: 0, max: 100, defecto: 50, unidad: "%", paso: 1 },
           { id: "ope", nombre: "Posici\xF3n de la onda por la envolvente de altura", corto: "Posici\xF3n por altura", sub: "capa", min: -100, max: 100, defecto: 0, unidad: "%", paso: 0.1, dec: 1 },
           { id: "vat", nombre: "Ataque del volumen", corto: "Ataque", sub: "env", ...tiempo(2) },
           { id: "val", nombre: "Nivel de ataque del volumen", corto: "Cima", sub: "env", ...nivel(100) },
@@ -1726,6 +1729,7 @@ function nucleoSampler(oscilador) {
   const CRUCE_S = 4e-3;
   const AHOGO_S = 6e-3;
   const BORDE_S = 2e-3;
+  const UNI = 8;
   const CADA = 16;
   const dB = (x) => Math.pow(10, x / 20);
   const val = (p, id, def) => p[id] === void 0 ? def : p[id];
@@ -1963,7 +1967,15 @@ function nucleoSampler(oscilador) {
           m: null,
           lv: 0,
           dlv: 0,
-          fin: false
+          fin: false,
+          // el unísono (solo osciladores): cuántas voces, la fase de cada una (repartidas, para que
+          // no partan todas juntas), su razón de afinación y su paso por cada oreja
+          uN: 1,
+          uF: Float64Array.from({ length: UNI }, (_, u) => u * 0.6180339887 % 1),
+          uRa: new Float64Array(UNI),
+          uGL: new Float32Array(UNI),
+          uGR: new Float32Array(UNI),
+          uS: 1
         });
       });
       if (!capas.length) return;
@@ -2003,7 +2015,7 @@ function nucleoSampler(oscilador) {
       if (k === 3) return 2 * ph - 1;
       return l.azar;
     };
-    const CLAVES = ["osy", "ose", "opo", "ope", "mhm", "mhi", "mhz", "mrm", "mrf", "mrz", "mcm", "mct", "mcy", "niv", "afi", "vat", "val", "vdt", "vbp", "vst", "vsl", "vrt", "vvs", "vvt", "vkt", "ft", "fc", "fr", "fi", "fl0", "fat", "fal", "fdt", "fbp", "fst", "fsl", "frt", "frl", "fvi", "fvt", "fkc", "fkt", "pi", "pl0", "pat", "pal", "pdt", "prt", "prl", "pvi", "pvt"];
+    const CLAVES = ["osy", "ose", "opo", "ope", "uvo", "uaf", "uan", "mhm", "mhi", "mhz", "mrm", "mrf", "mrz", "mcm", "mct", "mcy", "niv", "afi", "vat", "val", "vdt", "vbp", "vst", "vsl", "vrt", "vvs", "vvt", "vkt", "ft", "fc", "fr", "fi", "fl0", "fat", "fal", "fdt", "fbp", "fst", "fsl", "frt", "frl", "fvi", "fvt", "fkc", "fkt", "pi", "pl0", "pat", "pal", "pdt", "prt", "prl", "pvi", "pvt"];
     for (const pre of ["vvp", "vkp", "fvp", "fkp"]) for (const L of "ADSR") CLAVES.push(pre + L);
     const DEFECTO = {};
     for (const q of PARAMS) if (q.id.startsWith("c1")) DEFECTO[q.id.slice(2)] = q.defecto;
@@ -2198,14 +2210,30 @@ function nucleoSampler(oscilador) {
                 cap.fN = f * fm;
                 const sy = Math.max(1, Math.min(16, d.g.osy + d.g.ose * lp + mSyn[j]));
                 cap.sy = sy > 1.0005 ? sy : 1;
+                const uN = Math.max(1, Math.min(UNI, Math.round(d.g.uvo)));
+                cap.uN = uN;
+                let alto = dB2;
+                if (uN > 1) {
+                  const ab = Math.max(0, d.g.uaf) / 2400;
+                  const es = Math.max(0, Math.min(100, d.g.uan)) / 100;
+                  for (let u = 0; u < uN; u++) {
+                    const o = 2 * u / (uN - 1) - 1;
+                    cap.uRa[u] = Math.pow(2, o * ab);
+                    const a = (o * es + 1) * Math.PI / 4;
+                    cap.uGL[u] = Math.cos(a) * Math.SQRT2;
+                    cap.uGR[u] = Math.sin(a) * Math.SQRT2;
+                  }
+                  cap.uS = 1 / Math.sqrt(uN);
+                  alto = Math.pow(2, ab);
+                }
                 if (c.fila) {
                   const W2 = c.fila.length - 1;
                   const po = Math.max(0, Math.min(1, d.g.opo / 100 + d.g.ope / 100 * lp + mOnd[j])) * W2;
                   const i0 = Math.min(W2 - 1, Math.floor(po));
-                  c.tab = tablaPara(c.fila[i0], f * dB2 * cap.sy);
-                  c.tab2 = tablaPara(c.fila[i0 + 1], f * dB2 * cap.sy);
+                  c.tab = tablaPara(c.fila[i0], f * alto * cap.sy);
+                  c.tab2 = tablaPara(c.fila[i0 + 1], f * alto * cap.sy);
                   c.mz = po - i0;
-                } else if (c.tablas) c.tab = tablaPara(c.tablas, f * dB2 * cap.sy);
+                } else if (c.tablas) c.tab = tablaPara(c.tablas, f * alto * cap.sy);
                 cap.syJ = cap.sy > 1 ? cruda(c, 0) - cruda(c, cap.sy - Math.floor(cap.sy)) : 0;
               } else {
                 const base = c.mu.fm / fm;
@@ -2222,7 +2250,18 @@ function nucleoSampler(oscilador) {
             }
             let xL = 0;
             let xR = 0;
-            if (c.osc) {
+            if (c.osc && cap.uN > 1) {
+              for (let u = 0; u < cap.uN; u++) {
+                const pu = cap.r[0] * cap.uRa[u];
+                const x = oscilar(cap, cap.uF[u], pu) * cap.uS;
+                xL += x * cap.uGL[u];
+                xR += x * cap.uGR[u];
+                cap.uF[u] += pu;
+                if (cap.uF[u] >= 1) cap.uF[u] -= 1;
+              }
+              xL *= c.gL;
+              xR *= c.gR;
+            } else if (c.osc) {
               const pa = cap.r[0] * dA;
               const pb = cap.r[0] * dB2;
               xL = oscilar(cap, cap.pos, pa) * c.gL;
@@ -2952,6 +2991,15 @@ var TEXTOS = {
     "\u6709\u4E24\u4E2A\u6216\u66F4\u591A\u6CE2\u5F62\u65F6\uFF0C\u201C\u4F4D\u7F6E\u201D\u4F1A\u5728\u97F3\u7B26\u53D1\u58F0\u65F6\u4ECE\u4E00\u4E2A\u8FC7\u6E21\u5230\u53E6\u4E00\u4E2A",
     "\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E21\u0E35\u0E04\u0E25\u0E37\u0E48\u0E19\u0E15\u0E31\u0E49\u0E07\u0E41\u0E15\u0E48\u0E2A\u0E2D\u0E07\u0E04\u0E25\u0E37\u0E48\u0E19\u0E02\u0E36\u0E49\u0E19\u0E44\u0E1B \xAB\u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07\xBB \u0E08\u0E30\u0E40\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E08\u0E32\u0E01\u0E04\u0E25\u0E37\u0E48\u0E19\u0E2B\u0E19\u0E36\u0E48\u0E07\u0E44\u0E1B\u0E2D\u0E35\u0E01\u0E04\u0E25\u0E37\u0E48\u0E19\u0E02\u0E13\u0E30\u0E17\u0E35\u0E48\u0E42\u0E19\u0E49\u0E15\u0E14\u0E31\u0E07\u0E2D\u0E22\u0E39\u0E48"
   ],
+  // --- el unísono del sampler (2026-11-29)
+  Un\u00EDsono: ["Unison", "Un\xEDssono", "Unisson", "Unisonoa", "\u0423\u043D\u0438\u0441\u043E\u043D", "\u30E6\u30CB\u30BE\u30F3", "\uC720\uB2C8\uC98C", "\u9F50\u594F", "\u0E22\u0E39\u0E19\u0E34\u0E0B\u0E31\u0E19"],
+  "Voces del un\xEDsono": ["Unison voices", "Vozes do un\xEDssono", "Voix de l\u2019unisson", "Unisonoaren ahotsak", "\u0413\u043E\u043B\u043E\u0441\u0430 \u0443\u043D\u0438\u0441\u043E\u043D\u0430", "\u30E6\u30CB\u30BE\u30F3\u306E\u30DC\u30A4\u30B9\u6570", "\uC720\uB2C8\uC98C \uBCF4\uC774\uC2A4", "\u9F50\u594F\u58F0\u90E8", "\u0E08\u0E33\u0E19\u0E27\u0E19\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E22\u0E39\u0E19\u0E34\u0E0B\u0E31\u0E19"],
+  Voces: ["Voices", "Vozes", "Voix", "Ahotsak", "\u0413\u043E\u043B\u043E\u0441\u0430", "\u30DC\u30A4\u30B9", "\uBCF4\uC774\uC2A4", "\u58F0\u90E8", "\u0E40\u0E2A\u0E35\u0E22\u0E07"],
+  "Apertura de afinaci\xF3n del un\xEDsono": ["Unison detune spread", "Abertura de afina\xE7\xE3o do un\xEDssono", "\xC9cart d\u2019accord de l\u2019unisson", "Unisonoaren afinazio-zabalera", "\u0420\u0430\u0437\u0431\u0440\u043E\u0441 \u0441\u0442\u0440\u043E\u044F \u0443\u043D\u0438\u0441\u043E\u043D\u0430", "\u30E6\u30CB\u30BE\u30F3\u306E\u30C7\u30C1\u30E5\u30FC\u30F3\u5E45", "\uC720\uB2C8\uC98C \uB514\uD2A0 \uD3ED", "\u9F50\u594F\u5931\u8C10\u5BBD\u5EA6", "\u0E0A\u0E48\u0E27\u0E07\u0E14\u0E35\u0E08\u0E39\u0E19\u0E02\u0E2D\u0E07\u0E22\u0E39\u0E19\u0E34\u0E0B\u0E31\u0E19"],
+  Apertura: ["Spread", "Abertura", "\xC9cart", "Zabalera", "\u0420\u0430\u0437\u0431\u0440\u043E\u0441", "\u5E45", "\uD3ED", "\u5BBD\u5EA6", "\u0E0A\u0E48\u0E27\u0E07"],
+  "Apertura est\xE9reo del un\xEDsono": ["Unison stereo spread", "Abertura est\xE9reo do un\xEDssono", "Largeur st\xE9r\xE9o de l\u2019unisson", "Unisonoaren estereo-zabalera", "\u0421\u0442\u0435\u0440\u0435\u043E\u0448\u0438\u0440\u0438\u043D\u0430 \u0443\u043D\u0438\u0441\u043E\u043D\u0430", "\u30E6\u30CB\u30BE\u30F3\u306E\u30B9\u30C6\u30EC\u30AA\u5E45", "\uC720\uB2C8\uC98C \uC2A4\uD14C\uB808\uC624 \uD3ED", "\u9F50\u594F\u7ACB\u4F53\u58F0\u5BBD\u5EA6", "\u0E04\u0E27\u0E32\u0E21\u0E01\u0E27\u0E49\u0E32\u0E07\u0E2A\u0E40\u0E15\u0E2D\u0E23\u0E34\u0E42\u0E2D\u0E02\u0E2D\u0E07\u0E22\u0E39\u0E19\u0E34\u0E0B\u0E31\u0E19"],
+  Est\u00E9reo: ["Stereo", "Est\xE9reo", "St\xE9r\xE9o", "Estereoa", "\u0421\u0442\u0435\u0440\u0435\u043E", "\u30B9\u30C6\u30EC\u30AA", "\uC2A4\uD14C\uB808\uC624", "\u7ACB\u4F53\u58F0", "\u0E2A\u0E40\u0E15\u0E2D\u0E23\u0E34\u0E42\u0E2D"],
+  "Sierra ancha": ["Wide saw", "Serra larga", "Scie large", "Zerra zabala", "\u0428\u0438\u0440\u043E\u043A\u0430\u044F \u043F\u0438\u043B\u0430", "\u30EF\u30A4\u30C9\u30BD\u30A6", "\uC640\uC774\uB4DC \uD1B1\uB2C8\uD30C", "\u5BBD\u952F\u9F7F\u6CE2", "\u0E04\u0E25\u0E37\u0E48\u0E19\u0E1F\u0E31\u0E19\u0E40\u0E25\u0E37\u0E48\u0E2D\u0E22\u0E01\u0E27\u0E49\u0E32\u0E07"],
   "Paseo de ondas": ["Wave walk", "Passeio de ondas", "Balade d\u2019ondes", "Uhin-ibilaldia", "\u041F\u0440\u043E\u0433\u0443\u043B\u043A\u0430 \u043F\u043E \u0432\u043E\u043B\u043D\u0430\u043C", "\u30A6\u30A7\u30FC\u30D6\u30A6\u30A9\u30FC\u30AF", "\uC6E8\uC774\uBE0C \uC6CC\uD06C", "\u6CE2\u5F62\u6F2B\u6B65", "\u0E40\u0E14\u0E34\u0E19\u0E04\u0E25\u0E37\u0E48\u0E19"],
   Guata: ["Belly", "Barriga", "Bedaine", "Sabela", "\u041F\u0443\u0437\u043E", "\u304A\u306A\u304B", "\uBC30", "\u809A\u5B50", "\u0E1E\u0E38\u0E07"],
   "Arrastrar las barras: cu\xE1nto suena cada arm\xF3nico \xB7 dibujar sobre la onda: su forma": [
@@ -3655,6 +3703,12 @@ var FABRICA = [
     ]),
     capa1: { opo: 50, vat: 20, vrt: 300 },
     general: { l1v: 0.3, l1p: 50, l1d: 6 }
+  },
+  {
+    // (2026-11-29) el unísono: siete sierras apenas desafinadas y abiertas a los dos lados
+    nombre: "Sierra ancha",
+    inst: TODO([osc(SIERRA)]),
+    capa1: { uvo: 7, uaf: 30, uan: 90, vat: 15, vrt: 400, ft: 1, fc: 4500, fr: 10 }
   },
   {
     nombre: "Solista cuadrado",
@@ -4659,7 +4713,7 @@ function crearCaratula(nodo) {
     return m;
   };
   const filaCapaFuente = el("div", "padding:4px 10px 10px;");
-  filaCapaFuente.append(titulo(t("Capa")), moldeado.crearGrupo(["niv", "afi", "ret", "osy", "ose"]), titulo(`${t("Capa")}: ${t("Onda")}`), moldeado.crearGrupo(["opo", "ope"]));
+  filaCapaFuente.append(titulo(t("Capa")), moldeado.crearGrupo(["niv", "afi", "ret", "osy", "ose"]), titulo(`${t("Capa")}: ${t("Onda")}`), moldeado.crearGrupo(["opo", "ope"]), titulo(`${t("Capa")}: ${t("Un\xEDsono")}`), moldeado.crearGrupo(["uvo", "uaf", "uan"]));
   const ayuda = el("div", `padding:6px 10px 0;color:${v("tinta2")};font-size:11px;`, t("Clic en el teclado: elegir la zona \xB7 arrastrar las marcas: d\xF3nde parte, el loop y el fin"));
   const CARPETAS = [
     ["facil", "F\xE1cil", () => [marco(hojas.general, titulo(t("Filtro")), moldeado.crearGrupo(["ft", "fc", "fr", "fi"]))]],

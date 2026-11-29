@@ -58,6 +58,15 @@ const TEXTOS = {
     '有两个或更多波形时，“位置”会在音符发声时从一个过渡到另一个',
     'เมื่อมีคลื่นตั้งแต่สองคลื่นขึ้นไป «ตำแหน่ง» จะเลื่อนจากคลื่นหนึ่งไปอีกคลื่นขณะที่โน้ตดังอยู่',
   ],
+  // --- el unísono del sampler (2026-11-29)
+  Unísono: ['Unison', 'Uníssono', 'Unisson', 'Unisonoa', 'Унисон', 'ユニゾン', '유니즌', '齐奏', 'ยูนิซัน'],
+  'Voces del unísono': ['Unison voices', 'Vozes do uníssono', 'Voix de l’unisson', 'Unisonoaren ahotsak', 'Голоса унисона', 'ユニゾンのボイス数', '유니즌 보이스', '齐奏声部', 'จำนวนเสียงยูนิซัน'],
+  Voces: ['Voices', 'Vozes', 'Voix', 'Ahotsak', 'Голоса', 'ボイス', '보이스', '声部', 'เสียง'],
+  'Apertura de afinación del unísono': ['Unison detune spread', 'Abertura de afinação do uníssono', 'Écart d’accord de l’unisson', 'Unisonoaren afinazio-zabalera', 'Разброс строя унисона', 'ユニゾンのデチューン幅', '유니즌 디튠 폭', '齐奏失谐宽度', 'ช่วงดีจูนของยูนิซัน'],
+  Apertura: ['Spread', 'Abertura', 'Écart', 'Zabalera', 'Разброс', '幅', '폭', '宽度', 'ช่วง'],
+  'Apertura estéreo del unísono': ['Unison stereo spread', 'Abertura estéreo do uníssono', 'Largeur stéréo de l’unisson', 'Unisonoaren estereo-zabalera', 'Стереоширина унисона', 'ユニゾンのステレオ幅', '유니즌 스테레오 폭', '齐奏立体声宽度', 'ความกว้างสเตอริโอของยูนิซัน'],
+  Estéreo: ['Stereo', 'Estéreo', 'Stéréo', 'Estereoa', 'Стерео', 'ステレオ', '스테레오', '立体声', 'สเตอริโอ'],
+  'Sierra ancha': ['Wide saw', 'Serra larga', 'Scie large', 'Zerra zabala', 'Широкая пила', 'ワイドソウ', '와이드 톱니파', '宽锯齿波', 'คลื่นฟันเลื่อยกว้าง'],
   'Paseo de ondas': ['Wave walk', 'Passeio de ondas', 'Balade d’ondes', 'Uhin-ibilaldia', 'Прогулка по волнам', 'ウェーブウォーク', '웨이브 워크', '波形漫步', 'เดินคลื่น'],
   Guata: ['Belly', 'Barriga', 'Bedaine', 'Sabela', 'Пузо', 'おなか', '배', '肚子', 'พุง'],
   'Arrastrar las barras: cuánto suena cada armónico · dibujar sobre la onda: su forma': [

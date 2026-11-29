@@ -166,6 +166,20 @@ CAPA = { m, ini, lIni, lFin, fin, loop, alt: [a, l, r], gan, pan, afinar, cortes
    «Paseo de ondas». Una fila de una sola onda, o la posición en 0, suenan idénticas a antes.
    FALTA: oírla. No hecho: ver en el dibujo la onda mezclada que está sonando.
 
+12. **El unísono** — HECHO (2026-11-29; JP, por el Massive; «8 está bien»; por capa, elegido por
+   Claude porque JP no supo cuál sería mejor). Una capa de oscilador suena con hasta ocho voces
+   (`uvo`), repartidas parejas en afinación (`uaf`, de 0 a 100 centésimas de punta a punta) y de un
+   lado al otro (`uan`, 0–100 %); con un número impar, la del medio queda afinada y al centro. Cada
+   voz parte en otra fase (repartidas con la razón áurea) para que no suenen como una sola al
+   empezar, y el total se divide por la raíz del número de voces. Con más de una voz, el unísono
+   reemplaza en esa capa al desafinado general (las dos cabezas, una por oreja). Vale con todas las
+   formas, la fila de ondas y el sync; en una capa de audio no hace nada (pendiente, si se pide).
+   En la carátula, carpeta Fuente, «Capa: Unísono». 71 parámetros por capa, 233 en total. Preset de
+   fábrica: «Sierra ancha». Con una voz suena idéntico a antes.
+   COSTO (wedwed, Node): 16 notas × 3 capas de sierra, 43 % del tiempo real sin unísono y 122 % con
+   ocho voces en las tres capas: no da. Con ocho voces en una sola capa, o con pocas notas, sí.
+   FALTA: oírlo; ver si en la caja aguanta.
+
 ## Presets (2026-11-26)
 
 JP: «presets que se puedan grabar»; un preset es **el instrumento entero**, como un programa del Korg M1 (las capas son sus osciladores). Guardados en la caja y en un archivo (hasta el 2026-11-29, también en el navegador); de fábrica, «algunos de a poco».

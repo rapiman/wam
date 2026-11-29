@@ -503,4 +503,51 @@ function dB24() {
   a.mayorQue('… y de las doce valen ocho: en 100 suena la octava onda (el 8.º armónico de sync 1)', cuanto(toca({ n: 16, arm: [1], cual: 0, fila: Array.from({ length: 12 }, (_, k) => ({ n: 16, arm: Array.from({ length: 16 }, (_, h) => (h === k ? 1 : 0)) })) }, { c1opo: 100 }), 1760, 0.1, 0.5), 0.1);
 }
 
+// 2026-11-29: EL UNÍSONO de una capa de oscilador: varias voces, con su apertura de afinación y su
+// apertura estéreo
+{
+  const zs = (osc) => [{ baja: 0, alta: 127, raiz: 60, capas: [{ osc: { forma: 0, ancho: 50, ...osc } }] }];
+  const toca2 = (osc, cambios, nota = 57, seg = 0.6) => correr(nuevo(zs(osc), []), seg, [[0, 'on', nota]], porDefecto(N, { c1vvs: 0, c1vat: 0.5, ...cambios }));
+  const cuanto = (x, hz, s0, s1) => {
+    let re = 0, im = 0;
+    const [i0, i1] = tramo(s0, s1);
+    for (let i = i0; i < i1; i++) {
+      const w = (2 * Math.PI * hz * i) / FM;
+      re += x[i] * Math.cos(w);
+      im += x[i] * Math.sin(w);
+    }
+    return (2 * Math.hypot(re, im)) / (i1 - i0);
+  };
+  const sin = toca2({}, {});
+  const uno = toca2({}, { c1uvo: 1, c1uaf: 80, c1uan: 100 });
+  a.ver('unísono de una voz: suena igual que sin unísono', sin.L.every((y, i) => y === uno.L[i]) && sin.R.every((y, i) => y === uno.R[i]) ? 1 : 0, 1, 0);
+  const juntas = toca2({}, { c1uvo: 4, c1uaf: 0, c1uan: 0 });
+  a.ver('cuatro voces sin apertura: la misma nota (Hz)', frecuencia(juntas.L, ...tramo(0.1, 0.6)), 220, 3);
+  a.ver('… y las dos orejas iguales', juntas.L.every((y, i) => Math.abs(y - juntas.R[i]) < 1e-6) ? 1 : 0, 1, 0);
+  // dos voces a ±50 centésimas: suenan 213,7 Hz y 226,4 Hz, y casi nada en la nota justa
+  const dos = toca2({}, { c1uvo: 2, c1uaf: 100, c1uan: 0 }, 57, 1);
+  const bajo = cuanto(dos.L, 220 * Math.pow(2, -50 / 1200), 0.1, 1);
+  const alto = cuanto(dos.L, 220 * Math.pow(2, 50 / 1200), 0.1, 1);
+  a.ver('dos voces a ±50 ct: suenan las dos parejas', bajo / alto, 1, 0.1);
+  a.menorQue('… y casi nada en la nota justa', cuanto(dos.L, 220, 0.1, 1) / bajo, 0.3);
+  // con toda la apertura estéreo, la voz de abajo va a la izquierda y la de arriba a la derecha
+  const ab = toca2({}, { c1uvo: 2, c1uaf: 100, c1uan: 100 }, 57, 1);
+  const fb = 220 * Math.pow(2, -50 / 1200);
+  const fa = 220 * Math.pow(2, 50 / 1200);
+  a.mayorQue('apertura estéreo: la voz de abajo, a la izquierda', cuanto(ab.L, fb, 0.1, 1) / (cuanto(ab.R, fb, 0.1, 1) + 1e-6), 20);
+  a.mayorQue('… y la de arriba, a la derecha', cuanto(ab.R, fa, 0.1, 1) / (cuanto(ab.L, fa, 0.1, 1) + 1e-6), 20);
+  // ocho voces con sync, fila de ondas y vaivén: no se cae, no se dispara, y no suena más fuerte de la cuenta
+  const fila = [{ n: 16, arm: [1] }, { n: 16, arm: Array.from({ length: 16 }, (_, k) => 1 / (k + 1)) }];
+  const todo = toca2({ forma: 4, n: 16, arm: [1], fila, cual: 0 }, { c1uvo: 8, c1uaf: 60, c1uan: 100, c1osy: 2.5, c1opo: 50, l1d: 6, l1p: 40, l1v: 3 }, 57, 0.6);
+  a.ver('ocho voces, sync y fila: suena sin caerse ni dispararse', [...todo.L, ...todo.R].every((y) => Number.isFinite(y) && Math.abs(y) < 1.2) && pico(todo.L) > 0.05 ? 1 : 0, 1, 0);
+  const s7 = toca2({ forma: 2 }, { c1uvo: 7, c1uaf: 30, c1uan: 90 }, 48, 0.6);
+  const s1 = toca2({ forma: 2 }, {}, 48, 0.6);
+  a.menorQue('siete sierras: no más del doble de fuerte que una', pico(s7.L) / pico(s1.L), 2);
+  // en una capa de audio el unísono no hace nada
+  const conAudio = (cambios) => correr(nuevo([{ baja: 0, alta: 127, raiz: 69, capas: [{ m: 'la' }] }], [['la', la, FM]]), 0.3, [[0, 'on', 69]], porDefecto(N, { c1vvs: 0, ...cambios })).L;
+  const sinU = conAudio({});
+  const conU = conAudio({ c1uvo: 8, c1uaf: 80 });
+  a.ver('en una capa de audio el unísono no hace nada', sinU.every((y, i) => y === conU[i]) ? 1 : 0, 1, 0);
+}
+
 a.cerrar();

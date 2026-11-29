@@ -34,7 +34,7 @@
 //   - Dos VAIVENES (osciladores lentos: seno, triángulo, cuadrada, sierra o azar) que van a la
 //     altura, al volumen, al corte del filtro, a la distorsión o al paneo.
 //
-// OSCILADORES (paso 5), LA ONDA DIBUJADA Y EL SYNC (pasos 9 y 10): una CAPA puede ser, en vez de
+// OSCILADORES (paso 5), LA ONDA DIBUJADA, EL SYNC, LA FILA DE ONDAS Y EL UNÍSONO (pasos 9 a 12): una CAPA puede ser, en vez de
 // un audio, un oscilador: `osc: { forma, ancho }` o, dibujada, `osc: { forma: 4, n, arm, fas }`.
 // Sus cuentas y su explicación están en `oscilador.js`; acá queda lo que es de la nota: la altura,
 // cuánto vale el sync en cada momento y el paso por las envolventes, el filtro y lo demás.
@@ -118,6 +118,9 @@ export function nucleoSampler(oscilador) {
           { id: 'osy', nombre: 'Sync', sub: 'capa', min: 1, max: 16, defecto: 1, paso: 0.01, dec: 2 },
           { id: 'ose', nombre: 'Sync por la envolvente de altura', corto: 'Sync por altura', sub: 'capa', min: -15, max: 15, defecto: 0, paso: 0.01, dec: 2 },
           { id: 'opo', nombre: 'Posición de la onda', corto: 'Posición', sub: 'capa', min: 0, max: 100, defecto: 0, unidad: '%', paso: 0.1, dec: 1 },
+          { id: 'uvo', nombre: 'Voces del unísono', corto: 'Voces', sub: 'capa', min: 1, max: 8, defecto: 1, paso: 1 },
+          { id: 'uaf', nombre: 'Apertura de afinación del unísono', corto: 'Apertura', sub: 'capa', min: 0, max: 100, defecto: 20, unidad: 'ct', paso: 0.1, dec: 1 },
+          { id: 'uan', nombre: 'Apertura estéreo del unísono', corto: 'Estéreo', sub: 'capa', min: 0, max: 100, defecto: 50, unidad: '%', paso: 1 },
           { id: 'ope', nombre: 'Posición de la onda por la envolvente de altura', corto: 'Posición por altura', sub: 'capa', min: -100, max: 100, defecto: 0, unidad: '%', paso: 0.1, dec: 1 },
           { id: 'vat', nombre: 'Ataque del volumen', corto: 'Ataque', sub: 'env', ...tiempo(2) },
           { id: 'val', nombre: 'Nivel de ataque del volumen', corto: 'Cima', sub: 'env', ...nivel(100) },
@@ -211,6 +214,7 @@ export function nucleoSampler(oscilador) {
   const CRUCE_S = 0.004; // el loop se junta con un fundido de 4 ms, para que no haga clic
   const AHOGO_S = 0.006; // una voz robada o ahogada se apaga en 6 ms
   const BORDE_S = 0.002; // los bordes de una tajada se funden en 2 ms
+  const UNI = 8; // las voces del unísono, como mucho (JP: «8 está bien»)
   const CADA = 16; // cada cuántas muestras se recalculan el filtro y la altura de una capa
   const dB = (x) => Math.pow(10, x / 20);
   const val = (p, id, def) => (p[id] === undefined ? def : p[id]);
@@ -474,6 +478,14 @@ export function nucleoSampler(oscilador) {
           lv: 0,
           dlv: 0,
           fin: false,
+          // el unísono (solo osciladores): cuántas voces, la fase de cada una (repartidas, para que
+          // no partan todas juntas), su razón de afinación y su paso por cada oreja
+          uN: 1,
+          uF: Float64Array.from({ length: UNI }, (_, u) => (u * 0.6180339887) % 1),
+          uRa: new Float64Array(UNI),
+          uGL: new Float32Array(UNI),
+          uGR: new Float32Array(UNI),
+          uS: 1,
         });
       });
       if (!capas.length) return;
@@ -521,7 +533,7 @@ export function nucleoSampler(oscilador) {
 
     // Lo de cada capa (1, 2, 3) que dicen los parámetros, leído una vez por bloque. Los nombres
     // (`c1vat`…) se arman una sola vez: armarlos en cada bloque costaba más que el sonido.
-    const CLAVES = ['osy', 'ose', 'opo', 'ope', 'mhm', 'mhi', 'mhz', 'mrm', 'mrf', 'mrz', 'mcm', 'mct', 'mcy', 'niv', 'afi', 'vat', 'val', 'vdt', 'vbp', 'vst', 'vsl', 'vrt', 'vvs', 'vvt', 'vkt', 'ft', 'fc', 'fr', 'fi', 'fl0', 'fat', 'fal', 'fdt', 'fbp', 'fst', 'fsl', 'frt', 'frl', 'fvi', 'fvt', 'fkc', 'fkt', 'pi', 'pl0', 'pat', 'pal', 'pdt', 'prt', 'prl', 'pvi', 'pvt'];
+    const CLAVES = ['osy', 'ose', 'opo', 'ope', 'uvo', 'uaf', 'uan', 'mhm', 'mhi', 'mhz', 'mrm', 'mrf', 'mrz', 'mcm', 'mct', 'mcy', 'niv', 'afi', 'vat', 'val', 'vdt', 'vbp', 'vst', 'vsl', 'vrt', 'vvs', 'vvt', 'vkt', 'ft', 'fc', 'fr', 'fi', 'fl0', 'fat', 'fal', 'fdt', 'fbp', 'fst', 'fsl', 'frt', 'frl', 'fvi', 'fvt', 'fkc', 'fkt', 'pi', 'pl0', 'pat', 'pal', 'pdt', 'prt', 'prl', 'pvi', 'pvt'];
     for (const pre of ['vvp', 'vkp', 'fvp', 'fkp']) for (const L of 'ADSR') CLAVES.push(pre + L);
     const DEFECTO = {};
     for (const q of PARAMS) if (q.id.startsWith('c1')) DEFECTO[q.id.slice(2)] = q.defecto;
@@ -734,16 +746,34 @@ export function nucleoSampler(oscilador) {
                 // el sync: cuántas veces más rápido va por dentro (con su vaivén y la envolvente de altura)
                 const sy = Math.max(1, Math.min(16, d.g.osy + d.g.ose * lp + mSyn[j]));
                 cap.sy = sy > 1.0005 ? sy : 1;
+                // el unísono: la razón de afinación y el paso por cada oreja de cada voz, repartidas
+                // parejas de un lado al otro (la del medio, si la hay, queda al centro y afinada)
+                const uN = Math.max(1, Math.min(UNI, Math.round(d.g.uvo)));
+                cap.uN = uN;
+                let alto = dB2;
+                if (uN > 1) {
+                  const ab = Math.max(0, d.g.uaf) / 2400;
+                  const es = Math.max(0, Math.min(100, d.g.uan)) / 100;
+                  for (let u = 0; u < uN; u++) {
+                    const o = (2 * u) / (uN - 1) - 1;
+                    cap.uRa[u] = Math.pow(2, o * ab);
+                    const a = ((o * es + 1) * Math.PI) / 4;
+                    cap.uGL[u] = Math.cos(a) * Math.SQRT2;
+                    cap.uGR[u] = Math.sin(a) * Math.SQRT2;
+                  }
+                  cap.uS = 1 / Math.sqrt(uN);
+                  alto = Math.pow(2, ab);
+                }
                 if (c.fila) {
                   // la fila de ondas: entre cuáles dos va la posición (su perilla, la envolvente
                   // de altura y el vaivén) y cuánto hay de la segunda
                   const W = c.fila.length - 1;
                   const po = Math.max(0, Math.min(1, d.g.opo / 100 + (d.g.ope / 100) * lp + mOnd[j])) * W;
                   const i0 = Math.min(W - 1, Math.floor(po));
-                  c.tab = tablaPara(c.fila[i0], f * dB2 * cap.sy);
-                  c.tab2 = tablaPara(c.fila[i0 + 1], f * dB2 * cap.sy);
+                  c.tab = tablaPara(c.fila[i0], f * alto * cap.sy);
+                  c.tab2 = tablaPara(c.fila[i0 + 1], f * alto * cap.sy);
                   c.mz = po - i0;
-                } else if (c.tablas) c.tab = tablaPara(c.tablas, f * dB2 * cap.sy);
+                } else if (c.tablas) c.tab = tablaPara(c.tablas, f * alto * cap.sy);
                 cap.syJ = cap.sy > 1 ? cruda(c, 0) - cruda(c, cap.sy - Math.floor(cap.sy)) : 0;
               } else {
                 const base = c.mu.fm / fm;
@@ -760,7 +790,19 @@ export function nucleoSampler(oscilador) {
             }
             let xL = 0;
             let xR = 0;
-            if (c.osc) {
+            if (c.osc && cap.uN > 1) {
+              // el unísono: varias voces del mismo oscilador, cada una con su afinación y su lado
+              for (let u = 0; u < cap.uN; u++) {
+                const pu = cap.r[0] * cap.uRa[u];
+                const x = oscilar(cap, cap.uF[u], pu) * cap.uS;
+                xL += x * cap.uGL[u];
+                xR += x * cap.uGR[u];
+                cap.uF[u] += pu;
+                if (cap.uF[u] >= 1) cap.uF[u] -= 1;
+              }
+              xL *= c.gL;
+              xR *= c.gR;
+            } else if (c.osc) {
               const pa = cap.r[0] * dA;
               const pb = cap.r[0] * dB2;
               xL = oscilar(cap, cap.pos, pa) * c.gL;

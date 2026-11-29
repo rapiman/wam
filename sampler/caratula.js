@@ -1060,7 +1060,7 @@ export function crearCaratula(nodo) {
     return m;
   };
   const filaCapaFuente = el('div', 'padding:4px 10px 10px;');
-  filaCapaFuente.append(titulo(t('Capa')), moldeado.crearGrupo(['niv', 'afi', 'ret', 'osy', 'ose']), titulo(`${t('Capa')}: ${t('Onda')}`), moldeado.crearGrupo(['opo', 'ope']));
+  filaCapaFuente.append(titulo(t('Capa')), moldeado.crearGrupo(['niv', 'afi', 'ret', 'osy', 'ose']), titulo(`${t('Capa')}: ${t('Onda')}`), moldeado.crearGrupo(['opo', 'ope']), titulo(`${t('Capa')}: ${t('Unísono')}`), moldeado.crearGrupo(['uvo', 'uaf', 'uan']));
   const ayuda = el('div', `padding:6px 10px 0;color:${v('tinta2')};font-size:11px;`, t('Clic en el teclado: elegir la zona · arrastrar las marcas: dónde parte, el loop y el fin'));
   const CARPETAS = [
     ['facil', 'Fácil', () => [marco(hojas.general, titulo(t('Filtro')), moldeado.crearGrupo(['ft', 'fc', 'fr', 'fi']))]],

@@ -100,6 +100,12 @@ export const FABRICA = [
     general: { l1v: 0.3, l1p: 50, l1d: 6 },
   },
   {
+    // (2026-11-29) el unísono: siete sierras apenas desafinadas y abiertas a los dos lados
+    nombre: 'Sierra ancha',
+    inst: TODO([osc(SIERRA)]),
+    capa1: { uvo: 7, uaf: 30, uan: 90, vat: 15, vrt: 400, ft: 1, fc: 4500, fr: 10 },
+  },
+  {
     nombre: 'Solista cuadrado',
     inst: TODO([osc(CUADRADA)]),
     capa1: { vat: 8, vrt: 150, ft: 1, fc: 3000, fr: 20 },
