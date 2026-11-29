@@ -1,4 +1,4 @@
-// ../../wam/node_modules/@webaudiomodules/sdk/dist/index.js
+// node_modules/@webaudiomodules/sdk/dist/index.js
 var WebAudioModule = class {
   static get isWebAudioModuleConstructor() {
     return true;
@@ -1555,7 +1555,7 @@ var WamNode = class extends AudioWorkletNode {
   }
 };
 
-// ../../wam/sampler/descriptor.json
+// sampler/descriptor.json
 var descriptor_default = {
   identifier: "org.wedwed.pizarrita.sampler",
   name: "Sampler",
@@ -1581,7 +1581,7 @@ var descriptor_default = {
   hasSysexOutput: false
 };
 
-// ../../wam/comun/hilo.js
+// comun/hilo.js
 function mandarConFunciones(audioWorklet, fn, moduleId, ...cosas) {
   const args = cosas.map((c) => `, ${typeof c === "function" ? c.toString() : JSON.stringify(c === void 0 ? null : c)}`).join("");
   const texto = `(${fn.toString()})(${JSON.stringify(moduleId)}${args});`;
@@ -1589,7 +1589,7 @@ function mandarConFunciones(audioWorklet, fn, moduleId, ...cosas) {
   return audioWorklet.addModule(url).finally(() => URL.revokeObjectURL(url));
 }
 
-// ../../wam/sampler/nucleo.js
+// sampler/nucleo.js
 function nucleoSampler() {
   const TIPOS_FILTRO = ["Apagado", "Pasa bajos", "Pasa altos", "Pasa banda"];
   const FORMAS = ["Seno", "Tri\xE1ngulo", "Cuadrada", "Sierra", "Azar"];
@@ -1600,6 +1600,16 @@ function nucleoSampler() {
   const VB_AIRE = 5e-3;
   const BISEL_BOCA = 7;
   const JET_MAX = 2.4;
+  const JET_GANANCIA = 2.6;
+  const JET_CORTE = 900;
+  const JET_ARRANQUE = 0.045;
+  const JET_ABAJO = 2;
+  const JET_CAIDA = 2.2;
+  const JET_CAIDA_FIN = 1.4;
+  const JET_CAIDA_T = 0.1;
+  const JET_RUIDO = 13;
+  const JET_RAFAGA = 1.2;
+  const JET_RAFAGA_HZ = 3;
   const FIGURAS_VIBRATO = [["Libre", 0], ["1/4", 1], ["1/8", 2], ["1/8 tresillo", 3], ["1/16", 4], ["1/16 tresillo", 6], ["1/32", 8]];
   const CUERPOS = ["Madera", "Campana", "Caja"];
   const TRAMOS = [
@@ -2141,14 +2151,26 @@ function nucleoSampler() {
         const z = t2 - st.dx + 0.995 * st.dy;
         st.dx = t2;
         st.dy = z;
-        let pd = p - 0.5 * z;
-        ponerS(st.j, pd);
-        pd = leerS(st.j, M.J) * (1 + M.gri * 2);
-        const pdo = pd + M.jo;
-        let x = pdo * (pdo * pdo - 1) - M.jo * (M.jo * M.jo - 1);
-        if (M.bm) x = Math.tanh(x);
-        else if (x > 1) x = 1;
-        else if (x < -1) x = -1;
+        let x;
+        if (M.bm) {
+          st.pm = (st.pm || 0) + 2e-3 * (p - (st.pm || 0));
+          st.v1 = (st.v1 || 0) + M.vk * (azar() - (st.v1 || 0));
+          st.v2 = (st.v2 || 0) + M.vk * (st.v1 - (st.v2 || 0));
+          const mv = Math.max(0, 1 + M.vn * st.v2);
+          ponerS(st.j, -0.5 * z + JET_RUIDO * mv * (p - st.pm));
+          let pdj = leerS(st.j, M.Jc) * (1 + M.gri * 2);
+          st.jlp = (st.jlp || 0) + M.jk * (pdj - (st.jlp || 0));
+          pdj = st.jlp;
+          x = p * (Math.tanh(JET_GANANCIA * pdj + M.jo) - Math.tanh(M.jo));
+        } else {
+          let pd = p - 0.5 * z;
+          ponerS(st.j, pd);
+          pd = leerS(st.j, M.J) * (1 + M.gri * 2);
+          const pdo = pd + M.jo;
+          x = pdo * (pdo * pdo - 1) - M.jo * (M.jo * M.jo - 1);
+          if (x > 1) x = 1;
+          else if (x < -1) x = -1;
+        }
         pul = Math.min(1, Math.abs(x));
         x += 0.5 * z + iny;
         if (M.bm) {
@@ -2164,9 +2186,7 @@ function nucleoSampler() {
         if (M.w2 > 0) ponerS(st.b, x);
         y = 0.3 * x;
         if (M.bm) {
-          const q0 = p + M.jo;
-          const x0 = Math.tanh(q0 * (q0 * q0 - 1) - M.jo * (M.jo * M.jo - 1));
-          y = 0.6 * (x - x0 + 0.8 * st.lpA);
+          y = 0.6 * (x + 0.8 * st.lpA);
           const yd = y - (st.ydx || 0) + 0.985 * (st.ydy || 0);
           st.ydx = y;
           st.ydy = yd;
@@ -2476,7 +2496,18 @@ function nucleoSampler() {
         M.jo = 0.6 * (g.sja / 100);
         M.bm = g.sbm >= 0.5;
         if (M.bm) {
-          M.J *= Math.min(JET_MAX, 1 / Math.sqrt(Math.max(0.02, nivel2)));
+          let fj = Math.min(JET_MAX, 1 / Math.sqrt(Math.max(0.02, nivel2)));
+          if (cap.tS < JET_ARRANQUE * fm) fj = Math.max(fj, JET_ABAJO);
+          const ev = cap.eV;
+          if (ev && ev.fase >= 4 && nivel2 < 0.9 * ev.desde) {
+            cap.jb = (cap.jb || 0) + CADA;
+            fj = Math.max(fj, JET_CAIDA_FIN + (JET_CAIDA - JET_CAIDA_FIN) * Math.exp(-cap.jb / (JET_CAIDA_T * fm)));
+          } else cap.jb = 0;
+          M.J *= fj;
+          M.jk = 1 - Math.exp(-2 * Math.PI * JET_CORTE / fm);
+          M.Jc = Math.max(1, M.J - fm / (2 * Math.PI * JET_CORTE));
+          M.vk = 1 - Math.exp(-2 * Math.PI * JET_RAFAGA_HZ / fm);
+          M.vn = JET_RAFAGA * Math.sqrt(fm / (JET_RAFAGA_HZ * 6));
           const r1 = g.sd1 / 2e3;
           const r2 = g.sd2 / 2e3;
           M.D1 = Math.max(1, (g.sb1 / 100 + BISEL_BOCA * r1) / C_AIRE * fm);
@@ -3174,7 +3205,7 @@ function nucleoSampler() {
   return { PARAMS, TIPOS_FILTRO, FORMAS, DESTINOS, POLARIDAD, MODELOS, crear, medidaTubo };
 }
 
-// ../../wam/sampler/procesador.js
+// sampler/procesador.js
 function procesadorSampler(moduleId, nucleo) {
   const ambito = globalThis.webAudioModules.getModuleScope(moduleId);
   const { WamProcessor, WamParameterInfo } = ambito;
@@ -3254,7 +3285,7 @@ function procesadorSampler(moduleId, nucleo) {
   }
 }
 
-// ../../wam/comun/controles.js
+// comun/controles.js
 var POR_DEFECTO = {
   fondo: "#dcdcdc",
   tinta: "#1a1a1a",
@@ -3577,7 +3608,7 @@ function elegidor(o) {
   };
 }
 
-// ../../wam/comun/idiomas.js
+// comun/idiomas.js
 var IDIOMAS = ["EN", "PT", "FR", "EU", "RU", "JA", "KO", "ZH", "TH"];
 var TEXTOS = {
   // --- los plugins
@@ -4061,7 +4092,7 @@ function traducirInfo(info, cual = idioma()) {
   return sal;
 }
 
-// ../../wam/sampler/tajadas.js
+// sampler/tajadas.js
 var HOP = 256;
 var SEPARACION_S = 0.05;
 var PISO_DB = 45;
@@ -4112,7 +4143,7 @@ function golpes(en, sens = 50) {
 }
 var parejos = (dur, n) => Array.from({ length: Math.max(1, n) }, (_, i) => i * dur / Math.max(1, n));
 
-// ../../wam/sampler/moldear.js
+// sampler/moldear.js
 var W = 536;
 var H = 130;
 var MESETA = 64;
@@ -4373,7 +4404,7 @@ function crearMoldeado(nodo, N2, colores) {
   };
 }
 
-// ../../wam/sampler/presets.js
+// sampler/presets.js
 var FORMATO = "pz-sampler-preset";
 var LLAVE = "pz-wam-sampler-presets";
 var SOPLO = { zonas: [{ baja: 0, alta: 127, raiz: 60, capas: [{ mod: {} }] }] };
@@ -4410,7 +4441,7 @@ var FABRICA = [
     // cerrada; suena en la 2.ª resonancia (≈ 770 Hz con la tecla Sol 5), como la grabación
     nombre: "Pifilka de madera",
     inst: SOPLO,
-    capa1: { ...BASE_SOPLO, smt: 0, sex: 1, sbm: 1, sb1: 9, sd1: 12, sb2: 18, sd2: 8, sai: 40, sap: 60, sru: 15, srs: 15, svn: 40, sin: 8, siv: 9, vat: 30, vrt: 90 }
+    capa1: { ...BASE_SOPLO, smt: 0, sex: 1, sbm: 1, sb1: 9, sd1: 12, sb2: 18, sd2: 8, sja: 50, sai: 40, sap: 60, sru: 15, srs: 15, svn: 40, sin: 8, siv: 9, vat: 30, vrt: 90 }
   }
 ];
 function estadoDeFabrica(P, params) {
@@ -4455,7 +4486,7 @@ function borrarPropio(nombre) {
   }
 }
 
-// ../../wam/sampler/caratula.js
+// sampler/caratula.js
 var N = nucleoSampler();
 var NOTA_BAJA = 24;
 var NOTA_ALTA = 108;
@@ -5573,7 +5604,7 @@ function crearCaratula(nodo) {
   return caja;
 }
 
-// ../../wam/sampler/estirar.js
+// sampler/estirar.js
 function estirador() {
   const N2 = 2048;
   const HS = 512;
@@ -5722,7 +5753,7 @@ function segundosDe(est, bpm) {
   return Number(est.v) / 1e3;
 }
 
-// ../../wam/sampler/index.js
+// sampler/index.js
 var mandados = /* @__PURE__ */ new WeakMap();
 var PICOS = 1500;
 var cuenta = 0;

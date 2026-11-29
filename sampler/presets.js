@@ -61,7 +61,7 @@ export const FABRICA = [
     // cerrada; suena en la 2.ª resonancia (≈ 770 Hz con la tecla Sol 5), como la grabación
     nombre: 'Pifilka de madera',
     inst: SOPLO,
-    capa1: { ...BASE_SOPLO, smt: 0, sex: 1, sbm: 1, sb1: 9, sd1: 12, sb2: 18, sd2: 8, sai: 40, sap: 60, sru: 15, srs: 15, svn: 40, sin: 8, siv: 9, vat: 30, vrt: 90 },
+    capa1: { ...BASE_SOPLO, smt: 0, sex: 1, sbm: 1, sb1: 9, sd1: 12, sb2: 18, sd2: 8, sja: 50, sai: 40, sap: 60, sru: 15, srs: 15, svn: 40, sin: 8, siv: 9, vat: 30, vrt: 90 },
   },
 ];
 

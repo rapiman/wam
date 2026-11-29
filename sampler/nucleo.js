@@ -94,6 +94,20 @@ export function nucleoSampler() {
   const VB_AIRE = 0.005;
   const BISEL_BOCA = 7;
   const JET_MAX = 2.4;
+  // (2026-11-29) el chorro del bisel con medidas (medido contra la pifilka de JP, p_f_lka.wav): cuánto
+  // empuja la onda al chorro, cuánto lo agudo se deshace en él (Hz), y cuánto se alarga al empezar (los
+  // primeros JET_ARRANQUE s) y al soltar (de JET_CAIDA a JET_CAIDA_FIN en JET_CAIDA_T s)
+  const JET_GANANCIA = 2.6;
+  const JET_CORTE = 900;
+  const JET_ARRANQUE = 0.045;
+  const JET_ABAJO = 2.0;
+  const JET_CAIDA = 2.2;
+  const JET_CAIDA_FIN = 1.4;
+  const JET_CAIDA_T = 0.1;
+  // cuánto del aire turbulento entra al chorro, y cuánto y qué tan seguido sube y baja (Hz)
+  const JET_RUIDO = 13;
+  const JET_RAFAGA = 1.2;
+  const JET_RAFAGA_HZ = 3;
   const FIGURAS_VIBRATO = [['Libre', 0], ['1/4', 1], ['1/8', 2], ['1/8 tresillo', 3], ['1/16', 4], ['1/16 tresillo', 6], ['1/32', 8]];
   const CUERPOS = ['Madera', 'Campana', 'Caja'];
   const TRAMOS = [
@@ -694,18 +708,36 @@ export function nucleoSampler() {
         const z = t - st.dx + 0.995 * st.dy;
         st.dx = t;
         st.dy = z;
-        let pd = p - 0.5 * z;
-        ponerS(st.j, pd);
-        pd = leerS(st.j, M.J) * (1 + M.gri * 2);
-        // («Soplo en diagonal»: el chorro no pega justo en el filo sino corrido; la curva queda dispareja y
-        // salen los armónicos pares —JP: la pifilka «colocándola en diagonal agrega sonidos más armónicos»)
-        const pdo = pd + M.jo;
-        let x = pdo * (pdo * pdo - 1) - M.jo * (M.jo * M.jo - 1);
-        // (en el tubo con medidas el chorro se aplana de a poco: recortado en seco quedaba una onda
-        // cuadrada, «un pitido de Nintendo»)
-        if (M.bm) x = Math.tanh(x);
-        else if (x > 1) x = 1;
-        else if (x < -1) x = -1;
+        let x;
+        if (M.bm) {
+          // NUEVO CHORRO: lo que viaja por el chorro es solo la onda del tubo (no la presión); la presión da
+          // la fuerza del chorro (cuánto aire entra a cada lado del filo) y su lentitud (el largo, M.J). Así
+          // con poco aire el chorro no se da vuelta: solo se alarga y elige la resonancia de abajo
+          // (el aire turbulento del soplo también entra al chorro, y el tubo lo colorea: sin eso la pifilka
+          // quedaba ≈ 20 dB más limpia que la grabada, «falsa»; y no entra parejo: sube y baja solo, de a
+          // ráfagas lentas —JP: «el soplido debería ser menos constante»—)
+          st.pm = (st.pm || 0) + 0.002 * (p - (st.pm || 0));
+          st.v1 = (st.v1 || 0) + M.vk * (azar() - (st.v1 || 0));
+          st.v2 = (st.v2 || 0) + M.vk * (st.v1 - (st.v2 || 0));
+          const mv = Math.max(0, 1 + M.vn * st.v2);
+          ponerS(st.j, -0.5 * z + JET_RUIDO * mv * (p - st.pm));
+          // (el chorro deja pasar mal lo agudo —se deshace antes de llegar al filo—: sin eso, al empezar
+          // elegía la resonancia aguda del tubo, ≈ 2 kHz; el retardo del filtro se descuenta del largo)
+          let pdj = leerS(st.j, M.Jc) * (1 + M.gri * 2);
+          st.jlp = (st.jlp || 0) + M.jk * (pdj - (st.jlp || 0));
+          pdj = st.jlp;
+          x = p * (Math.tanh(JET_GANANCIA * pdj + M.jo) - Math.tanh(M.jo));
+        } else {
+          let pd = p - 0.5 * z;
+          ponerS(st.j, pd);
+          pd = leerS(st.j, M.J) * (1 + M.gri * 2);
+          // («Soplo en diagonal»: el chorro no pega justo en el filo sino corrido; la curva queda dispareja y
+          // salen los armónicos pares —JP: la pifilka «colocándola en diagonal agrega sonidos más armónicos»)
+          const pdo = pd + M.jo;
+          x = pdo * (pdo * pdo - 1) - M.jo * (M.jo * M.jo - 1);
+          if (x > 1) x = 1;
+          else if (x < -1) x = -1;
+        }
         pul = Math.min(1, Math.abs(x));
         x += 0.5 * z + iny;
         if (M.bm) {
@@ -725,9 +757,7 @@ export function nucleoSampler() {
         if (M.bm) {
           // lo que se oye: la presión en la boca del tubo (el chorro más lo que vuelve del tubo), no el
           // chorro solo; menos lo que el chorro da quieto con esta presión (al irse el aire no queda desnivel)
-          const q0 = p + M.jo;
-          const x0 = Math.tanh(q0 * (q0 * q0 - 1) - M.jo * (M.jo * M.jo - 1));
-          y = 0.6 * (x - x0 + 0.8 * st.lpA);
+          y = 0.6 * (x + 0.8 * st.lpA);
           // (dos pasos altos en ≈ 115 Hz: el tubo cerrado guarda una onda muy lenta que, al irse el aire,
           // sonaba como un golpe grave; el tubo no tiene nada que decir tan abajo)
           const yd = y - (st.ydx || 0) + 0.985 * (st.ydy || 0);
@@ -1108,7 +1138,21 @@ export function nucleoSampler() {
           // (el chorro va más lento con menos presión: más largo en el tiempo; al empezar y al apagarse
           // el soplo, el chorro lento elige la resonancia de abajo —la pifilka grabada parte en ≈ 387 Hz y,
           // al irse el aire, cae a la octava de abajo—)
-          M.J *= Math.min(JET_MAX, 1 / Math.sqrt(Math.max(0.02, nivel)));
+          // (al empezar: los primeros milisegundos el chorro va largo, parte en la de abajo y salta a la nota;
+          // al soltar: cuando el soplo baja de 9/10 de lo que tenía, el chorro se alarga de golpe —cae a la
+          // de abajo sin pasar por notas de entremedio— y después se acorta un poco: queda afinada)
+          let fj = Math.min(JET_MAX, 1 / Math.sqrt(Math.max(0.02, nivel)));
+          if (cap.tS < JET_ARRANQUE * fm) fj = Math.max(fj, JET_ABAJO);
+          const ev = cap.eV;
+          if (ev && ev.fase >= 4 && nivel < 0.9 * ev.desde) {
+            cap.jb = (cap.jb || 0) + CADA;
+            fj = Math.max(fj, JET_CAIDA_FIN + (JET_CAIDA - JET_CAIDA_FIN) * Math.exp(-cap.jb / (JET_CAIDA_T * fm)));
+          } else cap.jb = 0;
+          M.J *= fj;
+          M.jk = 1 - Math.exp((-2 * Math.PI * JET_CORTE) / fm);
+          M.Jc = Math.max(1, M.J - fm / (2 * Math.PI * JET_CORTE));
+          M.vk = 1 - Math.exp((-2 * Math.PI * JET_RAFAGA_HZ) / fm);
+          M.vn = JET_RAFAGA * Math.sqrt(fm / (JET_RAFAGA_HZ * 6));
           const r1 = g.sd1 / 2000;
           const r2 = g.sd2 / 2000;
           M.D1 = Math.max(1, ((g.sb1 / 100 + BISEL_BOCA * r1) / C_AIRE) * fm);
