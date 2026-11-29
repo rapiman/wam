@@ -5,6 +5,14 @@ Un solo WAM con los tres estilos que pidió JP: **piano** (zonas que cubren tram
 pedazo en una tecla). Más adelante, osciladores y moduladores «al estilo Massive», efectos sencillos
 (distorsión, ruido para dar cuerpo, desafinado) y el estirado al tempo.
 
+
+> **Neyen** (2026-11-29): el modelo físico del soplo tiene su propio proyecto,
+> [rapiman/neyen](https://github.com/rapiman/neyen) (en wedwed `/srv/neyen`), la versión en C++ para
+> el módulo Eurorack (Daisy) y el plugin de escritorio. Este sampler sigue siendo el laboratorio
+> donde se afina el sonido. Al cambiar algo del soplo (una cuenta, un parámetro, un preset o una
+> constante), pasarlo a Neyen y correr `sh pruebas/probar.sh /srv/wam` allá: compara las dos
+> versiones muestra a muestra (ver su `DISENO.md`, «Cómo pasar un cambio»).
+
 ## Reglas
 
 - **El cálculo del sonido son cuentas puras** (`nucleo.js`): ni nodos del navegador ni nada de
