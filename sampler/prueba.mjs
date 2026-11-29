@@ -279,196 +279,6 @@ function dB24() {
   a.mayorQue('soltado general +50: el soltado de 50 ms dura mucho más (pico a los 0,4 s)', pico2(G, 0.38, 0.42), 0.1);
 }
 
-// --- el soplo: bisel, labios y caña
-{
-  // la frecuencia por autocorrelación (los tubos tienen muchos armónicos)
-  const frecAC = (x, a, b) => {
-    const s = x.subarray(...tramo(a, b));
-    let mejor = 0;
-    let lag = 0;
-    for (let L = 20; L < 2400; L++) {
-      let c = 0;
-      for (let i = 0; i < s.length - L; i += 2) c += s[i] * s[i + L];
-      if (c > mejor) {
-        mejor = c;
-        lag = L;
-      }
-    }
-    return lag ? FM / lag : 0;
-  };
-  const sop = (o) => {
-    const r = { vvs: 0, vat: 20, ...o };
-    const out = {};
-    for (const [k, x] of Object.entries(r)) out[`c1${k}`] = x;
-    return porDefecto(N, out);
-  };
-  const zs = [{ baja: 0, alta: 127, raiz: 60, capas: [{ mod: {} }] }];
-  const tocar = (nota, o, seg = 0.8, ev) => correr(nuevo(zs, []), seg, ev || [[0, 'on', nota]], sop(o)).L;
-  const sano = (x) => x.every((y) => Number.isFinite(y) && Math.abs(y) < 4);
-
-  const b = tocar(69, { smt: 0, ssa: 100 });
-  a.ver('bisel: suena en su nota (440 Hz, ±3 %)', frecAC(b, 0.4, 0.7), 440, 13);
-  a.mayorQue('… y suena (pico)', pico2(b, 0.4, 0.7), 0.1);
-  const suave = frecAC(tocar(69, { smt: 0, ssa: 100, sai: 35, ssu: 40 }), 0.4, 0.7);
-  const fuerte = frecAC(tocar(69, { smt: 0, ssa: 100, sai: 100, ssu: 40 }), 0.4, 0.7);
-  a.mayorQue('bisel: con más aire sube (Hz de más)', fuerte - suave, 3);
-  const brinco = frecAC(tocar(69, { smt: 0, ssa: 0, sai: 130 }), 0.4, 0.7);
-  a.mayorQue('bisel sin salto y mucho aire: brinca hacia arriba (razón)', brinco / 440, 1.4);
-  const pif = tocar(81, { smt: 0, sex: 1, sdf: 40, sde: 30, sai: 90, sas: 30 });
-  a.ver('pifilka (cerrado, doble fondo, aspereza): suena y no se dispara', sano(pif) && pico2(pif, 0.4, 0.7) > 0.05 ? 1 : 0, 1, 0);
-
-  const t = tocar(57, { smt: 1, sai: 70 });
-  a.ver('labios: suenan en su nota (220 Hz, ±4 %)', frecAC(t, 0.4, 0.7), 220, 9);
-  // trutruka: tubo fijo en Do 2 (65,4 Hz); los labios eligen el armónico del tubo
-  const ftr = (nota) => frecAC(tocar(nota, { smt: 1, stb: 1, stn: 36, sai: 70 }), 0.4, 0.7) / 65.41;
-  a.menorQue('trutruka (tubo fijo): Sol 3 cae en el armónico 3 del tubo', Math.abs(ftr(55) - 3), 0.1);
-  a.menorQue('… y Mi 4, en el 5', Math.abs(ftr(64) - 5), 0.15);
-  // la trutruka de la grabación (2026-11-25): tubo de 40 Hz (Mi 1 −50 ct), armónicos 5 a 8
-  const tk = { smt: 1, stb: 1, stn: 28, stf: -50, sai: 50, sru: 0 };
-  const ftk = (nota, o = {}) => frecAC(tocar(nota, { ...tk, ...o }), 0.4, 0.7) / 40.02;
-  a.menorQue('trutruka de 40 Hz (afinación del tubo): La#3 en el armónico 6', Math.abs(ftk(58) - 6), 0.06);
-  a.menorQue('… Do#4 en el 7', Math.abs(ftk(61) - 7), 0.07);
-  a.menorQue('… una tecla entre dos armónicos (Fa#3, 185 Hz) va al más cercano, el 5', Math.abs(ftk(54) - 5), 0.05);
-  a.mayorQue('… y suena fuerte, no un hilo (pico)', pico2(tocar(58, tk), 0.4, 0.7), 0.1);
-  // el desvío: sube mientras se sostiene y baja al final
-  const dv = { ...tk, sds: 60, sdt: 600, sdx: -200, vrt: 300 };
-  const Ld = tocar(58, dv, 1.4, [[0, 'on', 58], [0.8, 'off', 58]]);
-  const fIni = frecAC(Ld, 0.1, 0.16);
-  const fSos = frecAC(Ld, 0.5, 0.75);
-  const fFin = frecAC(Ld, 0.95, 1.0);
-  a.mayorQue('desvío al sostener +60 ct: sube (ct)', 1200 * Math.log2(fSos / fIni), 35);
-  a.mayorQue('desvío al final −200 ct: baja al soltar (ct)', 1200 * Math.log2(fSos / fFin), 60);
-  // el tercer parcial (2026-11-25, con el ñolkin): −10 dB por defecto lo deja cerca de lo grabado
-  const parcial = (x, f, k) => {
-    const q = x.subarray(...tramo(0.4, 0.7));
-    let re = 0;
-    let im = 0;
-    for (let i = 0; i < q.length; i++) {
-      const w = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / q.length);
-      re += q[i] * w * Math.cos((2 * Math.PI * k * f * i) / FM);
-      im += q[i] * w * Math.sin((2 * Math.PI * k * f * i) / FM);
-    }
-    return Math.hypot(re, im);
-  };
-  const nk = { smt: 1, stb: 1, stn: 41, stf: -39, sai: 55, sca: 0, sru: 0 };
-  const t0 = tocar(64, { ...nk, stc: 0 });
-  const t20 = tocar(64, { ...nk, stc: -20 });
-  const r0 = parcial(t0, 341.3, 3) / parcial(t0, 341.3, 1);
-  const r20 = parcial(t20, 341.3, 3) / parcial(t20, 341.3, 1);
-  a.mayorQue('tercer parcial −20 dB: baja el 3.º respecto del fundamental (dB)', 20 * Math.log10(r0 / r20), 15);
-  // la inestabilidad: la altura tiembla; sin ella, quieta
-  const desvAlt = (o) => {
-    const x = tocar(64, { ...nk, ...o }, 2.2);
-    const f = [];
-    for (let t = 0.4; t < 2.1; t += 0.1) f.push(1200 * Math.log2(frecAC(x, t, t + 0.06)));
-    const m = f.reduce((p, q) => p + q, 0) / f.length;
-    return Math.sqrt(f.reduce((p, q) => p + (q - m) ** 2, 0) / f.length);
-  };
-  a.menorQue('sin inestabilidad, la altura quieta (ct)', desvAlt({}), 3);
-  a.mayorQue('inestabilidad 20 ct: la altura tiembla (ct)', desvAlt({ sin: 20, siv: 4 }), 6);
-  // el tubo con medidas (2026-11-25): tubo recto + cacho, con la nota justa en cada armónico
-  const ct = (f, g) => 1200 * Math.log2(f / g);
-  const tkm = { smt: 1, stb: 1, stn: 28, stf: -50, sgm: 1, sai: 60, sru: 0 };
-  a.menorQue('tubo con medidas (trutruka, cañería de agua y cacho de vaca): La#3 justo (ct)', Math.abs(ct(frecAC(tocar(58, tkm), 0.4, 0.7), 6 * 40.02)), 15);
-  a.menorQue('… Do#4 justo (ct)', Math.abs(ct(frecAC(tocar(61, tkm), 0.4, 0.7), 7 * 40.02)), 15);
-  a.mayorQue('… y suena (pico)', pico2(tocar(58, tkm), 0.4, 0.7), 0.1);
-  const nkm = { smt: 1, stb: 1, stn: 41, stf: -39, sgm: 1, sdc: 10, slh: 18, sdh: 45, sai: 55, sru: 0 };
-  a.menorQue('ñolkin (cañería de gas y cacho de cabra): Mi4 en el armónico 4 (ct)', Math.abs(ct(frecAC(tocar(64, nkm), 0.4, 0.7), 4 * 85.36)), 15);
-  a.menorQue('… aspirado, también (ct)', Math.abs(ct(frecAC(tocar(64, { ...nkm, ssn: 1 }), 0.4, 0.7), 4 * 85.36)), 25);
-  const enr = tocar(58, { ...tkm, sen: 1, svu: 6 });
-  a.ver('enrollado en espiral: suena y no se dispara', sano(enr) && pico2(enr, 0.4, 0.7) > 0.05 ? 1 : 0, 1, 0);
-  const tp = tocar(64, { smt: 1, sgm: 1, sdc: 11, slh: 50, sdh: 120, sfh: 80, sai: 70, sru: 0 });
-  a.menorQue('trompeta con medidas (el tubo sigue la nota): cerca de Mi4 (ct)', Math.abs(ct(frecAC(tp, 0.4, 0.7), 329.63)), 50);
-  // la nota del tubo y su largo, como los muestra la carátula
-  const gm = {};
-  for (const q of N.PARAMS) if (q.id.startsWith('c1')) gm[q.id.slice(2)] = q.defecto;
-  Object.assign(gm, { stn: 28, stf: -50 });
-  const mn = N.medidaTubo(gm, FM);
-  a.ver('largo desde la nota: 40 Hz da un tubo recto de unos 4 m (cm)', mn.cm, 425, 40);
-  const ml = N.medidaTubo({ ...gm, slm: 1, slc: mn.cm }, FM);
-  a.ver('… y ese largo, puesto a mano, da otra vez ≈ 40 Hz', ml.hz, 40, 1.5);
-  // 2026-11-26: ligado, soplo vivo, labio con flujo de aire, boquilla y bramido
-  const sl = nuevo(zs, []);
-  const lig = correr(sl, 1.3, [[0, 'on', 58], [0.5, 'on', 61], [1.0, 'off', 58]], sop({ ...tkm, slg: 1 })).L;
-  a.ver('ligado: la segunda nota no hace otra voz (voces)', sl.cuantasVoces(), 1, 0);
-  a.menorQue('… la primera, en La#3 (ct)', Math.abs(ct(frecAC(lig, 0.3, 0.45), 6 * 40.02)), 15);
-  a.menorQue('… pasa a Do#4 sin cortar el aire (ct)', Math.abs(ct(frecAC(lig, 0.9, 1.1), 7 * 40.02)), 20);
-  a.mayorQue('… y al soltar la de abajo, sigue sonando (pico)', pico2(lig, 1.1, 1.25), 0.05);
-  const pila = correr(nuevo(zs, []), 1.4, [[0, 'on', 58], [0.4, 'on', 61], [0.8, 'off', 61]], sop({ ...tkm, slg: 1, slb: 1 })).L;
-  a.menorQue('ligado con labio de flujo: al soltar la de arriba vuelve a la que sigue apretada (ct)', Math.abs(ct(frecAC(pila, 1.15, 1.35), 6 * 40.02)), 20);
-  const sinL = nuevo(zs, []);
-  correr(sinL, 0.8, [[0, 'on', 58], [0.4, 'on', 61]], sop(tkm));
-  a.ver('sin ligado: dos voces, como antes (voces)', sinL.cuantasVoces(), 2, 0);
-  a.mayorQue('golpe de lengua: el ataque sale más fuerte (razón de picos)', pico2(tocar(58, { ...tkm, sgl: 100 }), 0.02, 0.08) / pico2(tocar(58, tkm), 0.02, 0.08), 1.2);
-  const nivelV = (x) => {
-    const r = [];
-    for (let t0 = 0.4; t0 < 2.9; t0 += 0.1) r.push(pico2(x, t0, t0 + 0.1));
-    return (Math.max(...r) - Math.min(...r)) / Math.max(...r);
-  };
-  a.mayorQue('respiración: el volumen sube y baja en una nota larga (fracción)', nivelV(tocar(58, { ...tkm, srs: 100 }, 3)), 0.1);
-  a.menorQue('… sin respiración, parejo (fracción)', nivelV(tocar(58, tkm, 3)), 0.08);
-  const fl = { ...tkm, slb: 1 };
-  a.menorQue('labio con flujo de aire: La#3 en su nota (ct)', Math.abs(ct(frecAC(tocar(58, fl), 0.4, 0.7), 6 * 40.02)), 20);
-  a.menorQue('… el ñolkin, Mi4 (ct)', Math.abs(ct(frecAC(tocar(64, { ...nkm, slb: 1 }), 0.4, 0.7), 4 * 85.36)), 25);
-  a.menorQue('… aspirado (ct)', Math.abs(ct(frecAC(tocar(64, { ...nkm, slb: 1, ssn: 1 }), 0.4, 0.7), 4 * 85.36)), 40);
-  const agudos = (x) => {
-    const lo = parcial(x, 245, 1);
-    let hi = 0;
-    for (let k = 6; k <= 10; k++) hi += parcial(x, 245, k);
-    return hi / lo;
-  };
-  a.mayorQue('… con bramido, tocado fuerte sale brillante (razón de agudos)', agudos(tocar(58, { ...fl, sbr: 100, sai: 110 })) / agudos(tocar(58, { ...fl, sbr: 100, sai: 40 })), 3);
-  a.menorQue('boquilla: la nota sigue justa (ct)', Math.abs(ct(frecAC(tocar(58, { ...tkm, sbq: 1 }), 0.4, 0.7), 6 * 40.02)), 15);
-  a.mayorQue('bramido: tocado fuerte, más agudos (razón)', agudos(tocar(58, { ...tkm, sai: 110, sbr: 100 })) / agudos(tocar(58, { ...tkm, sai: 110 })), 2);
-  // 2026-11-26: resonancia de la boca y aliento aspirado (con dos grabaciones de ñolkin)
-  const banda = (x, f1, f2) => {
-    const q = x.subarray(...tramo(0.4, 0.75));
-    let e = 0;
-    for (let f = f1; f <= f2; f += 20) {
-      let re = 0;
-      let im = 0;
-      for (let i = 0; i < q.length; i++) {
-        re += q[i] * Math.cos((2 * Math.PI * f * i) / FM);
-        im += q[i] * Math.sin((2 * Math.PI * f * i) / FM);
-      }
-      e += re * re + im * im;
-    }
-    return e;
-  };
-  const ñ2 = { smt: 1, stb: 1, stn: 43, stf: -30, sgm: 1, slb: 1, ssn: 1, sdc: 10, slh: 18, sdh: 45, sai: 55, sru: 0 };
-  const sinB = tocar(67, ñ2);
-  const conB = tocar(67, { ...ñ2, sbo: 100 });
-  a.mayorQue('resonancia de la boca: más fuerza en 600–700 Hz, respecto de la nota (dB)', 10 * Math.log10((banda(conB, 600, 700) / banda(conB, 370, 400)) / (banda(sinB, 600, 700) / banda(sinB, 370, 400))), 3);
-  const asp = tocar(67, { ...ñ2, sru: 100 });
-  const sop2 = tocar(67, { ...ñ2, ssn: 0, sru: 100 });
-  a.mayorQue('aliento aspirado: casi sin siseo arriba de 6 kHz, comparado con soplado (dB)', 10 * Math.log10((banda(sop2, 6000, 7000) / banda(sop2, 370, 400)) / (banda(asp, 6000, 7000) / banda(asp, 370, 400))), 6);
-  a.ver('… y suena sano', sano(asp) ? 1 : 0, 1, 0);
-  // 2026-11-26: ñolkiñ de tallo hueco con cono de hoja (tercera grabación: ≈ 108 Hz, 1,5–2 m)
-  const tallo = { smt: 1, stb: 1, sgm: 1, slm: 1, slc: 145, sdc: 20, slh: 20, sdh: 80, sfh: 0, spa: 30, scb: 50, ssn: 1, slb: 1, sai: 75, sru: 0, sca: 100 };
-  a.ver('tallo de 1,45 m + cono de 20 cm: la nota del tubo (Hz, ±3 %)', N.medidaTubo(tallo, FM).hz, 109, 3.3);
-  const tal = tocar(69, tallo);
-  a.ver('… suena y no se dispara', sano(tal) && pico2(tal, 0.4, 0.7) > 0.05 ? 1 : 0, 1, 0);
-  // (la pared: lo que hace en el timbre depende del aire; se prueba que el tubo siga sano)
-  a.ver('… con la pared lisa también', sano(tocar(69, { ...tallo, spa: 0, scb: 0 })) ? 1 : 0, 1, 0);
-  a.mayorQue('sin zumbido cerca de la mitad de la frecuencia de muestreo (dB bajo la nota)', 10 * Math.log10(banda(tal, 440, 470) / banda(tal, FM * 0.42, FM * 0.45)), 30);
-
-  const c = tocar(57, { smt: 2, sai: 70 });
-  a.ver('caña recta: suena en su nota (220 Hz, ±3 %)', frecAC(c, 0.4, 0.7), 220, 7);
-  const sx = tocar(57, { smt: 2, sfo: 1, sai: 70 });
-  a.ver('caña cónica: suena y no se dispara', sano(sx) && pico2(sx, 0.4, 0.7) > 0.05 ? 1 : 0, 1, 0);
-
-  // al soltar, el tubo se apaga y la voz se libera
-  const s = nuevo(zs, []);
-  const { L: Ls } = correr(s, 1.5, [[0, 'on', 69], [0.5, 'off', 69]], sop({ smt: 0, vrt: 50 }));
-  a.menorQue('soplo: después de soltar, silencio (pico)', pico2(Ls, 1.1, 1.5), 1e-3);
-  a.ver('… y la voz se libera', s.cuantasVoces(), 0, 0);
-  // el aire desde la rueda de modulación: en cero, callado
-  const s2 = nuevo(zs, []);
-  s2.controlar('rueda', 0);
-  const { L: Lr } = correr(s2, 0.6, [[0, 'on', 69]], sop({ smt: 0, sfa: 1 }));
-  a.menorQue('aire desde la rueda: con la rueda abajo, casi nada (pico)', pico2(Lr, 0.3, 0.55), 0.05);
-}
-
 // --- los modificadores de la capa
 {
   const mod = (o) => {
@@ -534,12 +344,12 @@ function dB24() {
   for (const P of FABRICA) {
     const e = estadoDeFabrica(P, N.PARAMS);
     a.ver(`preset «${P.nombre}»: trae todos los parámetros`, Object.keys(e.parameterValues).length, N.PARAMS.length, 0);
-    a.ver('… y todos sus ajustes son parámetros de verdad', Object.keys(P.capa1).every((k) => `c1${k}` in e.parameterValues) ? 1 : 0, 1, 0);
+    const suyos = [1, 2, 3].flatMap((n) => Object.keys(P[`capa${n}`] || {}).map((k) => `c${n}${k}`)).concat(Object.keys(P.general || {}));
+    a.ver('… y todos sus ajustes son parámetros de verdad', suyos.every((id) => id in e.parameterValues) ? 1 : 0, 1, 0);
     const p = {};
     for (const [id, x] of Object.entries(e.parameterValues)) p[id] = x.value;
-    const nota = P.nombre.startsWith('Trutruka') ? 58 : 69;
-    const x = correr(nuevo(e.inst.zonas, []), 0.8, [[0, 'on', nota, 110]], p).L;
-    a.ver('… suena y no se dispara', x.every((y) => Number.isFinite(y) && Math.abs(y) < 4) && pico(x.subarray(Math.round(0.4 * FM), Math.round(0.75 * FM))) > 0.05 ? 1 : 0, 1, 0);
+    const x = correr(nuevo(e.inst.zonas, []), 0.8, [[0, 'on', 57, 110]], p).L;
+    a.ver('… suena y no se dispara', x.every((y) => Number.isFinite(y) && Math.abs(y) < 4) && pico(x.subarray(Math.round(0.1 * FM), Math.round(0.75 * FM))) > 0.05 ? 1 : 0, 1, 0);
   }
   const e = estadoDeFabrica(FABRICA[0], N.PARAMS);
   const d = desempaquetar(JSON.parse(JSON.stringify(empaquetar('mío', e))));
@@ -547,75 +357,16 @@ function dB24() {
   a.ver('… y lo que no es un preset no se toma', desempaquetar({ formato: 'otro', estado: {} }) === null && desempaquetar(null) === null ? 1 : 0, 1, 0);
 }
 
-// 2026-11-28: mientras la nota se afirma, el largo del tubo cortado no salta de una solución a la
-// otra (antes saltaba ≈ 100 muestras y se oía un golpe de ruido en la trutruka)
+// 2026-11-29: el soplo (el modelo físico) salió del sampler y es un proyecto aparte, rapiman/Neyen.
+// Lo que quedó guardado de entonces no rompe nada: una capa con `mod` no suena (y deja sonar a las
+// otras), y los parámetros de soplo que traiga un estado viejo no están entre los del plugin.
 {
-  const e = estadoDeFabrica(FABRICA[0], N.PARAMS);
-  const p = {};
-  for (const [id, x] of Object.entries(e.parameterValues)) p[id] = x.value;
-  const L = correr(nuevo(e.inst.zonas, []), 0.5, [[0, 'on', 59, 100]], p).L;
-  let mx = 0, sum = 0, n = 0;
-  for (let i = Math.round(0.1 * FM); i < L.length; i++) {
-    const d = L[i] - 2 * L[i - 1] + L[i - 2];
-    mx = Math.max(mx, Math.abs(d));
-    sum += d * d;
-    n++;
-  }
-  a.ver('trutruka: sin golpes de ruido al afirmarse la nota (pico de la 2.ª diferencia / su RMS)', mx / Math.sqrt(sum / n) < 10 ? 1 : 0, 1, 0);
-}
-
-
-// 2026-11-28: el vibrato del labio al tempo: con «1/8», a 90 negras por minuto va a 3 vueltas por
-// segundo y a 180, a 6 (se mide en el volumen, que sube y baja con el vibrato)
-{
-  const e = estadoDeFabrica(FABRICA[2], N.PARAMS);
-  const p = {};
-  for (const [id, x] of Object.entries(e.parameterValues)) p[id] = x.value;
-  Object.assign(p, { c1svq: 2, c1svi: 0, c1svl: 0, c1sin: 0, c1ssl: 0 });
-  const vuelta = (bpm) => {
-    const s = nuevo(e.inst.zonas, []);
-    s.ponerTempo(bpm);
-    const L = correr(s, 2.5, [[0, 'on', 67, 100]], p).L;
-    const W = Math.round(0.01 * FM), env = [];
-    for (let i = Math.round(0.6 * FM); i + W < L.length; i += W) {
-      let q = 0;
-      for (let j = i; j < i + W; j++) q += L[j] * L[j];
-      env.push(Math.sqrt(q / W));
-    }
-    const m = env.reduce((x, y) => x + y, 0) / env.length;
-    const c = env.map((x) => x - m);
-    let mejor = 0, k0 = 0;
-    for (let k = 8; k < 60; k++) {
-      let r = 0;
-      for (let i = 0; i + k < c.length; i++) r += c[i] * c[i + k];
-      if (r > mejor) { mejor = r; k0 = k; }
-    }
-    return 1 / (k0 * 0.01);
-  };
-  a.ver('vibrato al tempo «1/8» a 90 por minuto (vueltas por segundo)', vuelta(90), 3, 0.4);
-  a.ver('… y a 180', vuelta(180), 6, 0.7);
-}
-
-// 2026-11-29: la pifilka de madera (bisel con tubo con medidas: 9 cm de 12 mm + 18 cm de 8 mm, cerrada)
-// suena en la 2.ª resonancia del tubo, ≈ 770 Hz como la grabación de JP, con la tecla Sol 5
-{
-  const e = estadoDeFabrica(FABRICA.find((P) => P.nombre === 'Pifilka de madera'), N.PARAMS);
-  const p = {};
-  for (const [id, x] of Object.entries(e.parameterValues)) p[id] = x.value;
-  const L = correr(nuevo(e.inst.zonas, []), 0.6, [[0, 'on', 79, 100]], p).L;
-  const s = L.subarray(Math.round(0.2 * FM), Math.round(0.5 * FM));
-  let mejor = 0, fMejor = 0;
-  for (let f = 300; f <= 1200; f += 2) {
-    let re = 0, im = 0;
-    for (let i = 0; i < s.length; i++) {
-      const w = (2 * Math.PI * f * i) / FM;
-      re += s[i] * Math.cos(w);
-      im += s[i] * Math.sin(w);
-    }
-    const m = re * re + im * im;
-    if (m > mejor) { mejor = m; fMejor = f; }
-  }
-  a.ver('pifilka de madera: la nota (Hz)', fMejor, 768, 20);
+  const p = porDefecto(N, { c1vvs: 0, c1smt: 1, c1sai: 60 });
+  const sola = correr(nuevo([{ baja: 0, alta: 127, raiz: 60, capas: [{ mod: {} }] }], []), 0.3, [[0, 'on', 60]], p).L;
+  a.ver('una capa de soplo guardada: no suena ni se cae', sola.every((y) => y === 0) ? 1 : 0, 1, 0);
+  const con = correr(nuevo([{ baja: 0, alta: 127, raiz: 60, capas: [{ mod: {} }, { osc: { forma: 0, ancho: 50 } }] }], []), 0.3, [[0, 'on', 69]], p).L;
+  a.ver('… y la capa de al lado sí suena (Hz)', frecuencia(con, ...tramo(0.1, 0.3)), 440, 4);
+  a.ver('ningún parámetro de soplo entre los del plugin', N.PARAMS.some((q) => /^c[123]s/.test(q.id)) ? 0 : 1, 1, 0);
 }
 
 a.cerrar();
