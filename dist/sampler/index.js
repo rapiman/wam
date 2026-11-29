@@ -1,4 +1,4 @@
-// node_modules/@webaudiomodules/sdk/dist/index.js
+// ../../wam/node_modules/@webaudiomodules/sdk/dist/index.js
 var WebAudioModule = class {
   static get isWebAudioModuleConstructor() {
     return true;
@@ -1555,7 +1555,7 @@ var WamNode = class extends AudioWorkletNode {
   }
 };
 
-// sampler/descriptor.json
+// ../../wam/sampler/descriptor.json
 var descriptor_default = {
   identifier: "org.wedwed.pizarrita.sampler",
   name: "Sampler",
@@ -1581,7 +1581,7 @@ var descriptor_default = {
   hasSysexOutput: false
 };
 
-// comun/hilo.js
+// ../../wam/comun/hilo.js
 function mandarConFunciones(audioWorklet, fn, moduleId, ...cosas) {
   const args = cosas.map((c) => `, ${typeof c === "function" ? c.toString() : JSON.stringify(c === void 0 ? null : c)}`).join("");
   const texto = `(${fn.toString()})(${JSON.stringify(moduleId)}${args});`;
@@ -1589,7 +1589,7 @@ function mandarConFunciones(audioWorklet, fn, moduleId, ...cosas) {
   return audioWorklet.addModule(url).finally(() => URL.revokeObjectURL(url));
 }
 
-// sampler/nucleo.js
+// ../../wam/sampler/nucleo.js
 function nucleoSampler() {
   const TIPOS_FILTRO = ["Apagado", "Pasa bajos", "Pasa altos", "Pasa banda"];
   const FORMAS = ["Seno", "Tri\xE1ngulo", "Cuadrada", "Sierra", "Azar"];
@@ -1597,6 +1597,8 @@ function nucleoSampler() {
   const POLARIDAD = ["+", "x", "\u2212"];
   const MODELOS = ["Bisel", "Labios", "Ca\xF1a"];
   const FUENTES_AIRE = ["Intensidad", "Rueda", "Aliento", "Expresi\xF3n", "Aftertouch"];
+  const VB_AIRE = 5e-3;
+  const FIGURAS_VIBRATO = [["Libre", 0], ["1/4", 1], ["1/8", 2], ["1/8 tresillo", 3], ["1/16", 4], ["1/16 tresillo", 6], ["1/32", 8]];
   const CUERPOS = ["Madera", "Campana", "Caja"];
   const TRAMOS = [
     ["A", "Ataque"],
@@ -1701,6 +1703,8 @@ function nucleoSampler() {
           { id: "sfh", nombre: "Curva del cacho", corto: "Curva", sub: "sop1", solo: [1], min: 0, max: 100, defecto: 50, unidad: "%", paso: 1 },
           { id: "spa", nombre: "Pared del tubo", corto: "Pared", sub: "sop1", solo: [1], min: 0, max: 100, defecto: 0, unidad: "%", paso: 1 },
           { id: "scb", nombre: "Cacho blando", corto: "Blando", sub: "sop1", solo: [1], min: 0, max: 100, defecto: 0, unidad: "%", paso: 1 },
+          { id: "shz", nombre: "Grosor de la pared del cacho", corto: "Grosor", sub: "sop1", solo: [1], min: 0.1, max: 3, defecto: 3, unidad: "mm", paso: 0.05, dec: 2 },
+          { id: "shf", nombre: "Resonancia de la pared", corto: "Res. pared", sub: "sop1", solo: [1], min: 300, max: 5e3, defecto: 1500, unidad: "Hz", paso: 10 },
           { id: "sen", nombre: "Enrollado", sub: "sop1", solo: [1], tipo: "choice", opciones: ["Recto", "Espiral", "\xD3valo"], defecto: 0, min: 0, max: 2 },
           { id: "svu", nombre: "Vueltas", sub: "sop1", solo: [1], min: 1, max: 12, defecto: 3, paso: 1 },
           { id: "ssn", nombre: "Sentido del aire", corto: "Aire", sub: "sop1", solo: [1], tipo: "choice", opciones: ["Soplado", "Aspirado"], defecto: 0, min: 0, max: 1 },
@@ -1725,7 +1729,20 @@ function nucleoSampler() {
           { id: "sin", nombre: "Inestabilidad", sub: "sop2", min: 0, max: 50, defecto: 0, unidad: "ct", paso: 1 },
           { id: "siv", nombre: "Velocidad de la inestabilidad", corto: "Velocidad", sub: "sop2", min: 0.5, max: 15, defecto: 5, unidad: "Hz", paso: 0.1, dec: 1 },
           { id: "stl", nombre: "Temblor del labio", corto: "Temblor", sub: "sop2", min: 0, max: 100, defecto: 0, unidad: "ct", paso: 1 },
+          { id: "svb", solo: [1], nombre: "Vibrato del labio", corto: "Vibrato", sub: "sop2", min: 0, max: 100, defecto: 0, unidad: "ct", paso: 1 },
+          { id: "svv", solo: [1], nombre: "Velocidad del vibrato", corto: "Vel. vibrato", sub: "sop2", min: 0.5, max: 15, defecto: 6, unidad: "Hz", paso: 0.1, dec: 1 },
+          { id: "svi", solo: [1], nombre: "Irregularidad del vibrato", corto: "Irregular", sub: "sop2", min: 0, max: 100, defecto: 0, unidad: "%", paso: 1 },
+          { id: "svs", solo: [1], nombre: "Vibrato al buscar la nota", corto: "Al buscar", sub: "sop2", min: 0, max: 100, defecto: 0, unidad: "%", paso: 1 },
+          { id: "sdm", solo: [1], nombre: "Se desinfla desde", corto: "Desde", sub: "sop2", min: 0, max: 2e3, defecto: 0, unidad: "ms", paso: 10 },
+          { id: "sda", solo: [1], nombre: "Desafinado al llegar", corto: "Al llegar", sub: "sop2", min: 0, max: 200, defecto: 0, unidad: "ct", paso: 1 },
+          { id: "sdd", solo: [1], nombre: "Llega desde", corto: "Desde", sub: "sop2", tipo: "choice", opciones: ["Abajo", "Arriba", "Al azar"], defecto: 0, min: 0, max: 2 },
+          { id: "svl", solo: [1], nombre: "Vibrato que se afloja", corto: "Se afloja", sub: "sop2", min: 0, max: 90, defecto: 0, unidad: "%", paso: 1 },
+          { id: "ssl", solo: [1], nombre: "Salto del labio al cambiar", corto: "Salto lab.", sub: "sop2", min: 0, max: 1500, defecto: 0, unidad: "ct", paso: 1 },
+          { id: "sst", solo: [1], nombre: "Tiempo del salto del labio", corto: "T. salto", sub: "sop2", ...tiempo(40) },
+          { id: "sdl", solo: [1], nombre: "Labio al apagarse", corto: "Al apagarse", sub: "sop2", min: 0, max: 1500, defecto: 0, unidad: "ct", paso: 1 },
+          { id: "svq", solo: [1], nombre: "Vibrato al tempo", corto: "Al tempo", sub: "sop2", tipo: "choice", opciones: FIGURAS_VIBRATO.map((f) => f[0]), defecto: 0, min: 0, max: FIGURAS_VIBRATO.length - 1 },
           { id: "ssa", nombre: "Salto", sub: "sop2", min: 0, max: 100, defecto: 70, unidad: "%", paso: 1 },
+          { id: "slp", solo: [1], nombre: "Labio partido", corto: "Partido", sub: "sop2", min: 0, max: 100, defecto: 0, unidad: "%", paso: 1 },
           { id: "sas", nombre: "Aspereza", sub: "sop2", min: 0, max: 100, defecto: 0, unidad: "%", paso: 1 },
           { id: "sgr", nombre: "Gru\xF1ido", sub: "sop2", min: 0, max: 100, defecto: 0, unidad: "%", paso: 1 },
           { id: "sgi", nombre: "Grito", sub: "sop3", min: 0, max: 100, defecto: 0, unidad: "%", paso: 1 },
@@ -1942,6 +1959,7 @@ function nucleoSampler() {
     return { hz: fT, cm: Nc * C_AIRE / fm * 100 };
   };
   function crear(fm) {
+    let tempo = 120;
     const muestras = /* @__PURE__ */ new Map();
     let zonas = [];
     const voces = [];
@@ -2071,7 +2089,7 @@ function nucleoSampler() {
       l.b[l.i] = x;
       l.i = l.i + 1 & MAXL - 1;
     };
-    const nuevoSoplo = () => ({ a: lineaS(), b: lineaS(), j: lineaS(), k: lineaS(), lpA: 0, lpB: 0, dx: 0, dy: 0, y1: 0, y2: 0, z1: 0, cx: 0, gfase: 0, q1: 0, q2: 0, q3: 0, q4: 0, op: 0, uf: 0, ev: 0, m1: 0, m2: 0, m3: 0, m4: 0, nl: 0, nh: 0, na: 0, pulA: 0.5, na1: [0, 0, 0, 0], na2: [0, 0, 0, 0], b1: [0, 0, 0, 0], b2: [0, 0, 0, 0], rl: [0, 0, 0, 0] });
+    const nuevoSoplo = () => ({ a: lineaS(), b: lineaS(), j: lineaS(), k: lineaS(), lpA: 0, lpB: 0, dx: 0, dy: 0, y1: 0, y2: 0, w1: 0, yr: 0, z1: 0, cx: 0, gfase: 0, q1: 0, q2: 0, q3: 0, q4: 0, op: 0, uf: 0, ev: 0, m1: 0, m2: 0, m3: 0, m4: 0, nl: 0, nh: 0, na: 0, pulA: 0.5, na1: [0, 0, 0, 0], na2: [0, 0, 0, 0], b1: [0, 0, 0, 0], b2: [0, 0, 0, 0], rl: [0, 0, 0, 0] });
     const CAL = [1.0195, 1.07, 1.009, 1.025];
     const CONTROL_DE = [null, "rueda", "aliento", "expresion", "presion"];
     const vivo = {};
@@ -2132,7 +2150,20 @@ function nucleoSampler() {
         }
       } else if (M.tipo === 1) {
         const boca = (M.aspira ? -0.3 : 0.3) * p;
-        if (M.med) st.lpA = M.lg * leerS(st.b, M.Nc) + M.lp * st.lpA;
+        if (M.med) {
+          if (!st.nc || Math.abs(M.Nc - st.nc) > 0.2 * M.Nc) st.nc = M.Nc;
+          else st.nc += 0.08 * (M.Nc - st.nc);
+        }
+        if (st.la1 === void 0 || Math.abs(M.a1 - st.la1) > 0.05) {
+          st.la1 = M.a1;
+          st.la2 = M.a2;
+          st.lb0 = M.b0;
+        } else {
+          st.la1 += 0.08 * (M.a1 - st.la1);
+          st.la2 += 0.08 * (M.a2 - st.la2);
+          st.lb0 += 0.08 * (M.b0 - st.lb0);
+        }
+        if (M.med) st.lpA = M.lg * leerS(st.b, st.nc) + M.lp * st.lpA;
         else {
           const x = leerS(st.a, Math.max(2, M.N - M.br * st.ev));
           st.ev = x;
@@ -2142,10 +2173,16 @@ function nucleoSampler() {
         let q;
         if (M.flujo) {
           const dp = boca - (tubo + st.op);
-          const yy = M.b0 * dp - M.a1 * st.y1 - M.a2 * st.y2;
+          const yy = st.lb0 * dp - st.la1 * st.y1 - st.la2 * st.y2;
           st.y2 = st.y1;
           st.y1 = yy;
-          let h = 0.05 + (M.aspira ? -yy : yy) * (1 + M.gri * 2);
+          let yp = yy;
+          if (M.lpt) {
+            if (st.w1 <= 0 && yy > 0) st.yr = st.yr > 0 ? -1 : 1;
+            st.w1 = yy;
+            yp *= 1 + M.lpt * (st.yr || 1);
+          }
+          let h = 0.05 + (M.aspira ? -yp : yp) * (1 + M.gri * 2);
           if (h < 0) h = 0;
           if (h > 2) h = 2;
           st.uf += M.ul * (h * Math.sqrt(Math.abs(dp)) * (dp < 0 ? -1 : 1) - st.uf);
@@ -2180,7 +2217,7 @@ function nucleoSampler() {
           const G = M.G;
           const hf = st.hf || (st.hf = new Float64Array(MAXH + 1));
           const hb = st.hb || (st.hb = new Float64Array(MAXH + 1));
-          let entra = leerS(st.a, Math.max(2, M.Nc + M.br * st.ev));
+          let entra = leerS(st.a, Math.max(2, st.nc + M.br * st.ev));
           st.ev = entra;
           let llega;
           if (G.M === 0) llega = entra;
@@ -2202,6 +2239,18 @@ function nucleoSampler() {
           if (G.M === 0) ponerS(st.b, vuelve);
           else hb[G.M - 1] = vuelve;
           y = 4 * ((1 - M.camp) * st.lpA + M.camp * 5 * (llega + vuelve));
+          if (M.hz > 0) {
+            const F = M.hzF;
+            const e = st.kz || (st.kz = [0, 0, 0, 0]);
+            const o = F[0] * y + F[1] * e[0] + F[2] * e[1] - F[3] * e[2] - F[4] * e[3];
+            e[1] = e[0];
+            e[0] = y;
+            e[3] = e[2];
+            e[2] = o;
+            st.kzr = (st.kzr || 0) + 1e-3 * (Math.abs(o) - (st.kzr || 0));
+            const b = Math.tanh(10 * o / Math.max(1e-4, st.kzr));
+            y *= 1 + M.hz * (b + 0.4 * b * b - 0.2);
+          }
           {
             const F = M.radLP;
             const e = st.rl;
@@ -2289,7 +2338,23 @@ function nucleoSampler() {
         cap.rr = (cap.rr || 0) + cR * (azar() * 1.732 - (cap.rr || 0));
         M.resp = Math.max(0.6, Math.min(1.4, 1 + 0.12 * g.srs * cap.rr / 100 / Math.sqrt(cR / (2 - cR))));
       }
-      const a = Math.max(0, Math.min(1.5, g.sai / 100 * (1 - sens + sens * v2.vel / 127) * ctl * cap.vA * M.resp));
+      let vbS = 0;
+      if (g.svb > 0 && Math.round(g.smt) === 1) {
+        const fig = FIGURAS_VIBRATO[Math.round(g.svq)] || FIGURAS_VIBRATO[0];
+        const vel = fig[1] > 0 ? tempo / 60 * fig[1] : g.svv;
+        const tV = Math.min(cap.tS || 0, cap.tL === void 0 ? cap.tS || 0 : cap.tL) / fm;
+        const afloja = 1 - g.svl / 100 * (1 - Math.exp(-tV / 1.5));
+        if (cap.vbR === void 0) cap.vbR = cap.vbD = 1;
+        cap.vbf = (cap.vbf || 0) + 2 * Math.PI * vel * cap.vbR * afloja * CADA / fm;
+        if (cap.vbf >= 2 * Math.PI) {
+          cap.vbf -= 2 * Math.PI;
+          cap.vbR = 1 + 0.25 * (g.svi / 100) * azar();
+          cap.vbD = Math.max(0, 1 + 0.6 * (g.svi / 100) * azar());
+        }
+        const busca = g.svs > 0 ? 1 - g.svs / 100 + g.svs / 100 * Math.exp(-tV / Math.max(0.06, 3 * g.sst / 1e3)) : 1;
+        vbS = Math.sin(cap.vbf) * cap.vbD * afloja * busca;
+      }
+      const a = Math.max(0, Math.min(1.5, g.sai / 100 * (1 - sens + sens * v2.vel / 127) * ctl * cap.vA * M.resp * (1 - VB_AIRE * g.svb * vbS)));
       const emb = g.sem / 100;
       const salto = g.ssa / 100;
       cap.tS = (cap.tS || 0) + CADA;
@@ -2302,6 +2367,15 @@ function nucleoSampler() {
       if (v2.soltada && g.sdx) {
         if (!cap.n0) cap.n0 = Math.max(1e-4, nivel2);
         des += g.sdx * (1 - Math.min(1, nivel2 / cap.n0));
+      }
+      if (g.sda > 0) {
+        const tA = Math.min(cap.tS, cap.tL === void 0 ? cap.tS : cap.tL) / fm;
+        if (cap.tAant === void 0 || tA < cap.tAant) {
+          const d = Math.round(g.sdd);
+          cap.daS = (d === 1 ? 1 : d === 2 ? azar() < 0 ? -1 : 1 : -1) * (0.7 + 0.5 * azar());
+        }
+        cap.tAant = tA;
+        des += g.sda * cap.daS * Math.exp(-tA / Math.max(0.06, 3 * g.sst / 1e3));
       }
       if (g.sin > 0) {
         const cI = 1 - Math.exp(-2 * Math.PI * g.siv * CADA / fm);
@@ -2411,6 +2485,7 @@ function nucleoSampler() {
             }
             M.Nc = cap.medN;
           }
+          if (vbS) M.Nc *= Math.pow(2, -g.svb * vbS / 1200);
           const L = perdidas(G, M.Nc * C_AIRE / fm, fm);
           M.lg = L.g0 * (1 - L.p);
           M.lp = L.p;
@@ -2422,6 +2497,7 @@ function nucleoSampler() {
           const k = Math.max(3, Math.round(440 * Math.pow(2, stTecla / 12) / fT));
           const fTd = fT * Math.pow(2, des / 1200);
           M.N = fm * (k + 0.19 + 0.15 / k) / (k * fTd) + 3;
+          if (vbS) M.N = 3 + (M.N - 3) * Math.pow(2, -g.svb * vbS / 1200);
           M.fTx = fTd;
           fL = k * fTd * Math.pow(2, g.ssu * a / 1200) * labio;
           cap.fN = k * fT * Math.pow(2, des / 1200);
@@ -2436,12 +2512,37 @@ function nucleoSampler() {
           cap.rt = (cap.rt || 0) + cT * (azar() * 1.732 - (cap.rt || 0));
           fL *= Math.pow(2, g.stl * cap.rt / Math.sqrt(cT / (2 - cT)) / 1200);
         }
+        if (g.svb > 0) fL *= Math.pow(2, g.svb * vbS / 1200);
+        if (g.ssl > 0 || g.sdl > 0) {
+          const tC = Math.min(cap.tS, cap.tL === void 0 ? cap.tS : cap.tL);
+          if (cap.tCant === void 0 || tC < cap.tCant) cap.sAz = 0.7 + 0.5 * azar();
+          cap.tCant = tC;
+          let off = g.ssl * cap.sAz * Math.exp(-tC / Math.max(1, g.sst / 1e3 * fm));
+          if (v2.soltada && g.sdl > 0) {
+            if (!cap.n1) {
+              cap.n1 = Math.max(1e-4, nivel2);
+              cap.sdlK = g.sdm > 0 ? suave((tC / fm - g.sdm / 1e3) / Math.max(0.05, g.sdm / 2e3) + 0.5) : 1;
+            }
+            off += g.sdl * cap.sdlK * (1 - Math.min(1, nivel2 / cap.n1));
+          }
+          fL *= Math.pow(2, off / 1200);
+        }
         fL = Math.min(0.2 * fm, fL);
         const w = 2 * Math.PI * fL / fm;
         const r = 1 - Math.PI * (g.stb >= 0.5 || M.med ? (M.flujo ? 0.15 : 0.6) * M.fTx : 0.15 * fL) / fm;
         M.a1 = -2 * r * Math.cos(w);
         M.a2 = r * r;
         M.b0 = 25 * (1 - r) * 2 * Math.sin(w);
+        M.lpt = g.slp > 0 && M.flujo ? 0.95 * (g.slp / 100) * Math.min(1, a / 0.6) : 0;
+        M.hz = M.med ? Math.max(0, Math.min(1, 1 - g.shz / 1.43)) : 0;
+        if (M.hz > 0 && (cap.hzClave !== g.shf || !cap.hzF)) {
+          cap.hzClave = g.shf;
+          const w0 = 2 * Math.PI * Math.min(g.shf, 0.45 * fm) / fm;
+          const al = Math.sin(w0) / 6;
+          const a0 = 1 + al;
+          cap.hzF = [al / a0, 0, -al / a0, -2 * Math.cos(w0) / a0, (1 - al) / a0];
+        }
+        M.hzF = cap.hzF;
         M.tc = g.stc !== 0 && 3 * cap.fN < 0.45 * fm;
         if (M.tc) {
           const A = Math.pow(10, g.stc / 40);
@@ -2561,6 +2662,10 @@ function nucleoSampler() {
           return;
         }
       }
+      if (!golpe) {
+        for (const v2 of voces)
+          if (v2.zona === z && !v2.golpe && v2.soltada && !v2.ahogo && v2.capas.some((c) => c.s && !c.muerta && val(p, `c${c.k}slg`, 0) >= 0.5)) v2.ahogo = AHOGO_S * fm;
+      }
       const capas = [];
       (z.capas || []).slice(0, 3).forEach((c, k) => {
         const pc = prepararCapa(c, tajadas ? nota - z.baja : -1, nota);
@@ -2658,7 +2763,7 @@ function nucleoSampler() {
       if (k === 3) return 2 * ph - 1;
       return l.azar;
     };
-    const CLAVES = ["smt", "sex", "sfo", "stb", "stn", "sgm", "slm", "slc", "sdc", "slh", "sdh", "sfh", "spa", "scb", "sen", "svu", "ssn", "slb", "sbq", "sbv", "sbg", "sbr", "stf", "sai", "sem", "sru", "ssu", "sds", "sdt", "sdx", "slg", "slt", "sgl", "srs", "svn", "sin", "siv", "stl", "ssa", "sas", "sgr", "sgi", "sap", "sca", "sbo", "sf1", "sf2", "stc", "sdf", "sde", "sfa", "mhm", "mhi", "mhz", "mrm", "mrf", "mrz", "mcm", "mct", "mcy", "niv", "afi", "vat", "val", "vdt", "vbp", "vst", "vsl", "vrt", "vvs", "vvt", "vkt", "ft", "fc", "fr", "fi", "fl0", "fat", "fal", "fdt", "fbp", "fst", "fsl", "frt", "frl", "fvi", "fvt", "fkc", "fkt", "pi", "pl0", "pat", "pal", "pdt", "prt", "prl", "pvi", "pvt"];
+    const CLAVES = ["smt", "sex", "sfo", "stb", "stn", "sgm", "slm", "slc", "sdc", "slh", "sdh", "sfh", "spa", "scb", "shz", "shf", "sen", "svu", "ssn", "slb", "sbq", "sbv", "sbg", "sbr", "stf", "sai", "sem", "sru", "ssu", "sds", "sdt", "sdx", "slg", "slt", "sgl", "srs", "svn", "sin", "siv", "stl", "svb", "svv", "svq", "svi", "svs", "sda", "sdd", "svl", "ssl", "sst", "sdl", "sdm", "slp", "ssa", "sas", "sgr", "sgi", "sap", "sca", "sbo", "sf1", "sf2", "stc", "sdf", "sde", "sfa", "mhm", "mhi", "mhz", "mrm", "mrf", "mrz", "mcm", "mct", "mcy", "niv", "afi", "vat", "val", "vdt", "vbp", "vst", "vsl", "vrt", "vvs", "vvt", "vkt", "ft", "fc", "fr", "fi", "fl0", "fat", "fal", "fdt", "fbp", "fst", "fsl", "frt", "frl", "fvi", "fvt", "fkc", "fkt", "pi", "pl0", "pat", "pal", "pdt", "prt", "prl", "pvi", "pvt"];
     for (const pre of ["vvp", "vkp", "fvp", "fkp"]) for (const L of "ADSR") CLAVES.push(pre + L);
     const DEFECTO = {};
     for (const q of PARAMS) if (q.id.startsWith("c1")) DEFECTO[q.id.slice(2)] = q.defecto;
@@ -3015,6 +3120,10 @@ function nucleoSampler() {
       controlar(nombre, valor) {
         vivo[nombre] = Math.max(0, Math.min(1, Number(valor) || 0));
       },
+      // El tempo del anfitrión (para el vibrato al tempo), en negras por minuto.
+      ponerTempo(bpm) {
+        if (Number(bpm) > 0) tempo = Number(bpm);
+      },
       procesar,
       cuantasVoces: () => voces.length
     };
@@ -3022,7 +3131,7 @@ function nucleoSampler() {
   return { PARAMS, TIPOS_FILTRO, FORMAS, DESTINOS, POLARIDAD, MODELOS, crear, medidaTubo };
 }
 
-// sampler/procesador.js
+// ../../wam/sampler/procesador.js
 function procesadorSampler(moduleId, nucleo) {
   const ambito = globalThis.webAudioModules.getModuleScope(moduleId);
   const { WamProcessor, WamParameterInfo } = ambito;
@@ -3067,6 +3176,7 @@ function procesadorSampler(moduleId, nucleo) {
       const bpm = datos && Number(datos.tempo);
       if (bpm > 0 && bpm !== this._bpm) {
         this._bpm = bpm;
+        this._s.ponerTempo(bpm);
         this.port.postMessage({ pz: "tempo", bpm });
       }
     }
@@ -3101,7 +3211,7 @@ function procesadorSampler(moduleId, nucleo) {
   }
 }
 
-// comun/controles.js
+// ../../wam/comun/controles.js
 var POR_DEFECTO = {
   fondo: "#dcdcdc",
   tinta: "#1a1a1a",
@@ -3424,7 +3534,7 @@ function elegidor(o) {
   };
 }
 
-// comun/idiomas.js
+// ../../wam/comun/idiomas.js
 var IDIOMAS = ["EN", "PT", "FR", "EU", "RU", "JA", "KO", "ZH", "TH"];
 var TEXTOS = {
   // --- los plugins
@@ -3677,6 +3787,40 @@ var TEXTOS = {
   "Largo 2 m": ["Length 2 m", "Comprimento 2 m", "Longueur 2 m", "Luzera 2 m", "\u0414\u043B\u0438\u043D\u0430 2 \u043C", "\u9577\u3055 2 m", "\uAE38\uC774 2 m", "\u957F\u5EA6 2 \u7C73", "\u0E22\u0E32\u0E27 2 \u0E21."],
   "Pared del tubo": ["Tube wall", "Parede do tubo", "Paroi du tube", "Hodiaren horma", "\u0421\u0442\u0435\u043D\u043A\u0430 \u0442\u0440\u0443\u0431\u044B", "\u7BA1\u306E\u58C1", "\uAD00 \uBCBD", "\u7BA1\u58C1", "\u0E1C\u0E19\u0E31\u0E07\u0E17\u0E48\u0E2D"],
   Pared: ["Wall", "Parede", "Paroi", "Horma", "\u0421\u0442\u0435\u043D\u043A\u0430", "\u58C1", "\uBCBD", "\u7BA1\u58C1", "\u0E1C\u0E19\u0E31\u0E07"],
+  "Vibrato del labio": ["Lip vibrato", "Vibrato do l\xE1bio", "Vibrato des l\xE8vres", "Ezpainaren bibratoa", "\u0412\u0438\u0431\u0440\u0430\u0442\u043E \u0433\u0443\u0431", "\u5507\u306E\u30D3\u30D6\u30E9\u30FC\u30C8", "\uC785\uC220 \uBE44\uBE0C\uB77C\uD1A0", "\u5634\u5507\u98A4\u97F3", "\u0E44\u0E27\u0E40\u0E1A\u0E23\u0E42\u0E15\u0E23\u0E34\u0E21\u0E1D\u0E35\u0E1B\u0E32\u0E01"],
+  Vibrato: ["Vibrato", "Vibrato", "Vibrato", "Bibratoa", "\u0412\u0438\u0431\u0440\u0430\u0442\u043E", "\u30D3\u30D6\u30E9\u30FC\u30C8", "\uBE44\uBE0C\uB77C\uD1A0", "\u98A4\u97F3", "\u0E44\u0E27\u0E40\u0E1A\u0E23\u0E42\u0E15"],
+  "Velocidad del vibrato": ["Vibrato rate", "Velocidade do vibrato", "Vitesse du vibrato", "Bibratoaren abiadura", "\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u044C \u0432\u0438\u0431\u0440\u0430\u0442\u043E", "\u30D3\u30D6\u30E9\u30FC\u30C8\u306E\u901F\u3055", "\uBE44\uBE0C\uB77C\uD1A0 \uC18D\uB3C4", "\u98A4\u97F3\u901F\u5EA6", "\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27\u0E44\u0E27\u0E40\u0E1A\u0E23\u0E42\u0E15"],
+  "Vel. vibrato": ["Vib. rate", "Vel. vibrato", "Vit. vibrato", "Bibr. abiad.", "\u0421\u043A\u043E\u0440. \u0432\u0438\u0431.", "\u30D3\u30D6\u901F\u3055", "\uBE44\uBE0C \uC18D\uB3C4", "\u98A4\u97F3\u901F", "\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27\u0E44\u0E27\u0E40\u0E1A\u0E23\u0E42\u0E15"],
+  "Vibrato al tempo": ["Vibrato to tempo", "Vibrato no andamento", "Vibrato au tempo", "Bibratoa tempora", "\u0412\u0438\u0431\u0440\u0430\u0442\u043E \u043F\u043E \u0442\u0435\u043C\u043F\u0443", "\u30D3\u30D6\u30E9\u30FC\u30C8\u3092\u30C6\u30F3\u30DD\u306B", "\uD15C\uD3EC\uC5D0 \uB9DE\uCD98 \uBE44\uBE0C\uB77C\uD1A0", "\u98A4\u97F3\u8DDF\u968F\u901F\u5EA6", "\u0E44\u0E27\u0E40\u0E1A\u0E23\u0E42\u0E15\u0E15\u0E32\u0E21\u0E08\u0E31\u0E07\u0E2B\u0E27\u0E30"],
+  "Al tempo": ["Sync", "No andamento", "Au tempo", "Tempora", "\u041F\u043E \u0442\u0435\u043C\u043F\u0443", "\u30C6\u30F3\u30DD", "\uD15C\uD3EC", "\u8DDF\u968F\u901F\u5EA6", "\u0E15\u0E32\u0E21\u0E08\u0E31\u0E07\u0E2B\u0E27\u0E30"],
+  Libre: ["Free", "Livre", "Libre", "Librea", "\u0421\u0432\u043E\u0431\u043E\u0434\u043D\u043E", "\u30D5\u30EA\u30FC", "\uC790\uC720", "\u81EA\u7531", "\u0E2D\u0E34\u0E2A\u0E23\u0E30"],
+  "1/8 tresillo": ["1/8 triplet", "1/8 tercina", "1/8 triolet", "1/8 hirukotea", "1/8 \u0442\u0440\u0438\u043E\u043B\u044C", "1/8 \u4E09\u9023\u7B26", "1/8 \uC14B\uC787\uB2E8\uC74C\uD45C", "1/8 \u4E09\u8FDE\u97F3", "1/8 \u0E17\u0E23\u0E34\u0E1B\u0E40\u0E25\u0E47\u0E15"],
+  "1/16 tresillo": ["1/16 triplet", "1/16 tercina", "1/16 triolet", "1/16 hirukotea", "1/16 \u0442\u0440\u0438\u043E\u043B\u044C", "1/16 \u4E09\u9023\u7B26", "1/16 \uC14B\uC787\uB2E8\uC74C\uD45C", "1/16 \u4E09\u8FDE\u97F3", "1/16 \u0E17\u0E23\u0E34\u0E1B\u0E40\u0E25\u0E47\u0E15"],
+  "Irregularidad del vibrato": ["Vibrato irregularity", "Irregularidade do vibrato", "Irr\xE9gularit\xE9 du vibrato", "Bibratoaren irregulartasuna", "\u041D\u0435\u0440\u043E\u0432\u043D\u043E\u0441\u0442\u044C \u0432\u0438\u0431\u0440\u0430\u0442\u043E", "\u30D3\u30D6\u30E9\u30FC\u30C8\u306E\u3080\u3089", "\uBE44\uBE0C\uB77C\uD1A0 \uBD88\uADDC\uCE59\uC131", "\u98A4\u97F3\u4E0D\u89C4\u5219\u5EA6", "\u0E04\u0E27\u0E32\u0E21\u0E44\u0E21\u0E48\u0E2A\u0E21\u0E48\u0E33\u0E40\u0E2A\u0E21\u0E2D\u0E02\u0E2D\u0E07\u0E44\u0E27\u0E40\u0E1A\u0E23\u0E42\u0E15"],
+  Irregular: ["Irregular", "Irregular", "Irr\xE9gulier", "Irregularra", "\u041D\u0435\u0440\u043E\u0432\u043D\u043E", "\u3080\u3089", "\uBD88\uADDC\uCE59", "\u4E0D\u89C4\u5219", "\u0E44\u0E21\u0E48\u0E2A\u0E21\u0E48\u0E33\u0E40\u0E2A\u0E21\u0E2D"],
+  "Vibrato que se afloja": ["Vibrato that relaxes", "Vibrato que afrouxa", "Vibrato qui se rel\xE2che", "Lasaitzen den bibratoa", "\u041E\u0441\u043B\u0430\u0431\u0435\u0432\u0430\u044E\u0449\u0435\u0435 \u0432\u0438\u0431\u0440\u0430\u0442\u043E", "\u7DE9\u3080\u30D3\u30D6\u30E9\u30FC\u30C8", "\uD480\uC5B4\uC9C0\uB294 \uBE44\uBE0C\uB77C\uD1A0", "\u9010\u6E10\u653E\u677E\u7684\u98A4\u97F3", "\u0E44\u0E27\u0E40\u0E1A\u0E23\u0E42\u0E15\u0E17\u0E35\u0E48\u0E1C\u0E48\u0E2D\u0E19\u0E25\u0E07"],
+  "Se afloja": ["Relaxes", "Afrouxa", "Se rel\xE2che", "Lasaitzen da", "\u041E\u0441\u043B\u0430\u0431\u0435\u0432\u0430\u0435\u0442", "\u7DE9\u3080", "\uD480\uC5B4\uC9D0", "\u653E\u677E", "\u0E1C\u0E48\u0E2D\u0E19\u0E25\u0E07"],
+  "Salto del labio al cambiar": ["Lip jump on change", "Salto do l\xE1bio ao mudar", "Saut des l\xE8vres au changement", "Ezpainaren jauzia aldatzean", "\u0421\u043A\u0430\u0447\u043E\u043A \u0433\u0443\u0431 \u043F\u0440\u0438 \u0441\u043C\u0435\u043D\u0435", "\u5207\u308A\u66FF\u3048\u6642\u306E\u5507\u306E\u8DF3\u306D", "\uBC14\uB014 \uB54C \uC785\uC220 \uB3C4\uC57D", "\u6362\u97F3\u65F6\u5634\u5507\u8DF3\u52A8", "\u0E23\u0E34\u0E21\u0E1D\u0E35\u0E1B\u0E32\u0E01\u0E01\u0E23\u0E30\u0E42\u0E14\u0E14\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E42\u0E19\u0E49\u0E15"],
+  "Salto lab.": ["Lip jump", "Salto l\xE1b.", "Saut l\xE8v.", "Ezp. jauzia", "\u0421\u043A\u0430\u0447\u043E\u043A \u0433\u0443\u0431", "\u5507\u306E\u8DF3\u306D", "\uC785\uC220 \uB3C4\uC57D", "\u5507\u8DF3", "\u0E23\u0E34\u0E21\u0E1D\u0E35\u0E1B\u0E32\u0E01\u0E01\u0E23\u0E30\u0E42\u0E14\u0E14"],
+  "Tiempo del salto del labio": ["Lip jump time", "Tempo do salto do l\xE1bio", "Dur\xE9e du saut des l\xE8vres", "Ezpainaren jauziaren denbora", "\u0412\u0440\u0435\u043C\u044F \u0441\u043A\u0430\u0447\u043A\u0430 \u0433\u0443\u0431", "\u5507\u306E\u8DF3\u306D\u306E\u6642\u9593", "\uC785\uC220 \uB3C4\uC57D \uC2DC\uAC04", "\u5634\u5507\u8DF3\u52A8\u65F6\u95F4", "\u0E40\u0E27\u0E25\u0E32\u0E23\u0E34\u0E21\u0E1D\u0E35\u0E1B\u0E32\u0E01\u0E01\u0E23\u0E30\u0E42\u0E14\u0E14"],
+  "T. salto": ["Jump time", "T. salto", "D. saut", "Jauzi d.", "\u0412\u0440. \u0441\u043A\u0430\u0447\u043A\u0430", "\u8DF3\u306D\u6642\u9593", "\uB3C4\uC57D \uC2DC\uAC04", "\u8DF3\u52A8\u65F6\u95F4", "\u0E40\u0E27\u0E25\u0E32\u0E01\u0E23\u0E30\u0E42\u0E14\u0E14"],
+  "Labio al apagarse": ["Lip as it fades", "L\xE1bio ao apagar-se", "L\xE8vres en s\u2019\xE9teignant", "Ezpaina itzaltzean", "\u0413\u0443\u0431\u044B \u043F\u0440\u0438 \u0437\u0430\u0442\u0443\u0445\u0430\u043D\u0438\u0438", "\u6D88\u3048\u308B\u3068\u304D\u306E\u5507", "\uC0AC\uB77C\uC9C8 \uB54C \uC785\uC220", "\u6D88\u5931\u65F6\u7684\u5634\u5507", "\u0E23\u0E34\u0E21\u0E1D\u0E35\u0E1B\u0E32\u0E01\u0E15\u0E2D\u0E19\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E08\u0E32\u0E07"],
+  "Al apagarse": ["Fading", "Ao apagar", "En s\u2019\xE9teignant", "Itzaltzean", "\u041F\u0440\u0438 \u0437\u0430\u0442\u0443\u0445\u0430\u043D\u0438\u0438", "\u6D88\u3048\u308B\u3068\u304D", "\uC0AC\uB77C\uC9C8 \uB54C", "\u6D88\u5931\u65F6", "\u0E15\u0E2D\u0E19\u0E08\u0E32\u0E07"],
+  "Vibrato al buscar la nota": ["Vibrato while finding the note", "Vibrato ao procurar a nota", "Vibrato en cherchant la note", "Bibratoa nota bilatzean", "\u0412\u0438\u0431\u0440\u0430\u0442\u043E \u043F\u0440\u0438 \u043F\u043E\u0438\u0441\u043A\u0435 \u043D\u043E\u0442\u044B", "\u97F3\u3092\u63A2\u3059\u3068\u304D\u306E\u30D3\u30D6\u30E9\u30FC\u30C8", "\uC74C\uC744 \uCC3E\uC744 \uB54C \uBE44\uBE0C\uB77C\uD1A0", "\u5BFB\u97F3\u65F6\u7684\u98A4\u97F3", "\u0E44\u0E27\u0E40\u0E1A\u0E23\u0E42\u0E15\u0E15\u0E2D\u0E19\u0E2B\u0E32\u0E42\u0E19\u0E49\u0E15"],
+  "Al buscar": ["Finding", "Ao procurar", "En cherchant", "Bilatzean", "\u041F\u0440\u0438 \u043F\u043E\u0438\u0441\u043A\u0435", "\u63A2\u3059\u3068\u304D", "\uCC3E\uC744 \uB54C", "\u5BFB\u97F3\u65F6", "\u0E15\u0E2D\u0E19\u0E2B\u0E32"],
+  "Labio partido": ["Split lip", "L\xE1bio partido", "L\xE8vre partag\xE9e", "Ezpain zatitua", "\u0420\u0430\u0441\u0449\u0435\u043F\u043B\u0451\u043D\u043D\u0430\u044F \u0433\u0443\u0431\u0430", "\u5272\u308C\u305F\u5507", "\uAC08\uB77C\uC9C4 \uC785\uC220", "\u5206\u88C2\u7684\u5634\u5507", "\u0E23\u0E34\u0E21\u0E1D\u0E35\u0E1B\u0E32\u0E01\u0E41\u0E22\u0E01"],
+  Partido: ["Split", "Partido", "Partag\xE9e", "Zatitua", "\u0420\u0430\u0441\u0449\u0435\u043F.", "\u5272\u308C", "\uAC08\uB77C\uC9D0", "\u5206\u88C2", "\u0E41\u0E22\u0E01"],
+  "Desafinado al llegar": ["Out of tune on arrival", "Desafinado ao chegar", "D\xE9saccord\xE9 en arrivant", "Desafinatua iristean", "\u0420\u0430\u0441\u0441\u0442\u0440\u043E\u0435\u043D\u043D\u043E\u0441\u0442\u044C \u043F\u0440\u0438 \u043F\u043E\u0434\u0445\u043E\u0434\u0435", "\u7740\u5730\u6642\u306E\u97F3\u7A0B\u306E\u305A\u308C", "\uB3C4\uCC29\uD560 \uB54C \uC74C\uC815 \uC5B4\uAE0B\uB0A8", "\u5230\u8FBE\u65F6\u7684\u8D70\u97F3", "\u0E40\u0E1E\u0E35\u0E49\u0E22\u0E19\u0E15\u0E2D\u0E19\u0E21\u0E32\u0E16\u0E36\u0E07\u0E42\u0E19\u0E49\u0E15"],
+  "Al llegar": ["On arrival", "Ao chegar", "En arrivant", "Iristean", "\u041F\u0440\u0438 \u043F\u043E\u0434\u0445\u043E\u0434\u0435", "\u7740\u5730\u6642", "\uB3C4\uCC29\uD560 \uB54C", "\u5230\u8FBE\u65F6", "\u0E15\u0E2D\u0E19\u0E21\u0E32\u0E16\u0E36\u0E07"],
+  "Llega desde": ["Arrives from", "Chega de", "Arrive par", "Nondik iristen da", "\u041F\u043E\u0434\u0445\u043E\u0434", "\u8FD1\u3065\u304F\u65B9\u5411", "\uB4E4\uC5B4\uC624\uB294 \uBC29\uD5A5", "\u4ECE\u54EA\u8FB9\u5230\u8FBE", "\u0E21\u0E32\u0E08\u0E32\u0E01"],
+  Abajo: ["Below", "Baixo", "En dessous", "Behetik", "\u0421\u043D\u0438\u0437\u0443", "\u4E0B\u304B\u3089", "\uC544\uB798\uC5D0\uC11C", "\u4ECE\u4E0B\u65B9", "\u0E14\u0E49\u0E32\u0E19\u0E25\u0E48\u0E32\u0E07"],
+  Arriba: ["Above", "Cima", "Au-dessus", "Goitik", "\u0421\u0432\u0435\u0440\u0445\u0443", "\u4E0A\u304B\u3089", "\uC704\uC5D0\uC11C", "\u4ECE\u4E0A\u65B9", "\u0E14\u0E49\u0E32\u0E19\u0E1A\u0E19"],
+  "Al azar": ["Random", "Aleat\xF3rio", "Au hasard", "Ausaz", "\u0421\u043B\u0443\u0447\u0430\u0439\u043D\u043E", "\u30E9\u30F3\u30C0\u30E0", "\uBB34\uC791\uC704", "\u968F\u673A", "\u0E2A\u0E38\u0E48\u0E21"],
+  "Grosor de la pared del cacho": ["Bell wall thickness", "Espessura da parede do chifre", "\xC9paisseur de la paroi du pavillon", "Adarraren hormaren lodiera", "\u0422\u043E\u043B\u0449\u0438\u043D\u0430 \u0441\u0442\u0435\u043D\u043A\u0438 \u0440\u0430\u0441\u0442\u0440\u0443\u0431\u0430", "\u30D9\u30EB\u306E\u58C1\u306E\u539A\u3055", "\uB098\uD314 \uBCBD \uB450\uAED8", "\u53F7\u89D2\u7BA1\u58C1\u539A\u5EA6", "\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E19\u0E32\u0E1C\u0E19\u0E31\u0E07\u0E1B\u0E32\u0E01\u0E41\u0E15\u0E23"],
+  Grosor: ["Thickness", "Espessura", "\xC9paisseur", "Lodiera", "\u0422\u043E\u043B\u0449\u0438\u043D\u0430", "\u539A\u3055", "\uB450\uAED8", "\u539A\u5EA6", "\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E19\u0E32"],
+  "Resonancia de la pared": ["Wall resonance", "Resson\xE2ncia da parede", "R\xE9sonance de la paroi", "Hormaren erresonantzia", "\u0420\u0435\u0437\u043E\u043D\u0430\u043D\u0441 \u0441\u0442\u0435\u043D\u043A\u0438", "\u58C1\u306E\u5171\u9CF4", "\uBCBD \uACF5\uBA85", "\u7BA1\u58C1\u5171\u9E23", "\u0E40\u0E23\u0E42\u0E0B\u0E41\u0E19\u0E19\u0E0B\u0E4C\u0E02\u0E2D\u0E07\u0E1C\u0E19\u0E31\u0E07"],
+  "Res. pared": ["Wall res.", "Res. parede", "R\xE9s. paroi", "Horma erres.", "\u0420\u0435\u0437. \u0441\u0442\u0435\u043D\u043A\u0438", "\u58C1\u306E\u5171\u9CF4", "\uBCBD \uACF5\uBA85", "\u58C1\u5171\u9E23", "\u0E40\u0E23\u0E42\u0E0B\u0E2F \u0E1C\u0E19\u0E31\u0E07"],
+  "Se desinfla desde": ["Deflates from", "Murcha a partir de", "Se d\xE9gonfle \xE0 partir de", "Hemendik aurrera puzgabetzen da", "\u0421\u0434\u0443\u0432\u0430\u0435\u0442\u0441\u044F \u043E\u0442", "\u3057\u307C\u307F\u59CB\u3081\u308B\u9577\u3055", "\uBC14\uB78C \uBE60\uC9C0\uB294 \uAE38\uC774", "\u6CC4\u6C14\u8D77\u59CB\u957F\u5EA6", "\u0E22\u0E38\u0E1A\u0E15\u0E31\u0E49\u0E07\u0E41\u0E15\u0E48"],
   "Temblor del labio": ["Lip tremble", "Tremor do l\xE1bio", "Tremblement des l\xE8vres", "Ezpainaren dardara", "\u0414\u0440\u043E\u0436\u0430\u043D\u0438\u0435 \u0433\u0443\u0431", "\u5507\u306E\u9707\u3048", "\uC785\uC220 \uB5A8\uB9BC", "\u5634\u5507\u98A4\u52A8", "\u0E23\u0E34\u0E21\u0E1D\u0E35\u0E1B\u0E32\u0E01\u0E2A\u0E31\u0E48\u0E19"],
   Temblor: ["Tremble", "Tremor", "Tremblement", "Dardara", "\u0414\u0440\u043E\u0436\u0430\u043D\u0438\u0435", "\u9707\u3048", "\uB5A8\uB9BC", "\u98A4\u52A8", "\u0E2A\u0E31\u0E48\u0E19"],
   "Cacho blando": ["Soft horn", "Chifre macio", "Pavillon souple", "Adar biguna", "\u041C\u044F\u0433\u043A\u0438\u0439 \u0440\u0430\u0441\u0442\u0440\u0443\u0431", "\u67D4\u3089\u304B\u3044\u89D2", "\uBD80\uB4DC\uB7EC\uC6B4 \uBFD4", "\u8F6F\u5587\u53ED\u53E3", "\u0E1B\u0E32\u0E01\u0E41\u0E15\u0E23\u0E19\u0E38\u0E48\u0E21"],
@@ -3862,7 +4006,7 @@ function traducirInfo(info, cual = idioma()) {
   return sal;
 }
 
-// sampler/tajadas.js
+// ../../wam/sampler/tajadas.js
 var HOP = 256;
 var SEPARACION_S = 0.05;
 var PISO_DB = 45;
@@ -3913,7 +4057,7 @@ function golpes(en, sens = 50) {
 }
 var parejos = (dur, n) => Array.from({ length: Math.max(1, n) }, (_, i) => i * dur / Math.max(1, n));
 
-// sampler/moldear.js
+// ../../wam/sampler/moldear.js
 var W = 536;
 var H = 130;
 var MESETA = 64;
@@ -4174,7 +4318,7 @@ function crearMoldeado(nodo, N2, colores) {
   };
 }
 
-// sampler/presets.js
+// ../../wam/sampler/presets.js
 var FORMATO = "pz-sampler-preset";
 var LLAVE = "pz-wam-sampler-presets";
 var SOPLO = { zonas: [{ baja: 0, alta: 127, raiz: 60, capas: [{ mod: {} }] }] };
@@ -4184,24 +4328,27 @@ var FABRICA = [
   {
     nombre: "Trutruka (ca\xF1er\xEDa de agua y cacho de vaca)",
     inst: SOPLO,
-    capa1: { ...TRUTRUKA, ft: 1, fc: 3500, fr: 10 }
+    capa1: { ...TRUTRUKA, ft: 1, fc: 3500, fr: 10, sru: 0, srs: 0, sin: 0, sdl: 300 }
   },
   {
     // (2026-11-28) la misma, con el brillo metálico del filtro resonante (JP: «suena más antiguo,
     // años 80»; la otra, «como de la tele de los 90»)
     nombre: "Trutruka met\xE1lica",
     inst: SOPLO,
-    capa1: { ...TRUTRUKA, ft: 1, fc: 3e3, fr: 40 }
+    // (2026-11-29) afinada y moldeada como una grabación de trutrukatufe que mandó JP: tubo largo (≈ 52 Hz),
+    // brillante, vibrato que se afloja, pulsos de aire (vaivén 1 al volumen) y el final que sube en las notas largas
+    capa1: { ...TRUTRUKA, stn: 32, stf: -5, slt: 15, sru: 0, srs: 0, sin: 0, stc: 0, sca: 70, shz: 1, shf: 1300, sbr: 100, stl: 6, svb: 15, svv: 5.5, svi: 40, svl: 50, sdl: 900, sdm: 400, vrt: 150 },
+    general: { l1f: 0, l1v: 2.9, l1p: 50, l1d: 1 }
   },
   {
     nombre: "\xD1olki\xF1 de ca\xF1er\xEDa (gas y cacho de cabra)",
     inst: SOPLO,
-    capa1: { ...BASE_SOPLO, smt: 1, stb: 1, stn: 43, stf: -30, sgm: 1, slb: 1, ssn: 1, sdc: 10, slh: 18, sdh: 45, sfh: 60, slg: 1, slt: 80, sgl: 0, srs: 40, svn: 30, sai: 65, vat: 60, vrt: 80, sin: 18, siv: 6, sca: 30, sru: 70, sbo: 100 }
+    capa1: { ...BASE_SOPLO, smt: 1, stb: 1, stn: 43, stf: -30, sgm: 1, slb: 1, ssn: 1, sdc: 10, slh: 18, sdh: 45, sfh: 60, slg: 1, slt: 15, sgl: 0, srs: 0, svn: 30, sai: 65, vat: 60, vrt: 80, sin: 8, siv: 2, sca: 80, sru: 0, sbo: 100, sf2: 2800, svb: 40, svi: 60, svl: 50, ssl: 1200, sst: 35, sdl: 1200 }
   },
   {
     nombre: "\xD1olki\xF1 de tallo (con cono de hoja)",
     inst: SOPLO,
-    capa1: { ...BASE_SOPLO, smt: 1, stb: 1, sgm: 1, slm: 1, slc: 145, sdc: 20, slh: 20, sdh: 80, sfh: 0, spa: 30, scb: 50, ssn: 1, slb: 1, sgl: 40, srs: 40, svn: 30, sai: 75, vrt: 80, sin: 18, siv: 6, sru: 20, sbo: 40, sca: 100, vat: 160, stc: 6 }
+    capa1: { ...BASE_SOPLO, smt: 1, stb: 1, sgm: 1, slm: 1, slc: 149, sdc: 20, slh: 20, sdh: 80, sfh: 0, spa: 30, scb: 50, ssn: 1, slb: 1, sgl: 40, srs: 0, svn: 30, sai: 75, vrt: 80, sin: 15, siv: 2.5, sru: 0, sbo: 40, sca: 100, vat: 160, stc: 6, slg: 1, slt: 40, svb: 70, svv: 13, svi: 100, svs: 85, ssl: 400, sst: 30, sdl: 500, sda: 120, sdd: 2, shz: 1 }
   }
 ];
 function estadoDeFabrica(P, params) {
@@ -4211,6 +4358,7 @@ function estadoDeFabrica(P, params) {
     const id = `c1${k}`;
     if (parameterValues[id]) parameterValues[id].value = x;
   }
+  for (const [k, x] of Object.entries(P.general || {})) if (parameterValues[k]) parameterValues[k].value = x;
   return { parameterValues, inst: JSON.parse(JSON.stringify(P.inst)), muestras: {} };
 }
 var empaquetar = (nombre, estado) => ({ formato: FORMATO, version: 1, nombre, estado });
@@ -4245,7 +4393,7 @@ function borrarPropio(nombre) {
   }
 }
 
-// sampler/caratula.js
+// ../../wam/sampler/caratula.js
 var N = nucleoSampler();
 var NOTA_BAJA = 24;
 var NOTA_ALTA = 108;
@@ -5032,7 +5180,7 @@ function crearCaratula(nodo) {
   const CARPETAS = [
     ["facil", "F\xE1cil", () => [marco(hojas.general, titulo(t("Filtro")), moldeado.crearGrupo(["ft", "fc", "fr", "fi"]))]],
     ["fuente", "Fuente", () => [ayuda, marcoTec, filaZona, filaCapas, filaDir, marcoOnda, filaTajadas, filaCapa, filaEstirar, filaCapaFuente]],
-    ["soplo", "Soplo", () => [marco(el("div", `color:${v("tinta2")};font-size:11px;`, t("Para una capa con la fuente \xABSoplo\xBB: el modelo del tubo y c\xF3mo se toca. La envolvente de Volumen es el soplo.")), titulo(t("Tubo")), moldeado.crearGrupo(["smt", "sex", "sfo", "stb", "stn", "stf"]), titulo(t("Medidas del tubo")), moldeado.crearGrupo(["sgm", "slm", "slc", "sdc", "ssn"]), moldeado.crearGrupo(["slh", "sdh", "sfh", "spa", "scb", "sen", "svu"]), moldeado.crearGrupo(["slb", "sbq", "sbv", "sbg", "sbr"]), filaMateriales, titulo(t("Interpretaci\xF3n")), moldeado.crearGrupo(["sai", "sem", "sru", "ssu", "ssa", "sas", "sgr"]), moldeado.crearGrupo(["slg", "slt", "sgl", "srs", "svn"]), moldeado.crearGrupo(["sgi", "sap", "sca", "stc", "sdf", "sde", "sfa"]), moldeado.crearGrupo(["sbo", "sf1", "sf2"]), titulo(t("Desv\xEDo de la nota")), moldeado.crearGrupo(["sds", "sdt", "sdx", "sin", "siv", "stl"]))]],
+    ["soplo", "Soplo", () => [marco(el("div", `color:${v("tinta2")};font-size:11px;`, t("Para una capa con la fuente \xABSoplo\xBB: el modelo del tubo y c\xF3mo se toca. La envolvente de Volumen es el soplo.")), titulo(t("Tubo")), moldeado.crearGrupo(["smt", "sex", "sfo", "stb", "stn", "stf"]), titulo(t("Medidas del tubo")), moldeado.crearGrupo(["sgm", "slm", "slc", "sdc", "ssn"]), moldeado.crearGrupo(["slh", "sdh", "sfh", "spa", "scb", "shz", "shf", "sen", "svu"]), moldeado.crearGrupo(["slb", "sbq", "sbv", "sbg", "sbr"]), filaMateriales, titulo(t("Interpretaci\xF3n")), moldeado.crearGrupo(["sai", "sem", "sru", "ssu", "ssa", "sas", "sgr", "slp"]), moldeado.crearGrupo(["slg", "slt", "sgl", "srs", "svn"]), moldeado.crearGrupo(["sgi", "sap", "sca", "stc", "sdf", "sde", "sfa"]), moldeado.crearGrupo(["sbo", "sf1", "sf2"]), titulo(t("Desv\xEDo de la nota")), moldeado.crearGrupo(["sds", "sdt", "sdx", "sin", "siv", "stl"]), moldeado.crearGrupo(["svb", "svv", "svq", "svi", "svs", "svl"]), moldeado.crearGrupo(["ssl", "sst", "sdl", "sdm", "sda", "sdd"]))]],
     ["filtro", "Filtro", () => (moldeado.ponerHoja("fil"), [moldeado.el])],
     ["volumen", "Volumen", () => (moldeado.ponerHoja("vol"), [moldeado.el])],
     ["altura", "Altura", () => (moldeado.ponerHoja("alt"), [moldeado.el])],
@@ -5363,7 +5511,7 @@ function crearCaratula(nodo) {
   return caja;
 }
 
-// sampler/estirar.js
+// ../../wam/sampler/estirar.js
 function estirador() {
   const N2 = 2048;
   const HS = 512;
@@ -5512,7 +5660,7 @@ function segundosDe(est, bpm) {
   return Number(est.v) / 1e3;
 }
 
-// sampler/index.js
+// ../../wam/sampler/index.js
 var mandados = /* @__PURE__ */ new WeakMap();
 var PICOS = 1500;
 var cuenta = 0;

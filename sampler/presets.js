@@ -34,14 +34,17 @@ export const FABRICA = [
   {
     nombre: 'Trutruka (cañería de agua y cacho de vaca)',
     inst: SOPLO,
-    capa1: { ...TRUTRUKA, ft: 1, fc: 3500, fr: 10 },
+    capa1: { ...TRUTRUKA, ft: 1, fc: 3500, fr: 10, sru: 0, srs: 0, sin: 0, sdl: 300 },
   },
   {
     // (2026-11-28) la misma, con el brillo metálico del filtro resonante (JP: «suena más antiguo,
     // años 80»; la otra, «como de la tele de los 90»)
     nombre: 'Trutruka metálica',
     inst: SOPLO,
-    capa1: { ...TRUTRUKA, ft: 1, fc: 3000, fr: 40 },
+    // (2026-11-29) afinada y moldeada como una grabación de trutrukatufe que mandó JP: tubo largo (≈ 52 Hz),
+    // brillante, vibrato que se afloja, pulsos de aire (vaivén 1 al volumen) y el final que sube en las notas largas
+    capa1: { ...TRUTRUKA, stn: 32, stf: -5, slt: 15, sru: 0, srs: 0, sin: 0, stc: 0, sca: 70, shz: 1, shf: 1300, sbr: 100, stl: 6, svb: 15, svv: 5.5, svi: 40, svl: 50, sdl: 900, sdm: 400, vrt: 150 },
+    general: { l1f: 0, l1v: 2.9, l1p: 50, l1d: 1 },
   },
   {
     nombre: 'Ñolkiñ de cañería (gas y cacho de cabra)',
@@ -51,7 +54,7 @@ export const FABRICA = [
   {
     nombre: 'Ñolkiñ de tallo (con cono de hoja)',
     inst: SOPLO,
-    capa1: { ...BASE_SOPLO, smt: 1, stb: 1, sgm: 1, slm: 1, slc: 145, sdc: 20, slh: 20, sdh: 80, sfh: 0, spa: 30, scb: 50, ssn: 1, slb: 1, sgl: 40, srs: 40, svn: 30, sai: 75, vrt: 80, sin: 18, siv: 6, sru: 20, sbo: 40, sca: 100, vat: 160, stc: 6 },
+    capa1: { ...BASE_SOPLO, smt: 1, stb: 1, sgm: 1, slm: 1, slc: 149, sdc: 20, slh: 20, sdh: 80, sfh: 0, spa: 30, scb: 50, ssn: 1, slb: 1, sgl: 40, srs: 0, svn: 30, sai: 75, vrt: 80, sin: 15, siv: 2.5, sru: 0, sbo: 40, sca: 100, vat: 160, stc: 6, slg: 1, slt: 40, svb: 70, svv: 13, svi: 100, svs: 85, ssl: 400, sst: 30, sdl: 500, sda: 120, sdd: 2, shz: 1 },
   },
 ];
 
@@ -64,6 +67,8 @@ export function estadoDeFabrica(P, params) {
     const id = `c1${k}`;
     if (parameterValues[id]) parameterValues[id].value = x;
   }
+  // (los parámetros de todo el instrumento, como los vaivenes: sin prefijo de capa)
+  for (const [k, x] of Object.entries(P.general || {})) if (parameterValues[k]) parameterValues[k].value = x;
   return { parameterValues, inst: JSON.parse(JSON.stringify(P.inst)), muestras: {} };
 }
 

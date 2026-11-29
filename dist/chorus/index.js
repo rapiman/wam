@@ -1,4 +1,4 @@
-// chorus/descriptor.json
+// ../../wam/chorus/descriptor.json
 var descriptor_default = {
   identifier: "org.wedwed.pizarrita.chorus",
   name: "Chorus",
@@ -28,7 +28,7 @@ var descriptor_default = {
   hasSysexOutput: false
 };
 
-// node_modules/@webaudiomodules/sdk/dist/index.js
+// ../../wam/node_modules/@webaudiomodules/sdk/dist/index.js
 var WebAudioModule = class {
   static get isWebAudioModuleConstructor() {
     return true;
@@ -1585,7 +1585,7 @@ var WamNode = class extends AudioWorkletNode {
   }
 };
 
-// comun/hilo.js
+// ../../wam/comun/hilo.js
 function mandarConFunciones(audioWorklet, fn, moduleId, ...cosas) {
   const args = cosas.map((c) => `, ${typeof c === "function" ? c.toString() : JSON.stringify(c === void 0 ? null : c)}`).join("");
   const texto = `(${fn.toString()})(${JSON.stringify(moduleId)}${args});`;
@@ -1593,7 +1593,7 @@ function mandarConFunciones(audioWorklet, fn, moduleId, ...cosas) {
   return audioWorklet.addModule(url).finally(() => URL.revokeObjectURL(url));
 }
 
-// comun/idiomas.js
+// ../../wam/comun/idiomas.js
 var IDIOMAS = ["EN", "PT", "FR", "EU", "RU", "JA", "KO", "ZH", "TH"];
 var TEXTOS = {
   // --- los plugins
@@ -1846,6 +1846,40 @@ var TEXTOS = {
   "Largo 2 m": ["Length 2 m", "Comprimento 2 m", "Longueur 2 m", "Luzera 2 m", "\u0414\u043B\u0438\u043D\u0430 2 \u043C", "\u9577\u3055 2 m", "\uAE38\uC774 2 m", "\u957F\u5EA6 2 \u7C73", "\u0E22\u0E32\u0E27 2 \u0E21."],
   "Pared del tubo": ["Tube wall", "Parede do tubo", "Paroi du tube", "Hodiaren horma", "\u0421\u0442\u0435\u043D\u043A\u0430 \u0442\u0440\u0443\u0431\u044B", "\u7BA1\u306E\u58C1", "\uAD00 \uBCBD", "\u7BA1\u58C1", "\u0E1C\u0E19\u0E31\u0E07\u0E17\u0E48\u0E2D"],
   Pared: ["Wall", "Parede", "Paroi", "Horma", "\u0421\u0442\u0435\u043D\u043A\u0430", "\u58C1", "\uBCBD", "\u7BA1\u58C1", "\u0E1C\u0E19\u0E31\u0E07"],
+  "Vibrato del labio": ["Lip vibrato", "Vibrato do l\xE1bio", "Vibrato des l\xE8vres", "Ezpainaren bibratoa", "\u0412\u0438\u0431\u0440\u0430\u0442\u043E \u0433\u0443\u0431", "\u5507\u306E\u30D3\u30D6\u30E9\u30FC\u30C8", "\uC785\uC220 \uBE44\uBE0C\uB77C\uD1A0", "\u5634\u5507\u98A4\u97F3", "\u0E44\u0E27\u0E40\u0E1A\u0E23\u0E42\u0E15\u0E23\u0E34\u0E21\u0E1D\u0E35\u0E1B\u0E32\u0E01"],
+  Vibrato: ["Vibrato", "Vibrato", "Vibrato", "Bibratoa", "\u0412\u0438\u0431\u0440\u0430\u0442\u043E", "\u30D3\u30D6\u30E9\u30FC\u30C8", "\uBE44\uBE0C\uB77C\uD1A0", "\u98A4\u97F3", "\u0E44\u0E27\u0E40\u0E1A\u0E23\u0E42\u0E15"],
+  "Velocidad del vibrato": ["Vibrato rate", "Velocidade do vibrato", "Vitesse du vibrato", "Bibratoaren abiadura", "\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u044C \u0432\u0438\u0431\u0440\u0430\u0442\u043E", "\u30D3\u30D6\u30E9\u30FC\u30C8\u306E\u901F\u3055", "\uBE44\uBE0C\uB77C\uD1A0 \uC18D\uB3C4", "\u98A4\u97F3\u901F\u5EA6", "\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27\u0E44\u0E27\u0E40\u0E1A\u0E23\u0E42\u0E15"],
+  "Vel. vibrato": ["Vib. rate", "Vel. vibrato", "Vit. vibrato", "Bibr. abiad.", "\u0421\u043A\u043E\u0440. \u0432\u0438\u0431.", "\u30D3\u30D6\u901F\u3055", "\uBE44\uBE0C \uC18D\uB3C4", "\u98A4\u97F3\u901F", "\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27\u0E44\u0E27\u0E40\u0E1A\u0E23\u0E42\u0E15"],
+  "Vibrato al tempo": ["Vibrato to tempo", "Vibrato no andamento", "Vibrato au tempo", "Bibratoa tempora", "\u0412\u0438\u0431\u0440\u0430\u0442\u043E \u043F\u043E \u0442\u0435\u043C\u043F\u0443", "\u30D3\u30D6\u30E9\u30FC\u30C8\u3092\u30C6\u30F3\u30DD\u306B", "\uD15C\uD3EC\uC5D0 \uB9DE\uCD98 \uBE44\uBE0C\uB77C\uD1A0", "\u98A4\u97F3\u8DDF\u968F\u901F\u5EA6", "\u0E44\u0E27\u0E40\u0E1A\u0E23\u0E42\u0E15\u0E15\u0E32\u0E21\u0E08\u0E31\u0E07\u0E2B\u0E27\u0E30"],
+  "Al tempo": ["Sync", "No andamento", "Au tempo", "Tempora", "\u041F\u043E \u0442\u0435\u043C\u043F\u0443", "\u30C6\u30F3\u30DD", "\uD15C\uD3EC", "\u8DDF\u968F\u901F\u5EA6", "\u0E15\u0E32\u0E21\u0E08\u0E31\u0E07\u0E2B\u0E27\u0E30"],
+  Libre: ["Free", "Livre", "Libre", "Librea", "\u0421\u0432\u043E\u0431\u043E\u0434\u043D\u043E", "\u30D5\u30EA\u30FC", "\uC790\uC720", "\u81EA\u7531", "\u0E2D\u0E34\u0E2A\u0E23\u0E30"],
+  "1/8 tresillo": ["1/8 triplet", "1/8 tercina", "1/8 triolet", "1/8 hirukotea", "1/8 \u0442\u0440\u0438\u043E\u043B\u044C", "1/8 \u4E09\u9023\u7B26", "1/8 \uC14B\uC787\uB2E8\uC74C\uD45C", "1/8 \u4E09\u8FDE\u97F3", "1/8 \u0E17\u0E23\u0E34\u0E1B\u0E40\u0E25\u0E47\u0E15"],
+  "1/16 tresillo": ["1/16 triplet", "1/16 tercina", "1/16 triolet", "1/16 hirukotea", "1/16 \u0442\u0440\u0438\u043E\u043B\u044C", "1/16 \u4E09\u9023\u7B26", "1/16 \uC14B\uC787\uB2E8\uC74C\uD45C", "1/16 \u4E09\u8FDE\u97F3", "1/16 \u0E17\u0E23\u0E34\u0E1B\u0E40\u0E25\u0E47\u0E15"],
+  "Irregularidad del vibrato": ["Vibrato irregularity", "Irregularidade do vibrato", "Irr\xE9gularit\xE9 du vibrato", "Bibratoaren irregulartasuna", "\u041D\u0435\u0440\u043E\u0432\u043D\u043E\u0441\u0442\u044C \u0432\u0438\u0431\u0440\u0430\u0442\u043E", "\u30D3\u30D6\u30E9\u30FC\u30C8\u306E\u3080\u3089", "\uBE44\uBE0C\uB77C\uD1A0 \uBD88\uADDC\uCE59\uC131", "\u98A4\u97F3\u4E0D\u89C4\u5219\u5EA6", "\u0E04\u0E27\u0E32\u0E21\u0E44\u0E21\u0E48\u0E2A\u0E21\u0E48\u0E33\u0E40\u0E2A\u0E21\u0E2D\u0E02\u0E2D\u0E07\u0E44\u0E27\u0E40\u0E1A\u0E23\u0E42\u0E15"],
+  Irregular: ["Irregular", "Irregular", "Irr\xE9gulier", "Irregularra", "\u041D\u0435\u0440\u043E\u0432\u043D\u043E", "\u3080\u3089", "\uBD88\uADDC\uCE59", "\u4E0D\u89C4\u5219", "\u0E44\u0E21\u0E48\u0E2A\u0E21\u0E48\u0E33\u0E40\u0E2A\u0E21\u0E2D"],
+  "Vibrato que se afloja": ["Vibrato that relaxes", "Vibrato que afrouxa", "Vibrato qui se rel\xE2che", "Lasaitzen den bibratoa", "\u041E\u0441\u043B\u0430\u0431\u0435\u0432\u0430\u044E\u0449\u0435\u0435 \u0432\u0438\u0431\u0440\u0430\u0442\u043E", "\u7DE9\u3080\u30D3\u30D6\u30E9\u30FC\u30C8", "\uD480\uC5B4\uC9C0\uB294 \uBE44\uBE0C\uB77C\uD1A0", "\u9010\u6E10\u653E\u677E\u7684\u98A4\u97F3", "\u0E44\u0E27\u0E40\u0E1A\u0E23\u0E42\u0E15\u0E17\u0E35\u0E48\u0E1C\u0E48\u0E2D\u0E19\u0E25\u0E07"],
+  "Se afloja": ["Relaxes", "Afrouxa", "Se rel\xE2che", "Lasaitzen da", "\u041E\u0441\u043B\u0430\u0431\u0435\u0432\u0430\u0435\u0442", "\u7DE9\u3080", "\uD480\uC5B4\uC9D0", "\u653E\u677E", "\u0E1C\u0E48\u0E2D\u0E19\u0E25\u0E07"],
+  "Salto del labio al cambiar": ["Lip jump on change", "Salto do l\xE1bio ao mudar", "Saut des l\xE8vres au changement", "Ezpainaren jauzia aldatzean", "\u0421\u043A\u0430\u0447\u043E\u043A \u0433\u0443\u0431 \u043F\u0440\u0438 \u0441\u043C\u0435\u043D\u0435", "\u5207\u308A\u66FF\u3048\u6642\u306E\u5507\u306E\u8DF3\u306D", "\uBC14\uB014 \uB54C \uC785\uC220 \uB3C4\uC57D", "\u6362\u97F3\u65F6\u5634\u5507\u8DF3\u52A8", "\u0E23\u0E34\u0E21\u0E1D\u0E35\u0E1B\u0E32\u0E01\u0E01\u0E23\u0E30\u0E42\u0E14\u0E14\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E42\u0E19\u0E49\u0E15"],
+  "Salto lab.": ["Lip jump", "Salto l\xE1b.", "Saut l\xE8v.", "Ezp. jauzia", "\u0421\u043A\u0430\u0447\u043E\u043A \u0433\u0443\u0431", "\u5507\u306E\u8DF3\u306D", "\uC785\uC220 \uB3C4\uC57D", "\u5507\u8DF3", "\u0E23\u0E34\u0E21\u0E1D\u0E35\u0E1B\u0E32\u0E01\u0E01\u0E23\u0E30\u0E42\u0E14\u0E14"],
+  "Tiempo del salto del labio": ["Lip jump time", "Tempo do salto do l\xE1bio", "Dur\xE9e du saut des l\xE8vres", "Ezpainaren jauziaren denbora", "\u0412\u0440\u0435\u043C\u044F \u0441\u043A\u0430\u0447\u043A\u0430 \u0433\u0443\u0431", "\u5507\u306E\u8DF3\u306D\u306E\u6642\u9593", "\uC785\uC220 \uB3C4\uC57D \uC2DC\uAC04", "\u5634\u5507\u8DF3\u52A8\u65F6\u95F4", "\u0E40\u0E27\u0E25\u0E32\u0E23\u0E34\u0E21\u0E1D\u0E35\u0E1B\u0E32\u0E01\u0E01\u0E23\u0E30\u0E42\u0E14\u0E14"],
+  "T. salto": ["Jump time", "T. salto", "D. saut", "Jauzi d.", "\u0412\u0440. \u0441\u043A\u0430\u0447\u043A\u0430", "\u8DF3\u306D\u6642\u9593", "\uB3C4\uC57D \uC2DC\uAC04", "\u8DF3\u52A8\u65F6\u95F4", "\u0E40\u0E27\u0E25\u0E32\u0E01\u0E23\u0E30\u0E42\u0E14\u0E14"],
+  "Labio al apagarse": ["Lip as it fades", "L\xE1bio ao apagar-se", "L\xE8vres en s\u2019\xE9teignant", "Ezpaina itzaltzean", "\u0413\u0443\u0431\u044B \u043F\u0440\u0438 \u0437\u0430\u0442\u0443\u0445\u0430\u043D\u0438\u0438", "\u6D88\u3048\u308B\u3068\u304D\u306E\u5507", "\uC0AC\uB77C\uC9C8 \uB54C \uC785\uC220", "\u6D88\u5931\u65F6\u7684\u5634\u5507", "\u0E23\u0E34\u0E21\u0E1D\u0E35\u0E1B\u0E32\u0E01\u0E15\u0E2D\u0E19\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E08\u0E32\u0E07"],
+  "Al apagarse": ["Fading", "Ao apagar", "En s\u2019\xE9teignant", "Itzaltzean", "\u041F\u0440\u0438 \u0437\u0430\u0442\u0443\u0445\u0430\u043D\u0438\u0438", "\u6D88\u3048\u308B\u3068\u304D", "\uC0AC\uB77C\uC9C8 \uB54C", "\u6D88\u5931\u65F6", "\u0E15\u0E2D\u0E19\u0E08\u0E32\u0E07"],
+  "Vibrato al buscar la nota": ["Vibrato while finding the note", "Vibrato ao procurar a nota", "Vibrato en cherchant la note", "Bibratoa nota bilatzean", "\u0412\u0438\u0431\u0440\u0430\u0442\u043E \u043F\u0440\u0438 \u043F\u043E\u0438\u0441\u043A\u0435 \u043D\u043E\u0442\u044B", "\u97F3\u3092\u63A2\u3059\u3068\u304D\u306E\u30D3\u30D6\u30E9\u30FC\u30C8", "\uC74C\uC744 \uCC3E\uC744 \uB54C \uBE44\uBE0C\uB77C\uD1A0", "\u5BFB\u97F3\u65F6\u7684\u98A4\u97F3", "\u0E44\u0E27\u0E40\u0E1A\u0E23\u0E42\u0E15\u0E15\u0E2D\u0E19\u0E2B\u0E32\u0E42\u0E19\u0E49\u0E15"],
+  "Al buscar": ["Finding", "Ao procurar", "En cherchant", "Bilatzean", "\u041F\u0440\u0438 \u043F\u043E\u0438\u0441\u043A\u0435", "\u63A2\u3059\u3068\u304D", "\uCC3E\uC744 \uB54C", "\u5BFB\u97F3\u65F6", "\u0E15\u0E2D\u0E19\u0E2B\u0E32"],
+  "Labio partido": ["Split lip", "L\xE1bio partido", "L\xE8vre partag\xE9e", "Ezpain zatitua", "\u0420\u0430\u0441\u0449\u0435\u043F\u043B\u0451\u043D\u043D\u0430\u044F \u0433\u0443\u0431\u0430", "\u5272\u308C\u305F\u5507", "\uAC08\uB77C\uC9C4 \uC785\uC220", "\u5206\u88C2\u7684\u5634\u5507", "\u0E23\u0E34\u0E21\u0E1D\u0E35\u0E1B\u0E32\u0E01\u0E41\u0E22\u0E01"],
+  Partido: ["Split", "Partido", "Partag\xE9e", "Zatitua", "\u0420\u0430\u0441\u0449\u0435\u043F.", "\u5272\u308C", "\uAC08\uB77C\uC9D0", "\u5206\u88C2", "\u0E41\u0E22\u0E01"],
+  "Desafinado al llegar": ["Out of tune on arrival", "Desafinado ao chegar", "D\xE9saccord\xE9 en arrivant", "Desafinatua iristean", "\u0420\u0430\u0441\u0441\u0442\u0440\u043E\u0435\u043D\u043D\u043E\u0441\u0442\u044C \u043F\u0440\u0438 \u043F\u043E\u0434\u0445\u043E\u0434\u0435", "\u7740\u5730\u6642\u306E\u97F3\u7A0B\u306E\u305A\u308C", "\uB3C4\uCC29\uD560 \uB54C \uC74C\uC815 \uC5B4\uAE0B\uB0A8", "\u5230\u8FBE\u65F6\u7684\u8D70\u97F3", "\u0E40\u0E1E\u0E35\u0E49\u0E22\u0E19\u0E15\u0E2D\u0E19\u0E21\u0E32\u0E16\u0E36\u0E07\u0E42\u0E19\u0E49\u0E15"],
+  "Al llegar": ["On arrival", "Ao chegar", "En arrivant", "Iristean", "\u041F\u0440\u0438 \u043F\u043E\u0434\u0445\u043E\u0434\u0435", "\u7740\u5730\u6642", "\uB3C4\uCC29\uD560 \uB54C", "\u5230\u8FBE\u65F6", "\u0E15\u0E2D\u0E19\u0E21\u0E32\u0E16\u0E36\u0E07"],
+  "Llega desde": ["Arrives from", "Chega de", "Arrive par", "Nondik iristen da", "\u041F\u043E\u0434\u0445\u043E\u0434", "\u8FD1\u3065\u304F\u65B9\u5411", "\uB4E4\uC5B4\uC624\uB294 \uBC29\uD5A5", "\u4ECE\u54EA\u8FB9\u5230\u8FBE", "\u0E21\u0E32\u0E08\u0E32\u0E01"],
+  Abajo: ["Below", "Baixo", "En dessous", "Behetik", "\u0421\u043D\u0438\u0437\u0443", "\u4E0B\u304B\u3089", "\uC544\uB798\uC5D0\uC11C", "\u4ECE\u4E0B\u65B9", "\u0E14\u0E49\u0E32\u0E19\u0E25\u0E48\u0E32\u0E07"],
+  Arriba: ["Above", "Cima", "Au-dessus", "Goitik", "\u0421\u0432\u0435\u0440\u0445\u0443", "\u4E0A\u304B\u3089", "\uC704\uC5D0\uC11C", "\u4ECE\u4E0A\u65B9", "\u0E14\u0E49\u0E32\u0E19\u0E1A\u0E19"],
+  "Al azar": ["Random", "Aleat\xF3rio", "Au hasard", "Ausaz", "\u0421\u043B\u0443\u0447\u0430\u0439\u043D\u043E", "\u30E9\u30F3\u30C0\u30E0", "\uBB34\uC791\uC704", "\u968F\u673A", "\u0E2A\u0E38\u0E48\u0E21"],
+  "Grosor de la pared del cacho": ["Bell wall thickness", "Espessura da parede do chifre", "\xC9paisseur de la paroi du pavillon", "Adarraren hormaren lodiera", "\u0422\u043E\u043B\u0449\u0438\u043D\u0430 \u0441\u0442\u0435\u043D\u043A\u0438 \u0440\u0430\u0441\u0442\u0440\u0443\u0431\u0430", "\u30D9\u30EB\u306E\u58C1\u306E\u539A\u3055", "\uB098\uD314 \uBCBD \uB450\uAED8", "\u53F7\u89D2\u7BA1\u58C1\u539A\u5EA6", "\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E19\u0E32\u0E1C\u0E19\u0E31\u0E07\u0E1B\u0E32\u0E01\u0E41\u0E15\u0E23"],
+  Grosor: ["Thickness", "Espessura", "\xC9paisseur", "Lodiera", "\u0422\u043E\u043B\u0449\u0438\u043D\u0430", "\u539A\u3055", "\uB450\uAED8", "\u539A\u5EA6", "\u0E04\u0E27\u0E32\u0E21\u0E2B\u0E19\u0E32"],
+  "Resonancia de la pared": ["Wall resonance", "Resson\xE2ncia da parede", "R\xE9sonance de la paroi", "Hormaren erresonantzia", "\u0420\u0435\u0437\u043E\u043D\u0430\u043D\u0441 \u0441\u0442\u0435\u043D\u043A\u0438", "\u58C1\u306E\u5171\u9CF4", "\uBCBD \uACF5\uBA85", "\u7BA1\u58C1\u5171\u9E23", "\u0E40\u0E23\u0E42\u0E0B\u0E41\u0E19\u0E19\u0E0B\u0E4C\u0E02\u0E2D\u0E07\u0E1C\u0E19\u0E31\u0E07"],
+  "Res. pared": ["Wall res.", "Res. parede", "R\xE9s. paroi", "Horma erres.", "\u0420\u0435\u0437. \u0441\u0442\u0435\u043D\u043A\u0438", "\u58C1\u306E\u5171\u9CF4", "\uBCBD \uACF5\uBA85", "\u58C1\u5171\u9E23", "\u0E40\u0E23\u0E42\u0E0B\u0E2F \u0E1C\u0E19\u0E31\u0E07"],
+  "Se desinfla desde": ["Deflates from", "Murcha a partir de", "Se d\xE9gonfle \xE0 partir de", "Hemendik aurrera puzgabetzen da", "\u0421\u0434\u0443\u0432\u0430\u0435\u0442\u0441\u044F \u043E\u0442", "\u3057\u307C\u307F\u59CB\u3081\u308B\u9577\u3055", "\uBC14\uB78C \uBE60\uC9C0\uB294 \uAE38\uC774", "\u6CC4\u6C14\u8D77\u59CB\u957F\u5EA6", "\u0E22\u0E38\u0E1A\u0E15\u0E31\u0E49\u0E07\u0E41\u0E15\u0E48"],
   "Temblor del labio": ["Lip tremble", "Tremor do l\xE1bio", "Tremblement des l\xE8vres", "Ezpainaren dardara", "\u0414\u0440\u043E\u0436\u0430\u043D\u0438\u0435 \u0433\u0443\u0431", "\u5507\u306E\u9707\u3048", "\uC785\uC220 \uB5A8\uB9BC", "\u5634\u5507\u98A4\u52A8", "\u0E23\u0E34\u0E21\u0E1D\u0E35\u0E1B\u0E32\u0E01\u0E2A\u0E31\u0E48\u0E19"],
   Temblor: ["Tremble", "Tremor", "Tremblement", "Dardara", "\u0414\u0440\u043E\u0436\u0430\u043D\u0438\u0435", "\u9707\u3048", "\uB5A8\uB9BC", "\u98A4\u52A8", "\u0E2A\u0E31\u0E48\u0E19"],
   "Cacho blando": ["Soft horn", "Chifre macio", "Pavillon souple", "Adar biguna", "\u041C\u044F\u0433\u043A\u0438\u0439 \u0440\u0430\u0441\u0442\u0440\u0443\u0431", "\u67D4\u3089\u304B\u3044\u89D2", "\uBD80\uB4DC\uB7EC\uC6B4 \uBFD4", "\u8F6F\u5587\u53ED\u53E3", "\u0E1B\u0E32\u0E01\u0E41\u0E15\u0E23\u0E19\u0E38\u0E48\u0E21"],
@@ -2031,7 +2065,7 @@ function traducirInfo(info, cual = idioma()) {
   return sal;
 }
 
-// comun/molde.js
+// ../../wam/comun/molde.js
 function procesadorDeNucleo(moduleId, nucleo, config) {
   const ambito = globalThis.webAudioModules.getModuleScope(moduleId);
   const { WamProcessor, WamParameterInfo } = ambito;
@@ -2133,7 +2167,7 @@ function hacerModulo({ descriptor, nucleo, config = null, caratula, salidas = [2
   };
 }
 
-// comun/controles.js
+// ../../wam/comun/controles.js
 var POR_DEFECTO = {
   fondo: "#dcdcdc",
   tinta: "#1a1a1a",
@@ -2419,7 +2453,7 @@ function elegidor(o) {
   };
 }
 
-// comun/espectros.js
+// ../../wam/comun/espectros.js
 var PISO = -100;
 var TECHO = -10;
 var entre = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -2535,7 +2569,7 @@ function espectros(nodo) {
   };
 }
 
-// comun/niveles.js
+// ../../wam/comun/niveles.js
 var COLUMNAS = 536;
 var MS = 8;
 function niveles(nodo) {
@@ -2688,7 +2722,7 @@ function niveles(nodo) {
   };
 }
 
-// comun/caratulaSimple.js
+// ../../wam/comun/caratulaSimple.js
 function textoDe(p, x) {
   if (p.unidad === "Hz") return x < 1e3 ? `${numero(x, x < 10 ? 2 : x < 100 ? 1 : 0)} Hz` : `${numero(x / 1e3, x < 1e4 ? 2 : 1)} kHz`;
   const dec = p.dec !== void 0 ? p.dec : (p.paso || 1) < 1 ? 1 : 0;
@@ -2804,7 +2838,7 @@ async function caratulaSimple(nodo, { titulo, PARAMS, conEspectros = true, conNi
   return caja;
 }
 
-// comun/nucleoRetardo.js
+// ../../wam/comun/nucleoRetardo.js
 function nucleoRetardo(cfg) {
   const PARAMS = [
     { id: "retardo", nombre: "Retardo", min: cfg.retardo[0], max: cfg.retardo[1], defecto: cfg.retardo[2], unidad: "ms", paso: 0.1, dec: 1 },
@@ -2860,7 +2894,7 @@ function nucleoRetardo(cfg) {
 }
 var CHORUS = { retardo: [5, 30, 15], prof: [0, 10, 3], vel: [0.02, 5, 0.6], ancho: 100 };
 
-// chorus/index.js
+// ../../wam/chorus/index.js
 var N = nucleoRetardo(CHORUS);
 var index_default = hacerModulo({
   descriptor: descriptor_default,
