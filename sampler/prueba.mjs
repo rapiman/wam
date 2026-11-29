@@ -369,4 +369,44 @@ function dB24() {
   a.ver('ningún parámetro de soplo entre los del plugin', N.PARAMS.some((q) => /^c[123]s/.test(q.id)) ? 0 : 1, 1, 0);
 }
 
+// 2026-11-29: LA ONDA DIBUJADA (forma 4): un ciclo propio guardado como armónicos (16, 32 o 64)
+{
+  const dib = (osc) => [{ baja: 0, alta: 127, raiz: 60, capas: [{ osc: { forma: 4, ancho: 50, ...osc } }] }];
+  const p = porDefecto(N, { c1vvs: 0, c1vat: 0.5 });
+  const toca = (osc, nota, seg = 0.4) => correr(nuevo(dib(osc), []), seg, [[0, 'on', nota]], p).L;
+  // cuánto hay de una frecuencia en un tramo (como pico de un seno)
+  const cuanto = (x, hz, s0, s1) => {
+    let re = 0, im = 0;
+    const [i0, i1] = tramo(s0, s1);
+    for (let i = i0; i < i1; i++) {
+      const w = (2 * Math.PI * hz * i) / FM;
+      re += x[i] * Math.cos(w);
+      im += x[i] * Math.sin(w);
+    }
+    return (2 * Math.hypot(re, im)) / (i1 - i0);
+  };
+  a.ver('onda dibujada sin armónicos dados: un seno en la nota (Hz)', frecuencia(toca({}, 69), ...tramo(0.1, 0.4)), 440, 3);
+  a.ver('solo el 2.º armónico: suena la octava (Hz)', frecuencia(toca({ n: 16, arm: [0, 1] }, 69), ...tramo(0.1, 0.4)), 880, 5);
+  const x3 = toca({ n: 16, arm: [1, 0, 0.5] }, 57);
+  a.ver('la nota y su 3.er armónico a la mitad: la proporción', cuanto(x3, 660, 0.1, 0.4) / cuanto(x3, 220, 0.1, 0.4), 0.5, 0.03);
+  // en lo agudo, los armónicos que no caben no suenan (ni doblados): con el 1.º y el 64.º, queda el 1.º
+  const agudo = toca({ n: 64, arm: Array.from({ length: 64 }, (_, k) => (k === 0 || k === 63 ? 1 : 0)) }, 96);
+  a.ver('en lo agudo, el armónico 64 no se dobla: queda la nota (Hz)', frecuencia(agudo, ...tramo(0.1, 0.4)), 2093, 12);
+  // … y en lo grave sí suena
+  const grave = toca({ n: 64, arm: Array.from({ length: 64 }, (_, k) => (k === 0 || k === 63 ? 1 : 0)) }, 36);
+  a.mayorQue('en lo grave, el armónico 64 suena', cuanto(grave, 65.406 * 64, 0.1, 0.4) / cuanto(grave, 65.406, 0.1, 0.4), 0.8);
+  a.ver('sin ningún armónico: silencio, sin caerse', toca({ n: 16, arm: [] }, 60).every((y) => y === 0) ? 1 : 0, 1, 0);
+  a.ver('el pico no pasa de lo de las otras formas', pico(toca({ n: 32, arm: Array.from({ length: 32 }, (_, k) => 1 / (k + 1)) }, 48)) <= 0.36 ? 1 : 0, 1, 0);
+  // del dibujo a los armónicos y de vuelta: una sierra dibujada da armónicos 1, 1/2, 1/3…
+  const sierra = Float32Array.from({ length: 256 }, (_, i) => 1 - (2 * i) / 256);
+  const A = N.armonicosDeCiclo(sierra, 16);
+  a.ver('una sierra dibujada: el 2.º armónico a la mitad', A.arm[1], 0.5, 0.02);
+  a.ver('… y el 4.º a un cuarto', A.arm[3], 0.25, 0.02);
+  const vuelta = N.cicloDibujado({ forma: 4, n: 64, ...N.armonicosDeCiclo(sierra, 64) }, 256);
+  let err = 0;
+  for (let i = 16; i < 240; i++) err = Math.max(err, Math.abs(vuelta[i] - sierra[i] * (vuelta[64] / sierra[64])));
+  a.menorQue('… y vuelve a ser la sierra (diferencia lejos del salto)', err, 0.08);
+  a.ver('un número de armónicos que no existe: 32', N.armonicosDeOsc({ n: 128, arm: [1] }).n, 32, 0);
+}
+
 a.cerrar();

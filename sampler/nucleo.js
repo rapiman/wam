@@ -40,6 +40,13 @@
 // el zumbido de lo que se dobla (polyBLEP). Suena mientras dure la envolvente; en una zona de golpe
 // cae a cero en el «decaimiento» (si no, no se apagaría nunca).
 //
+// LA ONDA DIBUJADA (2026-11-29, JP: «¿se podrían dibujar las formas de onda?», «seleccionables a
+// 16/32/64 armónicos»): la forma 4 del oscilador es un ciclo propio, guardado como armónicos:
+// `osc: { forma: 4, n, arm: [cuánto suena cada uno, 0…1], fas: [su fase, en radianes] }`. El ciclo
+// se arma sumando senos en una tabla de 2048 puntos y, para que en lo agudo no aparezcan las
+// frecuencias dobladas, en varias versiones con cada vez menos armónicos (64, 32, 16, 8, 4, 2, 1):
+// cada nota lee la que le cabe bajo la mitad de la frecuencia de muestreo.
+//
 // EL LARGO QUE NO CAMBIA CON LA ALTURA (2026-11-25, JP: «mantener el pitch y el largo»): una capa
 // puede traer `var: { [nota]: { m, ini, lIni, lFin, fin } }`, una muestra estirada por el nodo para
 // cada nota, de modo que al tocarla a la altura de esa nota dure lo pedido. Una nota sin su versión
@@ -212,6 +219,99 @@ export function nucleoSampler() {
   const POL = [1, 0, -1];
   const porTiempo = (pol, cant, x) => Math.pow(2, POL[Math.round(pol)] * cant * x * 3);
 
+  // --- la onda dibujada: de armónicos a tablas, y de un ciclo dibujado a armónicos
+  const TABLA = 2048;
+  const NIVELES = [64, 32, 16, 8, 4, 2, 1];
+  const CUANTOS = [16, 32, 64];
+  const SENO = new Float32Array(TABLA);
+  for (let i = 0; i < TABLA; i++) SENO[i] = Math.sin((2 * Math.PI * i) / TABLA);
+  // Lo que dice un `osc` dibujado, limpio: cuántos armónicos, cuánto suena cada uno y su fase.
+  const armonicosDeOsc = (osc) => {
+    const n = CUANTOS.includes(Math.round(Number(osc && osc.n))) ? Math.round(Number(osc.n)) : 32;
+    const dado = osc && Array.isArray(osc.arm);
+    const arm = new Float64Array(n);
+    const fas = new Float64Array(n);
+    for (let k = 0; k < n; k++) {
+      arm[k] = dado ? Math.max(0, Math.min(1, Number(osc.arm[k]) || 0)) : k === 0 ? 1 : 0;
+      fas[k] = osc && Array.isArray(osc.fas) ? Number(osc.fas[k]) || 0 : 0;
+    }
+    return { n, arm, fas };
+  };
+  // Las tablas de un `osc` dibujado: [{ h, t }] de más a menos armónicos, todas con la misma escala
+  // (el pico de la más completa queda en 1) y un punto de más al final para leer entre dos.
+  const cacheTablas = new Map();
+  const tablasDibujadas = (osc) => {
+    const { n, arm, fas } = armonicosDeOsc(osc);
+    const clave = `${n}|${arm.join(',')}|${fas.join(',')}`;
+    const ya = cacheTablas.get(clave);
+    if (ya) return ya;
+    const suma = new Float64Array(TABLA);
+    const fotos = [];
+    for (let k = 0; k < n; k++) {
+      if (arm[k] > 0) {
+        const a = arm[k] * Math.cos(fas[k]);
+        const b = arm[k] * Math.sin(fas[k]);
+        for (let i = 0; i < TABLA; i++) {
+          const j = ((k + 1) * i) & (TABLA - 1);
+          suma[i] += a * SENO[j] + b * SENO[(j + TABLA / 4) & (TABLA - 1)];
+        }
+      }
+      if (NIVELES.includes(k + 1)) fotos.push({ h: k + 1, t: Float32Array.from(suma) });
+    }
+    let pico = 0;
+    for (let i = 0; i < TABLA; i++) pico = Math.max(pico, Math.abs(suma[i]));
+    const escala = pico > 1e-6 ? 1 / pico : 0;
+    const tablas = fotos.reverse().map(({ h, t }) => {
+      const o = new Float32Array(TABLA + 1);
+      for (let i = 0; i < TABLA; i++) o[i] = t[i] * escala;
+      o[TABLA] = o[0];
+      return { h, t: o };
+    });
+    if (cacheTablas.size >= 12) cacheTablas.delete(cacheTablas.keys().next().value);
+    cacheTablas.set(clave, tablas);
+    return tablas;
+  };
+  // La tabla que le cabe a una frecuencia (en ciclos por muestra): la de más armónicos que no pasen
+  // de la mitad de la frecuencia de muestreo.
+  const tablaPara = (tablas, f) => {
+    const caben = 0.48 / Math.max(1e-6, f);
+    for (const x of tablas) if (x.h <= caben) return x.t;
+    return tablas[tablas.length - 1].t;
+  };
+  // Para la carátula: el ciclo de un `osc` dibujado en `puntos` puntos (pico 1)…
+  const cicloDibujado = (osc, puntos = 256) => {
+    const t = tablasDibujadas(osc)[0].t;
+    const o = new Float32Array(puntos);
+    for (let i = 0; i < puntos; i++) o[i] = t[Math.round((i * TABLA) / puntos) & (TABLA - 1)];
+    return o;
+  };
+  // … y al revés: los `n` primeros armónicos de un ciclo dibujado (cuánto suena cada uno, con el
+  // más fuerte en 1, y su fase), redondeados para que el estado no pese.
+  const armonicosDeCiclo = (ciclo, n) => {
+    const P = ciclo.length;
+    const arm = [];
+    const fas = [];
+    let max = 0;
+    for (let k = 1; k <= n; k++) {
+      let a = 0;
+      let b = 0;
+      for (let i = 0; i < P; i++) {
+        const w = (2 * Math.PI * k * i) / P;
+        a += ciclo[i] * Math.sin(w);
+        b += ciclo[i] * Math.cos(w);
+      }
+      // (un ciclo de P puntos no dice nada de los armónicos de P/2 para arriba)
+      const m = k < P / 2 ? Math.hypot(a, b) : 0;
+      arm.push(m);
+      fas.push(m > 0 ? Math.atan2(b, a) : 0);
+      max = Math.max(max, m);
+    }
+    return {
+      arm: arm.map((m) => (max > 0 ? Math.round((m / max) * 1000) / 1000 : 0)).map((m) => (m < 0.004 ? 0 : m)),
+      fas: fas.map((x) => Math.round(x * 1000) / 1000),
+    };
+  };
+
   function crear(fm) {
     const muestras = new Map(); // m → { c: Float32Array[], fm }
     let zonas = [];
@@ -243,7 +343,10 @@ export function nucleoSampler() {
         const ang = ((pan + 1) * Math.PI) / 4;
         return {
           osc: true,
-          forma: Math.max(0, Math.min(3, Math.round(Number(c.osc.forma) || 0))),
+          forma: Math.max(0, Math.min(4, Math.round(Number(c.osc.forma) || 0))),
+          // (la onda dibujada: sus tablas, y la que le toca a la nota —se elige con la altura—)
+          tablas: Math.round(Number(c.osc.forma) || 0) === 4 ? tablasDibujadas(c.osc) : null,
+          tab: null,
           ancho: Math.max(0.05, Math.min(0.95, (Number(c.osc.ancho) || 50) / 100)),
           gL: 0.5 * dB(Number(c.gan) || 0) * Math.cos(ang),
           gR: 0.5 * dB(Number(c.gan) || 0) * Math.sin(ang),
@@ -507,6 +610,11 @@ export function nucleoSampler() {
       if (c.forma === 0) return Math.sin(2 * Math.PI * t);
       if (c.forma === 1) return 1 - 4 * Math.abs(t - 0.5);
       if (c.forma === 2) return 2 * t - 1 - blep(t, dt);
+      if (c.forma === 4) {
+        const x = t * TABLA;
+        const i = x | 0;
+        return c.tab[i] + (c.tab[i + 1] - c.tab[i]) * (x - i);
+      }
       const w = c.ancho;
       let t2 = t + 1 - w;
       if (t2 >= 1) t2 -= 1;
@@ -728,6 +836,7 @@ export function nucleoSampler() {
                 const f = (440 * Math.pow(2, (v.nota - 69 + c.afinar + st) / 12)) / fm;
                 cap.r[0] = cap.r[1] = cap.r[2] = f;
                 cap.fN = f * fm;
+                if (c.tablas) c.tab = tablaPara(c.tablas, f * dB2);
               } else {
                 const base = c.mu.fm / fm;
                 const conNota = Math.pow(2, (v.nota - v.raiz + c.afinar + st) / 12);
@@ -894,5 +1003,5 @@ export function nucleoSampler() {
     };
   }
 
-  return { PARAMS, TIPOS_FILTRO, FORMAS, DESTINOS, POLARIDAD, crear };
+  return { PARAMS, TIPOS_FILTRO, FORMAS, DESTINOS, POLARIDAD, crear, cicloDibujado, armonicosDeCiclo, armonicosDeOsc };
 }

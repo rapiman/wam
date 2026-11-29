@@ -29,6 +29,23 @@ const TEXTOS = {
   Órgano: ['Organ', 'Órgão', 'Orgue', 'Organoa', 'Орган', 'オルガン', '오르간', '风琴', 'ออร์แกน'],
   Punteo: ['Pluck', 'Dedilhado', 'Pincé', 'Punteatua', 'Щипок', 'プラック', '플럭', '拨弦', 'เสียงดีด'],
   'Solista cuadrado': ['Square lead', 'Solo quadrado', 'Lead carré', 'Bakarlari karratua', 'Квадратный лид', '矩形波リード', '사각파 리드', '方波主音', 'ลีดคลื่นสี่เหลี่ยม'],
+
+  // --- la onda dibujada del sampler (2026-11-29)
+  Dibujada: ['Drawn', 'Desenhada', 'Dessinée', 'Marraztua', 'Нарисованная', '手描き', '직접 그리기', '手绘', 'วาดเอง'],
+  Armónicos: ['Harmonics', 'Harmônicos', 'Harmoniques', 'Harmonikoak', 'Гармоники', '倍音', '배음', '谐波', 'ฮาร์มอนิก'],
+  'Partir de:': ['Start from:', 'Partir de:', 'Partir de :', 'Abiapuntua:', 'Начать с:', '元にする:', '시작 모양:', '起始形状:', 'เริ่มจาก:'],
+  Guata: ['Belly', 'Barriga', 'Bedaine', 'Sabela', 'Пузо', 'おなか', '배', '肚子', 'พุง'],
+  'Arrastrar las barras: cuánto suena cada armónico · dibujar sobre la onda: su forma': [
+    'Drag the bars: how loud each harmonic is · draw on the wave: its shape',
+    'Arrastar as barras: quanto soa cada harmônico · desenhar sobre a onda: sua forma',
+    'Glisser les barres : le niveau de chaque harmonique · dessiner sur l’onde : sa forme',
+    'Arrastatu barrak: harmoniko bakoitzaren maila · marraztu uhinaren gainean: haren forma',
+    'Тяните столбики: громкость каждой гармоники · рисуйте по волне: её форма',
+    'バーをドラッグ: 各倍音の大きさ · 波形の上に描く: 波の形',
+    '막대를 끌기: 각 배음의 크기 · 파형 위에 그리기: 파형의 모양',
+    '拖动柱条：每个谐波的强度 · 在波形上绘制：波形的形状',
+    'ลากแท่ง: ความดังของแต่ละฮาร์มอนิก · วาดบนคลื่น: รูปร่างของคลื่น',
+  ],
   Preset: ['Preset', 'Predefinição', 'Préréglage', 'Aurrezarpena', 'Пресет', 'プリセット', '프리셋', '预设', 'พรีเซ็ต'],
   'Nombre del preset': ['Preset name', 'Nome da predefinição', 'Nom du préréglage', 'Aurrezarpenaren izena', 'Имя пресета', 'プリセット名', '프리셋 이름', '预设名称', 'ชื่อพรีเซ็ต'],
   'De fábrica': ['Factory', 'De fábrica', 'D’usine', 'Fabrikakoak', 'Заводские', 'ファクトリー', '기본 제공', '出厂', 'จากโรงงาน'],

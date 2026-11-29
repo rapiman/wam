@@ -571,13 +571,173 @@ export function crearCaratula(nodo) {
     guardar();
     pintarTodo();
   };
-  const selForma = elegidor({ nombre: t('Forma'), opciones: [t('Seno'), t('Triángulo'), t('Sierra'), t('Cuadrada')], alCambiar: (i) => ponerOsc({ forma: i }) });
+  const selForma = elegidor({ nombre: t('Forma'), opciones: [t('Seno'), t('Triángulo'), t('Sierra'), t('Cuadrada'), t('Dibujada')], alCambiar: (i) => ponerOsc({ forma: i }) });
   const pAncho = perilla({ nombre: t('Ancho'), min: 5, max: 95, paso: 1, porDefecto: 50, formato: (x) => `${Math.round(x)} %`, alCambiar: (x) => ponerOsc({ ancho: Math.round(x) }) });
   const oscCaja = el('span', 'display:inline-flex;align-items:center;gap:10px;');
   const formaCaja = el('span', 'display:inline-flex;align-items:center;gap:4px;');
   formaCaja.append(el('span', `color:${v('tinta2')};`, t('Forma')), selForma.el);
   oscCaja.append(formaCaja, pAncho.el);
   filaCapa.append(iLoop.el, altCaja, oscCaja, perillasCapa);
+
+  // --- LA ONDA DIBUJADA (2026-11-29, JP: «¿se podrían dibujar las formas de onda?», «seleccionables
+  // a 16/32/64 armónicos»): un ciclo propio. Se edita de dos maneras que son lo mismo: las barras
+  // (cuánto suena cada armónico) y la curva, dibujando con el mouse sobre la onda de arriba.
+  const esDibujada = (c = capa()) => !!(c && c.osc && Math.round(Number(c.osc.forma) || 0) === 4);
+  const CUANTOS = [16, 32, 64];
+  const PARTIR = [
+    ['Seno', (k) => (k === 1 ? 1 : 0)],
+    ['Sierra', (k) => 1 / k],
+    ['Cuadrada', (k) => (k % 2 ? 1 / k : 0)],
+    ['Guata', (k) => [1, 0.35, 0.08][k - 1] || 0],
+    ['Órgano', (k) => ({ 1: 1, 2: 0.7, 4: 0.5, 8: 0.35 })[k] || 0],
+  ];
+  // los armónicos de la capa, limpios (lo que no viene queda en un seno)
+  const armDe = (c) => {
+    const A = N.armonicosDeOsc(c.osc);
+    return { n: A.n, arm: Array.from(A.arm), fas: Array.from(A.fas) };
+  };
+  const selCuantos = elegidor({
+    nombre: t('Armónicos'),
+    opciones: CUANTOS.map(String),
+    alCambiar: (i) => {
+      const c = capa();
+      if (!esDibujada(c)) return;
+      const A = armDe(c);
+      const n = CUANTOS[i];
+      ponerOsc({ n, arm: Array.from({ length: n }, (_, k) => A.arm[k] || 0), fas: Array.from({ length: n }, (_, k) => A.fas[k] || 0) });
+    },
+  });
+  const barras = lienzo(536, 84);
+  barras.c.style.touchAction = 'none';
+  barras.c.style.cursor = 'ns-resize';
+  const filaArm = el('div', 'display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-bottom:4px;');
+  filaArm.append(el('span', `color:${v('tinta2')};`, t('Armónicos')), selCuantos.el, el('span', `color:${v('tinta2')};margin-left:8px;`, t('Partir de:')));
+  for (const [nombre, f] of PARTIR)
+    filaArm.append(
+      boton(t(nombre), () => {
+        const c = capa();
+        if (!esDibujada(c)) return;
+        const n = armDe(c).n;
+        ponerOsc({ n, arm: Array.from({ length: n }, (_, k) => Math.round(f(k + 1) * 1000) / 1000), fas: Array.from({ length: n }, () => 0) });
+      }),
+    );
+  const marcoArm = el('div', 'padding:0 10px 6px;display:none;');
+  marcoArm.append(filaArm, barras.c, el('div', `color:${v('tinta2')};font-size:11px;margin-top:3px;`, t('Arrastrar las barras: cuánto suena cada armónico · dibujar sobre la onda: su forma')));
+  // (mientras se arrastra, el instrumento se manda de a poco: no en cada movimiento)
+  let relojDib = 0;
+  const guardarDeAPoco = () => {
+    if (relojDib) return;
+    relojDib = setTimeout(() => {
+      relojDib = 0;
+      guardar();
+    }, 80);
+  };
+  const guardarYa = () => {
+    clearTimeout(relojDib);
+    relojDib = 0;
+    guardar();
+    pintarTodo();
+  };
+  const barraEn = (ev) => {
+    const c = capa();
+    if (!esDibujada(c)) return;
+    const A = armDe(c);
+    const r = barras.c.getBoundingClientRect();
+    const k = entre(Math.floor(((ev.clientX - r.left) / r.width) * A.n), 0, A.n - 1);
+    let x = entre(1 - ((ev.clientY - r.top) / r.height) * (84 / 70), 0, 1);
+    if (x < 0.02) x = 0;
+    A.arm[k] = Math.round(x * 1000) / 1000;
+    c.osc = { ...c.osc, n: A.n, arm: A.arm, fas: A.fas };
+    guardarDeAPoco();
+    pintarOnda();
+    pintarBarras();
+  };
+  let enBarras = false;
+  barras.c.addEventListener('pointerdown', (ev) => {
+    if (!esDibujada()) return;
+    enBarras = true;
+    barras.c.setPointerCapture(ev.pointerId);
+    barraEn(ev);
+  });
+  barras.c.addEventListener('pointermove', (ev) => {
+    if (enBarras) barraEn(ev);
+  });
+  for (const que of ['pointerup', 'pointercancel'])
+    barras.c.addEventListener(que, () => {
+      if (!enBarras) return;
+      enBarras = false;
+      guardarYa();
+    });
+  // dibujar la curva: lo dibujado (un ciclo de 256 puntos) se pasa a armónicos al soltar y, de a
+  // poco, mientras se dibuja; la onda muestra dos ciclos, así que se puede dibujar en cualquiera
+  const PUNTOS = 256;
+  let trazo = null;
+  let puntoAnt = null;
+  const puntoDe = (ev) => {
+    const r = onda.c.getBoundingClientRect();
+    const x = ((ev.clientX - r.left) * 536) / r.width;
+    const y = ((ev.clientY - r.top) * 110) / r.height;
+    return { i: (((Math.floor((x / 268) * PUNTOS) % PUNTOS) + PUNTOS) % PUNTOS), v: entre((55 - y) / 40, -1.2, 1.2) };
+  };
+  const trazar = (ev) => {
+    const p = puntoDe(ev);
+    const a = puntoAnt || p;
+    // (de un punto al otro por el camino corto, para que no queden huecos al mover rápido)
+    let d = p.i - a.i;
+    if (d > PUNTOS / 2) d -= PUNTOS;
+    if (d < -PUNTOS / 2) d += PUNTOS;
+    const pasos = Math.max(1, Math.abs(d));
+    for (let q = 0; q <= pasos; q++) trazo[(((a.i + Math.round((d * q) / pasos)) % PUNTOS) + PUNTOS) % PUNTOS] = a.v + ((p.v - a.v) * q) / pasos;
+    puntoAnt = p;
+    const c = capa();
+    const n = armDe(c).n;
+    c.osc = { ...c.osc, n, ...N.armonicosDeCiclo(trazo, n) };
+    guardarDeAPoco();
+    pintarOnda();
+    pintarBarras();
+  };
+  onda.c.addEventListener('pointerdown', (ev) => {
+    if (!esDibujada()) return;
+    trazo = Float32Array.from(N.cicloDibujado(capa().osc, PUNTOS));
+    puntoAnt = null;
+    onda.c.setPointerCapture(ev.pointerId);
+    trazar(ev);
+  });
+  onda.c.addEventListener('pointermove', (ev) => {
+    if (trazo) trazar(ev);
+  });
+  for (const que of ['pointerup', 'pointercancel'])
+    onda.c.addEventListener(que, () => {
+      if (!trazo) return;
+      trazo = null;
+      guardarYa();
+    });
+  const pintarBarras = () => {
+    const c = capa();
+    if (!esDibujada(c)) return;
+    const g = barras.g;
+    const A = armDe(c);
+    g.fillStyle = C.pantalla;
+    g.fillRect(0, 0, 536, 84);
+    g.strokeStyle = C.borde;
+    g.strokeRect(0.5, 0.5, 535, 83);
+    const ancho = 536 / A.n;
+    const hueco = A.n === 64 ? 1 : 2;
+    g.font = '9px system-ui, sans-serif';
+    g.textAlign = 'center';
+    const cada = A.n === 16 ? 1 : A.n === 32 ? 4 : 8;
+    for (let k = 0; k < A.n; k++) {
+      g.fillStyle = C.acento;
+      g.globalAlpha = 0.15;
+      g.fillRect(k * ancho + hueco, 2, ancho - 2 * hueco, 68);
+      g.globalAlpha = 1;
+      g.fillRect(k * ancho + hueco, 70 - A.arm[k] * 68, ancho - 2 * hueco, A.arm[k] * 68);
+      if (k === 0 || (k + 1) % cada === 0) {
+        g.fillStyle = C.tinta2;
+        g.fillText(String(k + 1), k * ancho + ancho / 2, 80);
+      }
+    }
+  };
 
   // --- estirar al tempo: cada parte a un largo en milisegundos o en tiempos (negras). Sin loop,
   // la nota entera es una sola parte (la 0); en tajadas, todo lo cortado junto.
@@ -734,7 +894,7 @@ export function crearCaratula(nodo) {
   const ayuda = el('div', `padding:6px 10px 0;color:${v('tinta2')};font-size:11px;`, t('Clic en el teclado: elegir la zona · arrastrar las marcas: dónde parte, el loop y el fin'));
   const CARPETAS = [
     ['facil', 'Fácil', () => [marco(hojas.general, titulo(t('Filtro')), moldeado.crearGrupo(['ft', 'fc', 'fr', 'fi']))]],
-    ['fuente', 'Fuente', () => [ayuda, marcoTec, filaZona, filaCapas, filaDir, marcoOnda, filaTajadas, filaCapa, filaEstirar, filaCapaFuente]],
+    ['fuente', 'Fuente', () => [ayuda, marcoTec, filaZona, filaCapas, filaDir, marcoOnda, marcoArm, filaTajadas, filaCapa, filaEstirar, filaCapaFuente]],
     ['filtro', 'Filtro', () => (moldeado.ponerHoja('fil'), [moldeado.el])],
     ['volumen', 'Volumen', () => (moldeado.ponerHoja('vol'), [moldeado.el])],
     ['altura', 'Altura', () => (moldeado.ponerHoja('alt'), [moldeado.el])],
@@ -823,7 +983,9 @@ export function crearCaratula(nodo) {
       // dos vueltas de la forma
       const forma = Math.round(Number(c.osc.forma) || 0);
       const w = (Number(c.osc.ancho) || 50) / 100;
-      const y = (ph) => (forma === 0 ? Math.sin(2 * Math.PI * ph) : forma === 1 ? 1 - 4 * Math.abs(ph - 0.5) : forma === 2 ? 2 * ph - 1 : ph < w ? 1 : -1);
+      // (la dibujada: el ciclo que dan sus armónicos; mientras se dibuja, lo dibujado tal cual)
+      const ciclo = forma === 4 ? trazo || N.cicloDibujado(c.osc, 268) : null;
+      const y = (ph) => (ciclo ? ciclo[Math.min(ciclo.length - 1, Math.floor(ph * ciclo.length))] : forma === 0 ? Math.sin(2 * Math.PI * ph) : forma === 1 ? 1 - 4 * Math.abs(ph - 0.5) : forma === 2 ? 2 * ph - 1 : ph < w ? 1 : -1);
       g.strokeStyle = C.tinta;
       g.lineWidth = 1.5;
       g.beginPath();
@@ -988,6 +1150,12 @@ export function crearCaratula(nodo) {
       selForma.poner(Math.round(Number(c.osc.forma) || 0));
       pAncho.poner(Number(c.osc.ancho) || 50);
       pAncho.el.style.opacity = Math.round(Number(c.osc.forma) || 0) === 3 ? '' : '0.4';
+    }
+    marcoArm.style.display = esDibujada(c) ? '' : 'none';
+    onda.c.style.cursor = esDibujada(c) ? 'crosshair' : '';
+    if (esDibujada(c)) {
+      selCuantos.poner(CUANTOS.indexOf(armDe(c).n));
+      pintarBarras();
     }
     if (c) {
       iLoop.poner(!!c.loop);

@@ -115,6 +115,20 @@ CAPA = { m, ini, lIni, lFin, fin, loop, alt: [a, l, r], gan, pan, afinar, cortes
    «Efectos». 64 parámetros por capa, 212 en total. (Llegaron junto con el soplo; ver la nota de
    arriba.)
 
+9. **La onda dibujada** — HECHO (2026-11-29; JP, buscando sonidos como los del Korg M1: «¿se podrían
+   dibujar las formas de onda?», «seleccionables a 16/32/64 armónicos»; 128 se descartó: sobre el
+   Re 4 el armónico 64 ya no se oye y las barras no se podrían agarrar). La forma «Dibujada» del
+   oscilador es un ciclo propio guardado como armónicos: `osc: { forma: 4, n, arm, fas }` (cuánto
+   suena cada uno, de 0 a 1, y su fase). Va en el instrumento, así que queda en el estado y en los
+   presets; no es un parámetro (no se automatiza). El núcleo arma el ciclo en una tabla de 2048
+   puntos, en siete versiones con cada vez menos armónicos (64 … 1), y cada nota lee la que le cabe
+   bajo la mitad de la frecuencia de muestreo (sin frecuencias dobladas); la más completa queda con
+   pico 1, como las otras formas. En la carpeta Fuente, con «Forma: Dibujada»: las barras de los
+   armónicos se arrastran, y sobre la onda de arriba se dibuja la curva con el mouse (lo dibujado
+   se pasa a armónicos, con sus fases); «Partir de» pone un seno, una sierra, una cuadrada, una
+   guata o un órgano. FALTA: oírla. No pedido todavía: sacar la onda de un audio («no todavía»),
+   una lista de ondas ya hechas, y pasar de una onda a otra mientras suena la nota.
+
 
 ## Presets (2026-11-26)
 

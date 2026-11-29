@@ -1727,6 +1727,88 @@ function nucleoSampler() {
   const val = (p, id, def) => p[id] === void 0 ? def : p[id];
   const POL = [1, 0, -1];
   const porTiempo = (pol, cant, x) => Math.pow(2, POL[Math.round(pol)] * cant * x * 3);
+  const TABLA = 2048;
+  const NIVELES = [64, 32, 16, 8, 4, 2, 1];
+  const CUANTOS = [16, 32, 64];
+  const SENO2 = new Float32Array(TABLA);
+  for (let i = 0; i < TABLA; i++) SENO2[i] = Math.sin(2 * Math.PI * i / TABLA);
+  const armonicosDeOsc = (osc2) => {
+    const n = CUANTOS.includes(Math.round(Number(osc2 && osc2.n))) ? Math.round(Number(osc2.n)) : 32;
+    const dado = osc2 && Array.isArray(osc2.arm);
+    const arm = new Float64Array(n);
+    const fas = new Float64Array(n);
+    for (let k = 0; k < n; k++) {
+      arm[k] = dado ? Math.max(0, Math.min(1, Number(osc2.arm[k]) || 0)) : k === 0 ? 1 : 0;
+      fas[k] = osc2 && Array.isArray(osc2.fas) ? Number(osc2.fas[k]) || 0 : 0;
+    }
+    return { n, arm, fas };
+  };
+  const cacheTablas = /* @__PURE__ */ new Map();
+  const tablasDibujadas = (osc2) => {
+    const { n, arm, fas } = armonicosDeOsc(osc2);
+    const clave = `${n}|${arm.join(",")}|${fas.join(",")}`;
+    const ya = cacheTablas.get(clave);
+    if (ya) return ya;
+    const suma = new Float64Array(TABLA);
+    const fotos = [];
+    for (let k = 0; k < n; k++) {
+      if (arm[k] > 0) {
+        const a = arm[k] * Math.cos(fas[k]);
+        const b = arm[k] * Math.sin(fas[k]);
+        for (let i = 0; i < TABLA; i++) {
+          const j = (k + 1) * i & TABLA - 1;
+          suma[i] += a * SENO2[j] + b * SENO2[j + TABLA / 4 & TABLA - 1];
+        }
+      }
+      if (NIVELES.includes(k + 1)) fotos.push({ h: k + 1, t: Float32Array.from(suma) });
+    }
+    let pico = 0;
+    for (let i = 0; i < TABLA; i++) pico = Math.max(pico, Math.abs(suma[i]));
+    const escala2 = pico > 1e-6 ? 1 / pico : 0;
+    const tablas = fotos.reverse().map(({ h, t: t2 }) => {
+      const o = new Float32Array(TABLA + 1);
+      for (let i = 0; i < TABLA; i++) o[i] = t2[i] * escala2;
+      o[TABLA] = o[0];
+      return { h, t: o };
+    });
+    if (cacheTablas.size >= 12) cacheTablas.delete(cacheTablas.keys().next().value);
+    cacheTablas.set(clave, tablas);
+    return tablas;
+  };
+  const tablaPara = (tablas, f) => {
+    const caben = 0.48 / Math.max(1e-6, f);
+    for (const x of tablas) if (x.h <= caben) return x.t;
+    return tablas[tablas.length - 1].t;
+  };
+  const cicloDibujado = (osc2, puntos = 256) => {
+    const t2 = tablasDibujadas(osc2)[0].t;
+    const o = new Float32Array(puntos);
+    for (let i = 0; i < puntos; i++) o[i] = t2[Math.round(i * TABLA / puntos) & TABLA - 1];
+    return o;
+  };
+  const armonicosDeCiclo = (ciclo, n) => {
+    const P = ciclo.length;
+    const arm = [];
+    const fas = [];
+    let max = 0;
+    for (let k = 1; k <= n; k++) {
+      let a = 0;
+      let b = 0;
+      for (let i = 0; i < P; i++) {
+        const w = 2 * Math.PI * k * i / P;
+        a += ciclo[i] * Math.sin(w);
+        b += ciclo[i] * Math.cos(w);
+      }
+      const m = k < P / 2 ? Math.hypot(a, b) : 0;
+      arm.push(m);
+      fas.push(m > 0 ? Math.atan2(b, a) : 0);
+      max = Math.max(max, m);
+    }
+    return {
+      arm: arm.map((m) => max > 0 ? Math.round(m / max * 1e3) / 1e3 : 0).map((m) => m < 4e-3 ? 0 : m),
+      fas: fas.map((x) => Math.round(x * 1e3) / 1e3)
+    };
+  };
   function crear(fm) {
     const muestras = /* @__PURE__ */ new Map();
     let zonas = [];
@@ -1752,7 +1834,10 @@ function nucleoSampler() {
         const ang2 = (pan2 + 1) * Math.PI / 4;
         return {
           osc: true,
-          forma: Math.max(0, Math.min(3, Math.round(Number(c.osc.forma) || 0))),
+          forma: Math.max(0, Math.min(4, Math.round(Number(c.osc.forma) || 0))),
+          // (la onda dibujada: sus tablas, y la que le toca a la nota —se elige con la altura—)
+          tablas: Math.round(Number(c.osc.forma) || 0) === 4 ? tablasDibujadas(c.osc) : null,
+          tab: null,
           ancho: Math.max(0.05, Math.min(0.95, (Number(c.osc.ancho) || 50) / 100)),
           gL: 0.5 * dB(Number(c.gan) || 0) * Math.cos(ang2),
           gR: 0.5 * dB(Number(c.gan) || 0) * Math.sin(ang2),
@@ -1996,6 +2081,11 @@ function nucleoSampler() {
       if (c.forma === 0) return Math.sin(2 * Math.PI * t2);
       if (c.forma === 1) return 1 - 4 * Math.abs(t2 - 0.5);
       if (c.forma === 2) return 2 * t2 - 1 - blep(t2, dt);
+      if (c.forma === 4) {
+        const x = t2 * TABLA;
+        const i = x | 0;
+        return c.tab[i] + (c.tab[i + 1] - c.tab[i]) * (x - i);
+      }
       const w = c.ancho;
       let t22 = t2 + 1 - w;
       if (t22 >= 1) t22 -= 1;
@@ -2195,6 +2285,7 @@ function nucleoSampler() {
                 const f = 440 * Math.pow(2, (v2.nota - 69 + c.afinar + st) / 12) / fm;
                 cap.r[0] = cap.r[1] = cap.r[2] = f;
                 cap.fN = f * fm;
+                if (c.tablas) c.tab = tablaPara(c.tablas, f * dB2);
               } else {
                 const base = c.mu.fm / fm;
                 const conNota = Math.pow(2, (v2.nota - v2.raiz + c.afinar + st) / 12);
@@ -2355,7 +2446,7 @@ function nucleoSampler() {
       cuantasVoces: () => voces.length
     };
   }
-  return { PARAMS, TIPOS_FILTRO, FORMAS, DESTINOS, POLARIDAD, crear };
+  return { PARAMS, TIPOS_FILTRO, FORMAS, DESTINOS, POLARIDAD, crear, cicloDibujado, armonicosDeCiclo, armonicosDeOsc };
 }
 
 // sampler/procesador.js
@@ -2773,6 +2864,22 @@ var TEXTOS = {
   \u00D3rgano: ["Organ", "\xD3rg\xE3o", "Orgue", "Organoa", "\u041E\u0440\u0433\u0430\u043D", "\u30AA\u30EB\u30AC\u30F3", "\uC624\uB974\uAC04", "\u98CE\u7434", "\u0E2D\u0E2D\u0E23\u0E4C\u0E41\u0E01\u0E19"],
   Punteo: ["Pluck", "Dedilhado", "Pinc\xE9", "Punteatua", "\u0429\u0438\u043F\u043E\u043A", "\u30D7\u30E9\u30C3\u30AF", "\uD50C\uB7ED", "\u62E8\u5F26", "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E14\u0E35\u0E14"],
   "Solista cuadrado": ["Square lead", "Solo quadrado", "Lead carr\xE9", "Bakarlari karratua", "\u041A\u0432\u0430\u0434\u0440\u0430\u0442\u043D\u044B\u0439 \u043B\u0438\u0434", "\u77E9\u5F62\u6CE2\u30EA\u30FC\u30C9", "\uC0AC\uAC01\uD30C \uB9AC\uB4DC", "\u65B9\u6CE2\u4E3B\u97F3", "\u0E25\u0E35\u0E14\u0E04\u0E25\u0E37\u0E48\u0E19\u0E2A\u0E35\u0E48\u0E40\u0E2B\u0E25\u0E35\u0E48\u0E22\u0E21"],
+  // --- la onda dibujada del sampler (2026-11-29)
+  Dibujada: ["Drawn", "Desenhada", "Dessin\xE9e", "Marraztua", "\u041D\u0430\u0440\u0438\u0441\u043E\u0432\u0430\u043D\u043D\u0430\u044F", "\u624B\u63CF\u304D", "\uC9C1\uC811 \uADF8\uB9AC\uAE30", "\u624B\u7ED8", "\u0E27\u0E32\u0E14\u0E40\u0E2D\u0E07"],
+  Arm\u00F3nicos: ["Harmonics", "Harm\xF4nicos", "Harmoniques", "Harmonikoak", "\u0413\u0430\u0440\u043C\u043E\u043D\u0438\u043A\u0438", "\u500D\u97F3", "\uBC30\uC74C", "\u8C10\u6CE2", "\u0E2E\u0E32\u0E23\u0E4C\u0E21\u0E2D\u0E19\u0E34\u0E01"],
+  "Partir de:": ["Start from:", "Partir de:", "Partir de :", "Abiapuntua:", "\u041D\u0430\u0447\u0430\u0442\u044C \u0441:", "\u5143\u306B\u3059\u308B:", "\uC2DC\uC791 \uBAA8\uC591:", "\u8D77\u59CB\u5F62\u72B6:", "\u0E40\u0E23\u0E34\u0E48\u0E21\u0E08\u0E32\u0E01:"],
+  Guata: ["Belly", "Barriga", "Bedaine", "Sabela", "\u041F\u0443\u0437\u043E", "\u304A\u306A\u304B", "\uBC30", "\u809A\u5B50", "\u0E1E\u0E38\u0E07"],
+  "Arrastrar las barras: cu\xE1nto suena cada arm\xF3nico \xB7 dibujar sobre la onda: su forma": [
+    "Drag the bars: how loud each harmonic is \xB7 draw on the wave: its shape",
+    "Arrastar as barras: quanto soa cada harm\xF4nico \xB7 desenhar sobre a onda: sua forma",
+    "Glisser les barres : le niveau de chaque harmonique \xB7 dessiner sur l\u2019onde : sa forme",
+    "Arrastatu barrak: harmoniko bakoitzaren maila \xB7 marraztu uhinaren gainean: haren forma",
+    "\u0422\u044F\u043D\u0438\u0442\u0435 \u0441\u0442\u043E\u043B\u0431\u0438\u043A\u0438: \u0433\u0440\u043E\u043C\u043A\u043E\u0441\u0442\u044C \u043A\u0430\u0436\u0434\u043E\u0439 \u0433\u0430\u0440\u043C\u043E\u043D\u0438\u043A\u0438 \xB7 \u0440\u0438\u0441\u0443\u0439\u0442\u0435 \u043F\u043E \u0432\u043E\u043B\u043D\u0435: \u0435\u0451 \u0444\u043E\u0440\u043C\u0430",
+    "\u30D0\u30FC\u3092\u30C9\u30E9\u30C3\u30B0: \u5404\u500D\u97F3\u306E\u5927\u304D\u3055 \xB7 \u6CE2\u5F62\u306E\u4E0A\u306B\u63CF\u304F: \u6CE2\u306E\u5F62",
+    "\uB9C9\uB300\uB97C \uB04C\uAE30: \uAC01 \uBC30\uC74C\uC758 \uD06C\uAE30 \xB7 \uD30C\uD615 \uC704\uC5D0 \uADF8\uB9AC\uAE30: \uD30C\uD615\uC758 \uBAA8\uC591",
+    "\u62D6\u52A8\u67F1\u6761\uFF1A\u6BCF\u4E2A\u8C10\u6CE2\u7684\u5F3A\u5EA6 \xB7 \u5728\u6CE2\u5F62\u4E0A\u7ED8\u5236\uFF1A\u6CE2\u5F62\u7684\u5F62\u72B6",
+    "\u0E25\u0E32\u0E01\u0E41\u0E17\u0E48\u0E07: \u0E04\u0E27\u0E32\u0E21\u0E14\u0E31\u0E07\u0E02\u0E2D\u0E07\u0E41\u0E15\u0E48\u0E25\u0E30\u0E2E\u0E32\u0E23\u0E4C\u0E21\u0E2D\u0E19\u0E34\u0E01 \xB7 \u0E27\u0E32\u0E14\u0E1A\u0E19\u0E04\u0E25\u0E37\u0E48\u0E19: \u0E23\u0E39\u0E1B\u0E23\u0E48\u0E32\u0E07\u0E02\u0E2D\u0E07\u0E04\u0E25\u0E37\u0E48\u0E19"
+  ],
   Preset: ["Preset", "Predefini\xE7\xE3o", "Pr\xE9r\xE9glage", "Aurrezarpena", "\u041F\u0440\u0435\u0441\u0435\u0442", "\u30D7\u30EA\u30BB\u30C3\u30C8", "\uD504\uB9AC\uC14B", "\u9884\u8BBE", "\u0E1E\u0E23\u0E35\u0E40\u0E0B\u0E47\u0E15"],
   "Nombre del preset": ["Preset name", "Nome da predefini\xE7\xE3o", "Nom du pr\xE9r\xE9glage", "Aurrezarpenaren izena", "\u0418\u043C\u044F \u043F\u0440\u0435\u0441\u0435\u0442\u0430", "\u30D7\u30EA\u30BB\u30C3\u30C8\u540D", "\uD504\uB9AC\uC14B \uC774\uB984", "\u9884\u8BBE\u540D\u79F0", "\u0E0A\u0E37\u0E48\u0E2D\u0E1E\u0E23\u0E35\u0E40\u0E0B\u0E47\u0E15"],
   "De f\xE1brica": ["Factory", "De f\xE1brica", "D\u2019usine", "Fabrikakoak", "\u0417\u0430\u0432\u043E\u0434\u0441\u043A\u0438\u0435", "\u30D5\u30A1\u30AF\u30C8\u30EA\u30FC", "\uAE30\uBCF8 \uC81C\uACF5", "\u51FA\u5382", "\u0E08\u0E32\u0E01\u0E42\u0E23\u0E07\u0E07\u0E32\u0E19"],
@@ -3988,13 +4095,164 @@ function crearCaratula(nodo) {
     guardar();
     pintarTodo();
   };
-  const selForma = elegidor({ nombre: t("Forma"), opciones: [t("Seno"), t("Tri\xE1ngulo"), t("Sierra"), t("Cuadrada")], alCambiar: (i) => ponerOsc({ forma: i }) });
+  const selForma = elegidor({ nombre: t("Forma"), opciones: [t("Seno"), t("Tri\xE1ngulo"), t("Sierra"), t("Cuadrada"), t("Dibujada")], alCambiar: (i) => ponerOsc({ forma: i }) });
   const pAncho = perilla({ nombre: t("Ancho"), min: 5, max: 95, paso: 1, porDefecto: 50, formato: (x) => `${Math.round(x)} %`, alCambiar: (x) => ponerOsc({ ancho: Math.round(x) }) });
   const oscCaja = el("span", "display:inline-flex;align-items:center;gap:10px;");
   const formaCaja = el("span", "display:inline-flex;align-items:center;gap:4px;");
   formaCaja.append(el("span", `color:${v("tinta2")};`, t("Forma")), selForma.el);
   oscCaja.append(formaCaja, pAncho.el);
   filaCapa.append(iLoop.el, altCaja, oscCaja, perillasCapa);
+  const esDibujada = (c = capa()) => !!(c && c.osc && Math.round(Number(c.osc.forma) || 0) === 4);
+  const CUANTOS = [16, 32, 64];
+  const PARTIR = [
+    ["Seno", (k) => k === 1 ? 1 : 0],
+    ["Sierra", (k) => 1 / k],
+    ["Cuadrada", (k) => k % 2 ? 1 / k : 0],
+    ["Guata", (k) => [1, 0.35, 0.08][k - 1] || 0],
+    ["\xD3rgano", (k) => ({ 1: 1, 2: 0.7, 4: 0.5, 8: 0.35 })[k] || 0]
+  ];
+  const armDe = (c) => {
+    const A = N.armonicosDeOsc(c.osc);
+    return { n: A.n, arm: Array.from(A.arm), fas: Array.from(A.fas) };
+  };
+  const selCuantos = elegidor({
+    nombre: t("Arm\xF3nicos"),
+    opciones: CUANTOS.map(String),
+    alCambiar: (i) => {
+      const c = capa();
+      if (!esDibujada(c)) return;
+      const A = armDe(c);
+      const n = CUANTOS[i];
+      ponerOsc({ n, arm: Array.from({ length: n }, (_, k) => A.arm[k] || 0), fas: Array.from({ length: n }, (_, k) => A.fas[k] || 0) });
+    }
+  });
+  const barras = lienzo(536, 84);
+  barras.c.style.touchAction = "none";
+  barras.c.style.cursor = "ns-resize";
+  const filaArm = el("div", "display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-bottom:4px;");
+  filaArm.append(el("span", `color:${v("tinta2")};`, t("Arm\xF3nicos")), selCuantos.el, el("span", `color:${v("tinta2")};margin-left:8px;`, t("Partir de:")));
+  for (const [nombre, f] of PARTIR)
+    filaArm.append(
+      boton(t(nombre), () => {
+        const c = capa();
+        if (!esDibujada(c)) return;
+        const n = armDe(c).n;
+        ponerOsc({ n, arm: Array.from({ length: n }, (_, k) => Math.round(f(k + 1) * 1e3) / 1e3), fas: Array.from({ length: n }, () => 0) });
+      })
+    );
+  const marcoArm = el("div", "padding:0 10px 6px;display:none;");
+  marcoArm.append(filaArm, barras.c, el("div", `color:${v("tinta2")};font-size:11px;margin-top:3px;`, t("Arrastrar las barras: cu\xE1nto suena cada arm\xF3nico \xB7 dibujar sobre la onda: su forma")));
+  let relojDib = 0;
+  const guardarDeAPoco = () => {
+    if (relojDib) return;
+    relojDib = setTimeout(() => {
+      relojDib = 0;
+      guardar();
+    }, 80);
+  };
+  const guardarYa = () => {
+    clearTimeout(relojDib);
+    relojDib = 0;
+    guardar();
+    pintarTodo();
+  };
+  const barraEn = (ev) => {
+    const c = capa();
+    if (!esDibujada(c)) return;
+    const A = armDe(c);
+    const r = barras.c.getBoundingClientRect();
+    const k = entre(Math.floor((ev.clientX - r.left) / r.width * A.n), 0, A.n - 1);
+    let x = entre(1 - (ev.clientY - r.top) / r.height * (84 / 70), 0, 1);
+    if (x < 0.02) x = 0;
+    A.arm[k] = Math.round(x * 1e3) / 1e3;
+    c.osc = { ...c.osc, n: A.n, arm: A.arm, fas: A.fas };
+    guardarDeAPoco();
+    pintarOnda();
+    pintarBarras();
+  };
+  let enBarras = false;
+  barras.c.addEventListener("pointerdown", (ev) => {
+    if (!esDibujada()) return;
+    enBarras = true;
+    barras.c.setPointerCapture(ev.pointerId);
+    barraEn(ev);
+  });
+  barras.c.addEventListener("pointermove", (ev) => {
+    if (enBarras) barraEn(ev);
+  });
+  for (const que of ["pointerup", "pointercancel"])
+    barras.c.addEventListener(que, () => {
+      if (!enBarras) return;
+      enBarras = false;
+      guardarYa();
+    });
+  const PUNTOS2 = 256;
+  let trazo = null;
+  let puntoAnt = null;
+  const puntoDe = (ev) => {
+    const r = onda.c.getBoundingClientRect();
+    const x = (ev.clientX - r.left) * 536 / r.width;
+    const y = (ev.clientY - r.top) * 110 / r.height;
+    return { i: (Math.floor(x / 268 * PUNTOS2) % PUNTOS2 + PUNTOS2) % PUNTOS2, v: entre((55 - y) / 40, -1.2, 1.2) };
+  };
+  const trazar = (ev) => {
+    const p = puntoDe(ev);
+    const a = puntoAnt || p;
+    let d = p.i - a.i;
+    if (d > PUNTOS2 / 2) d -= PUNTOS2;
+    if (d < -PUNTOS2 / 2) d += PUNTOS2;
+    const pasos = Math.max(1, Math.abs(d));
+    for (let q = 0; q <= pasos; q++) trazo[((a.i + Math.round(d * q / pasos)) % PUNTOS2 + PUNTOS2) % PUNTOS2] = a.v + (p.v - a.v) * q / pasos;
+    puntoAnt = p;
+    const c = capa();
+    const n = armDe(c).n;
+    c.osc = { ...c.osc, n, ...N.armonicosDeCiclo(trazo, n) };
+    guardarDeAPoco();
+    pintarOnda();
+    pintarBarras();
+  };
+  onda.c.addEventListener("pointerdown", (ev) => {
+    if (!esDibujada()) return;
+    trazo = Float32Array.from(N.cicloDibujado(capa().osc, PUNTOS2));
+    puntoAnt = null;
+    onda.c.setPointerCapture(ev.pointerId);
+    trazar(ev);
+  });
+  onda.c.addEventListener("pointermove", (ev) => {
+    if (trazo) trazar(ev);
+  });
+  for (const que of ["pointerup", "pointercancel"])
+    onda.c.addEventListener(que, () => {
+      if (!trazo) return;
+      trazo = null;
+      guardarYa();
+    });
+  const pintarBarras = () => {
+    const c = capa();
+    if (!esDibujada(c)) return;
+    const g = barras.g;
+    const A = armDe(c);
+    g.fillStyle = C.pantalla;
+    g.fillRect(0, 0, 536, 84);
+    g.strokeStyle = C.borde;
+    g.strokeRect(0.5, 0.5, 535, 83);
+    const ancho = 536 / A.n;
+    const hueco = A.n === 64 ? 1 : 2;
+    g.font = "9px system-ui, sans-serif";
+    g.textAlign = "center";
+    const cada = A.n === 16 ? 1 : A.n === 32 ? 4 : 8;
+    for (let k = 0; k < A.n; k++) {
+      g.fillStyle = C.acento;
+      g.globalAlpha = 0.15;
+      g.fillRect(k * ancho + hueco, 2, ancho - 2 * hueco, 68);
+      g.globalAlpha = 1;
+      g.fillRect(k * ancho + hueco, 70 - A.arm[k] * 68, ancho - 2 * hueco, A.arm[k] * 68);
+      if (k === 0 || (k + 1) % cada === 0) {
+        g.fillStyle = C.tinta2;
+        g.fillText(String(k + 1), k * ancho + ancho / 2, 80);
+      }
+    }
+  };
   const filaEstirar = el("div", `display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:0 10px 8px;border-bottom:1px solid ${v("borde")};`);
   const titEstirar = el("span", `color:${v("tinta2")};`);
   const largoParte = (c, k) => {
@@ -4135,7 +4393,7 @@ function crearCaratula(nodo) {
   const ayuda = el("div", `padding:6px 10px 0;color:${v("tinta2")};font-size:11px;`, t("Clic en el teclado: elegir la zona \xB7 arrastrar las marcas: d\xF3nde parte, el loop y el fin"));
   const CARPETAS = [
     ["facil", "F\xE1cil", () => [marco(hojas.general, titulo(t("Filtro")), moldeado.crearGrupo(["ft", "fc", "fr", "fi"]))]],
-    ["fuente", "Fuente", () => [ayuda, marcoTec, filaZona, filaCapas, filaDir, marcoOnda, filaTajadas, filaCapa, filaEstirar, filaCapaFuente]],
+    ["fuente", "Fuente", () => [ayuda, marcoTec, filaZona, filaCapas, filaDir, marcoOnda, marcoArm, filaTajadas, filaCapa, filaEstirar, filaCapaFuente]],
     ["filtro", "Filtro", () => (moldeado.ponerHoja("fil"), [moldeado.el])],
     ["volumen", "Volumen", () => (moldeado.ponerHoja("vol"), [moldeado.el])],
     ["altura", "Altura", () => (moldeado.ponerHoja("alt"), [moldeado.el])],
@@ -4217,7 +4475,8 @@ function crearCaratula(nodo) {
     if (c && c.osc) {
       const forma = Math.round(Number(c.osc.forma) || 0);
       const w = (Number(c.osc.ancho) || 50) / 100;
-      const y = (ph) => forma === 0 ? Math.sin(2 * Math.PI * ph) : forma === 1 ? 1 - 4 * Math.abs(ph - 0.5) : forma === 2 ? 2 * ph - 1 : ph < w ? 1 : -1;
+      const ciclo = forma === 4 ? trazo || N.cicloDibujado(c.osc, 268) : null;
+      const y = (ph) => ciclo ? ciclo[Math.min(ciclo.length - 1, Math.floor(ph * ciclo.length))] : forma === 0 ? Math.sin(2 * Math.PI * ph) : forma === 1 ? 1 - 4 * Math.abs(ph - 0.5) : forma === 2 ? 2 * ph - 1 : ph < w ? 1 : -1;
       g.strokeStyle = C.tinta;
       g.lineWidth = 1.5;
       g.beginPath();
@@ -4374,6 +4633,12 @@ function crearCaratula(nodo) {
       selForma.poner(Math.round(Number(c.osc.forma) || 0));
       pAncho.poner(Number(c.osc.ancho) || 50);
       pAncho.el.style.opacity = Math.round(Number(c.osc.forma) || 0) === 3 ? "" : "0.4";
+    }
+    marcoArm.style.display = esDibujada(c) ? "" : "none";
+    onda.c.style.cursor = esDibujada(c) ? "crosshair" : "";
+    if (esDibujada(c)) {
+      selCuantos.poner(CUANTOS.indexOf(armDe(c).n));
+      pintarBarras();
     }
     if (c) {
       iLoop.poner(!!c.loop);
