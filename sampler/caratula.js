@@ -590,6 +590,8 @@ export function crearCaratula(nodo) {
     ['Cuadrada', (k) => (k % 2 ? 1 / k : 0)],
     ['Guata', (k) => [1, 0.35, 0.08][k - 1] || 0],
     ['Órgano', (k) => ({ 1: 1, 2: 0.7, 4: 0.5, 8: 0.35 })[k] || 0],
+    // (un bulto en el 5.º armónico, como una nariz: lo que hace sonar a caña)
+    ['Saxo', (k) => [0.3, 0.25, 0.1, 0.4, 1, 0.3, 0.1, 0.1, 0.1, 0.2, 0.1, 0.1, 0.08, 0.08, 0.06, 0.06][k - 1] || 0],
   ];
   // los armónicos de la capa, limpios (lo que no viene queda en un seno)
   const armDe = (c) => {
@@ -890,7 +892,7 @@ export function crearCaratula(nodo) {
     return m;
   };
   const filaCapaFuente = el('div', 'padding:4px 10px 10px;');
-  filaCapaFuente.append(titulo(t('Capa')), moldeado.crearGrupo(['niv', 'afi', 'ret']));
+  filaCapaFuente.append(titulo(t('Capa')), moldeado.crearGrupo(['niv', 'afi', 'ret', 'osy', 'ose']));
   const ayuda = el('div', `padding:6px 10px 0;color:${v('tinta2')};font-size:11px;`, t('Clic en el teclado: elegir la zona · arrastrar las marcas: dónde parte, el loop y el fin'));
   const CARPETAS = [
     ['facil', 'Fácil', () => [marco(hojas.general, titulo(t('Filtro')), moldeado.crearGrupo(['ft', 'fc', 'fr', 'fi']))]],

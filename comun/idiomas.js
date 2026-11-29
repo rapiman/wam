@@ -34,6 +34,11 @@ const TEXTOS = {
   Dibujada: ['Drawn', 'Desenhada', 'Dessinée', 'Marraztua', 'Нарисованная', '手描き', '직접 그리기', '手绘', 'วาดเอง'],
   Armónicos: ['Harmonics', 'Harmônicos', 'Harmoniques', 'Harmonikoak', 'Гармоники', '倍音', '배음', '谐波', 'ฮาร์มอนิก'],
   'Partir de:': ['Start from:', 'Partir de:', 'Partir de :', 'Abiapuntua:', 'Начать с:', '元にする:', '시작 모양:', '起始形状:', 'เริ่มจาก:'],
+  Saxo: ['Sax', 'Sax', 'Saxo', 'Saxoa', 'Саксофон', 'サックス', '색소폰', '萨克斯', 'แซ็กโซโฟน'],
+  'Barrido sync': ['Sync sweep', 'Varredura sync', 'Balayage sync', 'Sync ekorketa', 'Синк-свип', 'シンクスイープ', '싱크 스윕', '同步扫频', 'ซิงก์สวีป'],
+  Sync: ['Sync', 'Sync', 'Sync', 'Sync', 'Синхр.', 'シンク', '싱크', '同步', 'ซิงก์'],
+  'Sync por la envolvente de altura': ['Sync by the pitch envelope', 'Sync pela envolvente de altura', 'Sync par l’enveloppe de hauteur', 'Sync tonu-inguratzailearen arabera', 'Синхр. от огибающей высоты', 'ピッチエンベロープによるシンク', '피치 엔벨로프에 따른 싱크', '由音高包络控制同步', 'ซิงก์ตามเอนเวโลปของระดับเสียง'],
+  'Sync por altura': ['Sync by pitch', 'Sync por altura', 'Sync par hauteur', 'Sync tonuz', 'Синхр. высотой', 'ピッチでシンク', '피치로 싱크', '音高同步', 'ซิงก์ตามเสียง'],
   Guata: ['Belly', 'Barriga', 'Bedaine', 'Sabela', 'Пузо', 'おなか', '배', '肚子', 'พุง'],
   'Arrastrar las barras: cuánto suena cada armónico · dibujar sobre la onda: su forma': [
     'Drag the bars: how loud each harmonic is · draw on the wave: its shape',

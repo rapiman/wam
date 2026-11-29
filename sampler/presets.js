@@ -60,6 +60,20 @@ export const FABRICA = [
     capa1: { ft: 1, fc: 400, fr: 30, fi: 4, fat: 1, fal: 100, fdt: 120, fbp: 0, fsl: 0, vat: 1, vdt: 250, vbp: 30, vst: 600, vsl: 0, vrt: 150, mrm: 25, mrf: 60 },
   },
   {
+    // (2026-11-29) la onda dibujada: un bulto en el 5.º armónico
+    nombre: 'Saxo',
+    inst: TODO([{ osc: { forma: 4, ancho: 50, n: 32, arm: [0.3, 0.25, 0.1, 0.4, 1, 0.3, 0.1, 0.1, 0.1, 0.2, 0.1, 0.1, 0.08, 0.08, 0.06, 0.06] } }]),
+    capa1: { vat: 40, vrt: 120, ft: 1, fc: 2500, fr: 15 },
+    general: { l1v: 5, l1p: 5, l1d: 0 },
+  },
+  {
+    // (2026-11-29) el sync: una sierra que va por dentro entre 1 y 9 veces más rápido, paseada por el vaivén 1
+    nombre: 'Barrido sync',
+    inst: TODO([osc(SIERRA)]),
+    capa1: { osy: 5, vat: 2, vdt: 300, vbp: 50, vst: 700, vsl: 25, vrt: 200 },
+    general: { l1v: 7, l1p: 50, l1d: 5 },
+  },
+  {
     nombre: 'Solista cuadrado',
     inst: TODO([osc(CUADRADA)]),
     capa1: { vat: 8, vrt: 150, ft: 1, fc: 3000, fr: 20 },

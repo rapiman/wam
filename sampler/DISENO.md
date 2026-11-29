@@ -129,6 +129,20 @@ CAPA = { m, ini, lIni, lFin, fin, loop, alt: [a, l, r], gan, pan, afinar, cortes
    guata o un órgano. FALTA: oírla. No pedido todavía: sacar la onda de un audio («no todavía»),
    una lista de ondas ya hechas, y pasar de una onda a otra mientras suena la nota.
 
+10. **El sync del oscilador** — HECHO (2026-11-29; JP, por un sonido «sync» del M1 que tenía cortado
+   para el Electribe: «guau, sí, obvio»; lo mueven «las dos», un vaivén y la envolvente de altura).
+   En ese sonido el brillo se pasea entre el 4.º y el 21.º armónico unas siete veces por segundo.
+   El oscilador de una capa va por dentro «Sync» veces más rápido (`osy`, 1 = apagado, hasta 16) y
+   parte de nuevo en cada ciclo de la nota: la nota no cambia y el brillo se corre. Vale para todas
+   las formas, también la dibujada. Lo mueven el destino «Sync» de los vaivenes (hasta ±8 veces) y
+   «Sync por la envolvente de altura» (`ose`, ±15 veces con la envolvente en 100 %; con la intensidad
+   de la altura en 0 la nota queda quieta). El salto de cada reinicio va suavizado (polyBLEP) y la
+   tabla de la onda dibujada se elige contando el sync. En una capa de audio no hace nada. Las dos
+   perillas están en la carpeta Fuente, con las de la capa. 66 parámetros por capa, 218 en total.
+   En «Partir de» de la onda dibujada se agregó «Saxo» (un bulto en el 5.º armónico; JP: el zumbido
+   del suyo «debe ser que está mal cortado», así que va limpio), y dos presets de fábrica: Saxo y
+   Barrido sync. FALTA: oírlo.
+
 
 ## Presets (2026-11-26)
 
@@ -137,4 +151,4 @@ JP: «presets que se puedan grabar»; un preset es **el instrumento entero**, co
 - `sampler/presets.js`: el preset es el mismo estado de `getState` (parámetros, instrumento y dirección de cada audio; los abiertos desde el computador no quedan y la carátula lo avisa). Al cargar uno, va encima de los parámetros como vienen (un preset viejo no trae los parámetros nuevos).
 - Fila de presets arriba de las carpetas: lista (de fábrica, en la caja y en este navegador), nombre, Guardar (en la caja si el anfitrión lo deja; si no, en el navegador), «En este navegador», Borrar, Bajar archivo y Subir archivo (`.json` con `formato: 'pz-sampler-preset'`). Las carpetas bajaron de 480 a 450 px de alto.
 - **En la caja** (2026-11-27, JP eligió esta de tres opciones: archivo en la pizarra, en la caja, en la pizarrita): la caja de ritmos de Pizarrita guarda los presets en su configuración y los ve quien abra esa caja. El anfitrión pone `nodo.pz.presets()` → `[{ nombre, datos }]`, y con permiso `pz.guardarPreset({ nombre, datos })` y `pz.borrarPreset(nombre)`. Lo que otra persona guarde aparece al volver a abrir el sampler.
-- De fábrica (2026-11-29, JP: «deberíamos tener preset»; los de soplo se fueron con él): hechos solo con osciladores, para que suenen sin ningún audio: Bajo de sierra, Cuerdas, Órgano, Campana, Punteo y Solista cuadrado. Un preset de fábrica puede traer parámetros de las tres capas (`capa1`, `capa2`, `capa3`) y de todo el instrumento (`general`). Ninguno se ha oído todavía: son un punto de partida.
+- De fábrica (2026-11-29, JP: «deberíamos tener preset»; los de soplo se fueron con él): hechos solo con osciladores, para que suenen sin ningún audio: Bajo de sierra, Cuerdas, Órgano, Campana, Punteo, Saxo, Barrido sync y Solista cuadrado. Un preset de fábrica puede traer parámetros de las tres capas (`capa1`, `capa2`, `capa3`) y de todo el instrumento (`general`). Ninguno se ha oído todavía: son un punto de partida.

@@ -1593,7 +1593,7 @@ function mandarConFunciones(audioWorklet, fn, moduleId, ...cosas) {
 function nucleoSampler() {
   const TIPOS_FILTRO = ["Apagado", "Pasa bajos", "Pasa altos", "Pasa banda"];
   const FORMAS = ["Seno", "Tri\xE1ngulo", "Cuadrada", "Sierra", "Azar"];
-  const DESTINOS = ["Altura", "Volumen", "Filtro", "Distorsi\xF3n", "Paneo"];
+  const DESTINOS = ["Altura", "Volumen", "Filtro", "Distorsi\xF3n", "Paneo", "Sync"];
   const POLARIDAD = ["+", "x", "\u2212"];
   const CUERPOS = ["Madera", "Campana", "Caja"];
   const TRAMOS = [
@@ -1630,6 +1630,8 @@ function nucleoSampler() {
           { id: "niv", nombre: "Nivel", sub: "capa", min: -40, max: 12, defecto: 0, unidad: "dB", paso: 0.1, dec: 1 },
           { id: "afi", nombre: "Afinaci\xF3n", sub: "capa", min: -24, max: 24, defecto: 0, unidad: "st", paso: 0.01, dec: 2 },
           { id: "ret", nombre: "Retardo de entrada", corto: "Retardo", sub: "capa", min: 0, max: 2e3, defecto: 0, unidad: "ms", paso: 1 },
+          { id: "osy", nombre: "Sync", sub: "capa", min: 1, max: 16, defecto: 1, paso: 0.01, dec: 2 },
+          { id: "ose", nombre: "Sync por la envolvente de altura", corto: "Sync por altura", sub: "capa", min: -15, max: 15, defecto: 0, paso: 0.01, dec: 2 },
           { id: "vat", nombre: "Ataque del volumen", corto: "Ataque", sub: "env", ...tiempo(2) },
           { id: "val", nombre: "Nivel de ataque del volumen", corto: "Cima", sub: "env", ...nivel(100) },
           { id: "vdt", nombre: "Decaimiento del volumen", corto: "Decaimiento", sub: "env", ...tiempo(300) },
@@ -1827,6 +1829,7 @@ function nucleoSampler() {
     let mFil = new Float32Array(128);
     let mDis = new Float32Array(128);
     let mPan = new Float32Array(128);
+    let mSyn = new Float32Array(128);
     const prepararCapa = (c0, tajada = -1, nota = -1) => {
       const c = tajada < 0 && c0.var && c0.var[nota] ? { ...c0, ...c0.var[nota] } : c0;
       if (c.osc && typeof c.osc === "object") {
@@ -2091,6 +2094,19 @@ function nucleoSampler() {
       if (t22 >= 1) t22 -= 1;
       return (t2 < w ? 1 : -1) + blep(t2, dt) - blep(t22, dt);
     };
+    const cruda = (c, t2) => {
+      if (c.forma === 0) return Math.sin(2 * Math.PI * t2);
+      if (c.forma === 1) return 1 - 4 * Math.abs(t2 - 0.5);
+      if (c.forma === 2) return 2 * t2 - 1;
+      if (c.forma === 4) return c.tab[Math.round(t2 * TABLA) & TABLA - 1];
+      return t2 < c.ancho ? 1 : -1;
+    };
+    const oscilar = (cap, t2, dt) => {
+      const c = cap.c;
+      if (!(cap.sy > 1)) return onda(c, t2, dt);
+      const x = t2 * cap.sy;
+      return onda(c, x - Math.floor(x), dt * cap.sy) + 0.5 * cap.syJ * blep(t2, dt);
+    };
     const forma = (k, ph, l) => {
       if (k === 0) return Math.sin(2 * Math.PI * ph);
       if (k === 1) return 1 - 4 * Math.abs(ph - 0.5);
@@ -2098,7 +2114,7 @@ function nucleoSampler() {
       if (k === 3) return 2 * ph - 1;
       return l.azar;
     };
-    const CLAVES = ["mhm", "mhi", "mhz", "mrm", "mrf", "mrz", "mcm", "mct", "mcy", "niv", "afi", "vat", "val", "vdt", "vbp", "vst", "vsl", "vrt", "vvs", "vvt", "vkt", "ft", "fc", "fr", "fi", "fl0", "fat", "fal", "fdt", "fbp", "fst", "fsl", "frt", "frl", "fvi", "fvt", "fkc", "fkt", "pi", "pl0", "pat", "pal", "pdt", "prt", "prl", "pvi", "pvt"];
+    const CLAVES = ["osy", "ose", "mhm", "mhi", "mhz", "mrm", "mrf", "mrz", "mcm", "mct", "mcy", "niv", "afi", "vat", "val", "vdt", "vbp", "vst", "vsl", "vrt", "vvs", "vvt", "vkt", "ft", "fc", "fr", "fi", "fl0", "fat", "fal", "fdt", "fbp", "fst", "fsl", "frt", "frl", "fvi", "fvt", "fkc", "fkt", "pi", "pl0", "pat", "pal", "pdt", "prt", "prl", "pvi", "pvt"];
     for (const pre of ["vvp", "vkp", "fvp", "fkp"]) for (const L of "ADSR") CLAVES.push(pre + L);
     const DEFECTO = {};
     for (const q of PARAMS) if (q.id.startsWith("c1")) DEFECTO[q.id.slice(2)] = q.defecto;
@@ -2190,6 +2206,7 @@ function nucleoSampler() {
         mFil = new Float32Array(n);
         mDis = new Float32Array(n);
         mPan = new Float32Array(n);
+        mSyn = new Float32Array(n);
       }
       const vol = dB(val(p, "vol", 0));
       const afinar = val(p, "afinar", 0);
@@ -2204,6 +2221,7 @@ function nucleoSampler() {
       mFil.fill(0, 0, n);
       mDis.fill(0, 0, n);
       mPan.fill(0, 0, n);
+      mSyn.fill(0, 0, n);
       let hayPan = false;
       for (let k = 0; k < 2; k++) {
         const pre = `l${k + 1}`;
@@ -2224,6 +2242,7 @@ function nucleoSampler() {
           else if (de === 2) mFil[i] += x * prof * 4;
           else if (de === 3) mDis[i] += x * prof * 24;
           else if (de === 4) mPan[i] += x * prof;
+          else if (de === 5) mSyn[i] += x * prof * 8;
           l.fase += ritmo;
           if (l.fase >= 1) {
             l.fase -= 1;
@@ -2285,7 +2304,10 @@ function nucleoSampler() {
                 const f = 440 * Math.pow(2, (v2.nota - 69 + c.afinar + st) / 12) / fm;
                 cap.r[0] = cap.r[1] = cap.r[2] = f;
                 cap.fN = f * fm;
-                if (c.tablas) c.tab = tablaPara(c.tablas, f * dB2);
+                const sy = Math.max(1, Math.min(16, d.g.osy + d.g.ose * lp + mSyn[j]));
+                cap.sy = sy > 1.0005 ? sy : 1;
+                if (c.tablas) c.tab = tablaPara(c.tablas, f * dB2 * cap.sy);
+                cap.syJ = cap.sy > 1 ? cruda(c, 0) - cruda(c, cap.sy - Math.floor(cap.sy)) : 0;
               } else {
                 const base = c.mu.fm / fm;
                 const conNota = Math.pow(2, (v2.nota - v2.raiz + c.afinar + st) / 12);
@@ -2304,8 +2326,8 @@ function nucleoSampler() {
             if (c.osc) {
               const pa = cap.r[0] * dA;
               const pb = cap.r[0] * dB2;
-              xL = onda(c, cap.pos, pa) * c.gL;
-              xR = onda(c, cap.pos2, pb) * c.gR;
+              xL = oscilar(cap, cap.pos, pa) * c.gL;
+              xR = oscilar(cap, cap.pos2, pb) * c.gR;
               cap.pos += pa;
               if (cap.pos >= 1) cap.pos -= 1;
               cap.pos2 += pb;
@@ -2868,6 +2890,11 @@ var TEXTOS = {
   Dibujada: ["Drawn", "Desenhada", "Dessin\xE9e", "Marraztua", "\u041D\u0430\u0440\u0438\u0441\u043E\u0432\u0430\u043D\u043D\u0430\u044F", "\u624B\u63CF\u304D", "\uC9C1\uC811 \uADF8\uB9AC\uAE30", "\u624B\u7ED8", "\u0E27\u0E32\u0E14\u0E40\u0E2D\u0E07"],
   Arm\u00F3nicos: ["Harmonics", "Harm\xF4nicos", "Harmoniques", "Harmonikoak", "\u0413\u0430\u0440\u043C\u043E\u043D\u0438\u043A\u0438", "\u500D\u97F3", "\uBC30\uC74C", "\u8C10\u6CE2", "\u0E2E\u0E32\u0E23\u0E4C\u0E21\u0E2D\u0E19\u0E34\u0E01"],
   "Partir de:": ["Start from:", "Partir de:", "Partir de :", "Abiapuntua:", "\u041D\u0430\u0447\u0430\u0442\u044C \u0441:", "\u5143\u306B\u3059\u308B:", "\uC2DC\uC791 \uBAA8\uC591:", "\u8D77\u59CB\u5F62\u72B6:", "\u0E40\u0E23\u0E34\u0E48\u0E21\u0E08\u0E32\u0E01:"],
+  Saxo: ["Sax", "Sax", "Saxo", "Saxoa", "\u0421\u0430\u043A\u0441\u043E\u0444\u043E\u043D", "\u30B5\u30C3\u30AF\u30B9", "\uC0C9\uC18C\uD3F0", "\u8428\u514B\u65AF", "\u0E41\u0E0B\u0E47\u0E01\u0E42\u0E0B\u0E42\u0E1F\u0E19"],
+  "Barrido sync": ["Sync sweep", "Varredura sync", "Balayage sync", "Sync ekorketa", "\u0421\u0438\u043D\u043A-\u0441\u0432\u0438\u043F", "\u30B7\u30F3\u30AF\u30B9\u30A4\u30FC\u30D7", "\uC2F1\uD06C \uC2A4\uC715", "\u540C\u6B65\u626B\u9891", "\u0E0B\u0E34\u0E07\u0E01\u0E4C\u0E2A\u0E27\u0E35\u0E1B"],
+  Sync: ["Sync", "Sync", "Sync", "Sync", "\u0421\u0438\u043D\u0445\u0440.", "\u30B7\u30F3\u30AF", "\uC2F1\uD06C", "\u540C\u6B65", "\u0E0B\u0E34\u0E07\u0E01\u0E4C"],
+  "Sync por la envolvente de altura": ["Sync by the pitch envelope", "Sync pela envolvente de altura", "Sync par l\u2019enveloppe de hauteur", "Sync tonu-inguratzailearen arabera", "\u0421\u0438\u043D\u0445\u0440. \u043E\u0442 \u043E\u0433\u0438\u0431\u0430\u044E\u0449\u0435\u0439 \u0432\u044B\u0441\u043E\u0442\u044B", "\u30D4\u30C3\u30C1\u30A8\u30F3\u30D9\u30ED\u30FC\u30D7\u306B\u3088\u308B\u30B7\u30F3\u30AF", "\uD53C\uCE58 \uC5D4\uBCA8\uB85C\uD504\uC5D0 \uB530\uB978 \uC2F1\uD06C", "\u7531\u97F3\u9AD8\u5305\u7EDC\u63A7\u5236\u540C\u6B65", "\u0E0B\u0E34\u0E07\u0E01\u0E4C\u0E15\u0E32\u0E21\u0E40\u0E2D\u0E19\u0E40\u0E27\u0E42\u0E25\u0E1B\u0E02\u0E2D\u0E07\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E40\u0E2A\u0E35\u0E22\u0E07"],
+  "Sync por altura": ["Sync by pitch", "Sync por altura", "Sync par hauteur", "Sync tonuz", "\u0421\u0438\u043D\u0445\u0440. \u0432\u044B\u0441\u043E\u0442\u043E\u0439", "\u30D4\u30C3\u30C1\u3067\u30B7\u30F3\u30AF", "\uD53C\uCE58\uB85C \uC2F1\uD06C", "\u97F3\u9AD8\u540C\u6B65", "\u0E0B\u0E34\u0E07\u0E01\u0E4C\u0E15\u0E32\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E07"],
   Guata: ["Belly", "Barriga", "Bedaine", "Sabela", "\u041F\u0443\u0437\u043E", "\u304A\u306A\u304B", "\uBC30", "\u809A\u5B50", "\u0E1E\u0E38\u0E07"],
   "Arrastrar las barras: cu\xE1nto suena cada arm\xF3nico \xB7 dibujar sobre la onda: su forma": [
     "Drag the bars: how loud each harmonic is \xB7 draw on the wave: its shape",
@@ -3536,6 +3563,20 @@ var FABRICA = [
     capa1: { ft: 1, fc: 400, fr: 30, fi: 4, fat: 1, fal: 100, fdt: 120, fbp: 0, fsl: 0, vat: 1, vdt: 250, vbp: 30, vst: 600, vsl: 0, vrt: 150, mrm: 25, mrf: 60 }
   },
   {
+    // (2026-11-29) la onda dibujada: un bulto en el 5.º armónico
+    nombre: "Saxo",
+    inst: TODO([{ osc: { forma: 4, ancho: 50, n: 32, arm: [0.3, 0.25, 0.1, 0.4, 1, 0.3, 0.1, 0.1, 0.1, 0.2, 0.1, 0.1, 0.08, 0.08, 0.06, 0.06] } }]),
+    capa1: { vat: 40, vrt: 120, ft: 1, fc: 2500, fr: 15 },
+    general: { l1v: 5, l1p: 5, l1d: 0 }
+  },
+  {
+    // (2026-11-29) el sync: una sierra que va por dentro entre 1 y 9 veces más rápido, paseada por el vaivén 1
+    nombre: "Barrido sync",
+    inst: TODO([osc(SIERRA)]),
+    capa1: { osy: 5, vat: 2, vdt: 300, vbp: 50, vst: 700, vsl: 25, vrt: 200 },
+    general: { l1v: 7, l1p: 50, l1d: 5 }
+  },
+  {
     nombre: "Solista cuadrado",
     inst: TODO([osc(CUADRADA)]),
     capa1: { vat: 8, vrt: 150, ft: 1, fc: 3e3, fr: 20 },
@@ -4109,7 +4150,9 @@ function crearCaratula(nodo) {
     ["Sierra", (k) => 1 / k],
     ["Cuadrada", (k) => k % 2 ? 1 / k : 0],
     ["Guata", (k) => [1, 0.35, 0.08][k - 1] || 0],
-    ["\xD3rgano", (k) => ({ 1: 1, 2: 0.7, 4: 0.5, 8: 0.35 })[k] || 0]
+    ["\xD3rgano", (k) => ({ 1: 1, 2: 0.7, 4: 0.5, 8: 0.35 })[k] || 0],
+    // (un bulto en el 5.º armónico, como una nariz: lo que hace sonar a caña)
+    ["Saxo", (k) => [0.3, 0.25, 0.1, 0.4, 1, 0.3, 0.1, 0.1, 0.1, 0.2, 0.1, 0.1, 0.08, 0.08, 0.06, 0.06][k - 1] || 0]
   ];
   const armDe = (c) => {
     const A = N.armonicosDeOsc(c.osc);
@@ -4389,7 +4432,7 @@ function crearCaratula(nodo) {
     return m;
   };
   const filaCapaFuente = el("div", "padding:4px 10px 10px;");
-  filaCapaFuente.append(titulo(t("Capa")), moldeado.crearGrupo(["niv", "afi", "ret"]));
+  filaCapaFuente.append(titulo(t("Capa")), moldeado.crearGrupo(["niv", "afi", "ret", "osy", "ose"]));
   const ayuda = el("div", `padding:6px 10px 0;color:${v("tinta2")};font-size:11px;`, t("Clic en el teclado: elegir la zona \xB7 arrastrar las marcas: d\xF3nde parte, el loop y el fin"));
   const CARPETAS = [
     ["facil", "F\xE1cil", () => [marco(hojas.general, titulo(t("Filtro")), moldeado.crearGrupo(["ft", "fc", "fr", "fi"]))]],

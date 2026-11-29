@@ -47,6 +47,12 @@
 // frecuencias dobladas, en varias versiones con cada vez menos armónicos (64, 32, 16, 8, 4, 2, 1):
 // cada nota lee la que le cabe bajo la mitad de la frecuencia de muestreo.
 //
+// EL SYNC (2026-11-29, JP, por un sonido «sync» del Korg M1: «guau, sí, obvio»; lo mueven «las dos»,
+// un vaivén y la envolvente de altura): el oscilador de una capa puede ir por dentro «Sync» veces
+// más rápido (1 = apagado, hasta 16) y volver a partir cada vez que la nota completa un ciclo. La
+// nota no cambia; al mover esa velocidad se pasea el brillo. Vale para todas las formas. El salto
+// de cada reinicio se suaviza (polyBLEP) para que no aparezcan las frecuencias dobladas.
+//
 // EL LARGO QUE NO CAMBIA CON LA ALTURA (2026-11-25, JP: «mantener el pitch y el largo»): una capa
 // puede traer `var: { [nota]: { m, ini, lIni, lFin, fin } }`, una muestra estirada por el nodo para
 // cada nota, de modo que al tocarla a la altura de esa nota dure lo pedido. Una nota sin su versión
@@ -80,7 +86,7 @@
 export function nucleoSampler() {
   const TIPOS_FILTRO = ['Apagado', 'Pasa bajos', 'Pasa altos', 'Pasa banda'];
   const FORMAS = ['Seno', 'Triángulo', 'Cuadrada', 'Sierra', 'Azar'];
-  const DESTINOS = ['Altura', 'Volumen', 'Filtro', 'Distorsión', 'Paneo'];
+  const DESTINOS = ['Altura', 'Volumen', 'Filtro', 'Distorsión', 'Paneo', 'Sync'];
   const POLARIDAD = ['+', 'x', '−'];
   const CUERPOS = ['Madera', 'Campana', 'Caja'];
   const TRAMOS = [
@@ -120,6 +126,8 @@ export function nucleoSampler() {
           { id: 'niv', nombre: 'Nivel', sub: 'capa', min: -40, max: 12, defecto: 0, unidad: 'dB', paso: 0.1, dec: 1 },
           { id: 'afi', nombre: 'Afinación', sub: 'capa', min: -24, max: 24, defecto: 0, unidad: 'st', paso: 0.01, dec: 2 },
           { id: 'ret', nombre: 'Retardo de entrada', corto: 'Retardo', sub: 'capa', min: 0, max: 2000, defecto: 0, unidad: 'ms', paso: 1 },
+          { id: 'osy', nombre: 'Sync', sub: 'capa', min: 1, max: 16, defecto: 1, paso: 0.01, dec: 2 },
+          { id: 'ose', nombre: 'Sync por la envolvente de altura', corto: 'Sync por altura', sub: 'capa', min: -15, max: 15, defecto: 0, paso: 0.01, dec: 2 },
           { id: 'vat', nombre: 'Ataque del volumen', corto: 'Ataque', sub: 'env', ...tiempo(2) },
           { id: 'val', nombre: 'Nivel de ataque del volumen', corto: 'Cima', sub: 'env', ...nivel(100) },
           { id: 'vdt', nombre: 'Decaimiento del volumen', corto: 'Decaimiento', sub: 'env', ...tiempo(300) },
@@ -332,6 +340,7 @@ export function nucleoSampler() {
     let mFil = new Float32Array(128);
     let mDis = new Float32Array(128);
     let mPan = new Float32Array(128);
+    let mSyn = new Float32Array(128);
 
     // `tajada`: el número de tajada que toca (en una zona de tajadas), o −1. `nota`: con una
     // versión propia de esa nota (`var[nota]`, la que estira el nodo para que el largo no cambie
@@ -620,6 +629,23 @@ export function nucleoSampler() {
       if (t2 >= 1) t2 -= 1;
       return (t < w ? 1 : -1) + blep(t, dt) - blep(t2, dt);
     };
+    // La forma sin suavizar, en una fase: lo que vale justo antes y justo después de un reinicio.
+    const cruda = (c, t) => {
+      if (c.forma === 0) return Math.sin(2 * Math.PI * t);
+      if (c.forma === 1) return 1 - 4 * Math.abs(t - 0.5);
+      if (c.forma === 2) return 2 * t - 1;
+      if (c.forma === 4) return c.tab[Math.round(t * TABLA) & (TABLA - 1)];
+      return t < c.ancho ? 1 : -1;
+    };
+    // El oscilador de una capa en la fase `t` de la nota: tal cual o, con sync (`sy` > 1), yendo
+    // `sy` veces más rápido por dentro y partiendo de nuevo en cada ciclo de la nota; el salto del
+    // reinicio (`syJ`: de lo que valía a lo que vale al partir) va suavizado.
+    const oscilar = (cap, t, dt) => {
+      const c = cap.c;
+      if (!(cap.sy > 1)) return onda(c, t, dt);
+      const x = t * cap.sy;
+      return onda(c, x - Math.floor(x), dt * cap.sy) + 0.5 * cap.syJ * blep(t, dt);
+    };
 
     // Un vaivén en su fase (0…1): de −1 a 1.
     const forma = (k, ph, l) => {
@@ -632,7 +658,7 @@ export function nucleoSampler() {
 
     // Lo de cada capa (1, 2, 3) que dicen los parámetros, leído una vez por bloque. Los nombres
     // (`c1vat`…) se arman una sola vez: armarlos en cada bloque costaba más que el sonido.
-    const CLAVES = ['mhm', 'mhi', 'mhz', 'mrm', 'mrf', 'mrz', 'mcm', 'mct', 'mcy', 'niv', 'afi', 'vat', 'val', 'vdt', 'vbp', 'vst', 'vsl', 'vrt', 'vvs', 'vvt', 'vkt', 'ft', 'fc', 'fr', 'fi', 'fl0', 'fat', 'fal', 'fdt', 'fbp', 'fst', 'fsl', 'frt', 'frl', 'fvi', 'fvt', 'fkc', 'fkt', 'pi', 'pl0', 'pat', 'pal', 'pdt', 'prt', 'prl', 'pvi', 'pvt'];
+    const CLAVES = ['osy', 'ose', 'mhm', 'mhi', 'mhz', 'mrm', 'mrf', 'mrz', 'mcm', 'mct', 'mcy', 'niv', 'afi', 'vat', 'val', 'vdt', 'vbp', 'vst', 'vsl', 'vrt', 'vvs', 'vvt', 'vkt', 'ft', 'fc', 'fr', 'fi', 'fl0', 'fat', 'fal', 'fdt', 'fbp', 'fst', 'fsl', 'frt', 'frl', 'fvi', 'fvt', 'fkc', 'fkt', 'pi', 'pl0', 'pat', 'pal', 'pdt', 'prt', 'prl', 'pvi', 'pvt'];
     for (const pre of ['vvp', 'vkp', 'fvp', 'fkp']) for (const L of 'ADSR') CLAVES.push(pre + L);
     const DEFECTO = {};
     for (const q of PARAMS) if (q.id.startsWith('c1')) DEFECTO[q.id.slice(2)] = q.defecto;
@@ -733,6 +759,7 @@ export function nucleoSampler() {
         mFil = new Float32Array(n);
         mDis = new Float32Array(n);
         mPan = new Float32Array(n);
+        mSyn = new Float32Array(n);
       }
       const vol = dB(val(p, 'vol', 0));
       const afinar = val(p, 'afinar', 0);
@@ -749,6 +776,7 @@ export function nucleoSampler() {
       mFil.fill(0, 0, n);
       mDis.fill(0, 0, n);
       mPan.fill(0, 0, n);
+      mSyn.fill(0, 0, n);
       let hayPan = false;
       for (let k = 0; k < 2; k++) {
         const pre = `l${k + 1}`;
@@ -769,6 +797,7 @@ export function nucleoSampler() {
           else if (de === 2) mFil[i] += x * prof * 4;
           else if (de === 3) mDis[i] += x * prof * 24;
           else if (de === 4) mPan[i] += x * prof;
+          else if (de === 5) mSyn[i] += x * prof * 8;
           l.fase += ritmo;
           if (l.fase >= 1) {
             l.fase -= 1;
@@ -836,7 +865,11 @@ export function nucleoSampler() {
                 const f = (440 * Math.pow(2, (v.nota - 69 + c.afinar + st) / 12)) / fm;
                 cap.r[0] = cap.r[1] = cap.r[2] = f;
                 cap.fN = f * fm;
-                if (c.tablas) c.tab = tablaPara(c.tablas, f * dB2);
+                // el sync: cuántas veces más rápido va por dentro (con su vaivén y la envolvente de altura)
+                const sy = Math.max(1, Math.min(16, d.g.osy + d.g.ose * lp + mSyn[j]));
+                cap.sy = sy > 1.0005 ? sy : 1;
+                if (c.tablas) c.tab = tablaPara(c.tablas, f * dB2 * cap.sy);
+                cap.syJ = cap.sy > 1 ? cruda(c, 0) - cruda(c, cap.sy - Math.floor(cap.sy)) : 0;
               } else {
                 const base = c.mu.fm / fm;
                 const conNota = Math.pow(2, (v.nota - v.raiz + c.afinar + st) / 12);
@@ -855,8 +888,8 @@ export function nucleoSampler() {
             if (c.osc) {
               const pa = cap.r[0] * dA;
               const pb = cap.r[0] * dB2;
-              xL = onda(c, cap.pos, pa) * c.gL;
-              xR = onda(c, cap.pos2, pb) * c.gR;
+              xL = oscilar(cap, cap.pos, pa) * c.gL;
+              xR = oscilar(cap, cap.pos2, pb) * c.gR;
               cap.pos += pa;
               if (cap.pos >= 1) cap.pos -= 1;
               cap.pos2 += pb;

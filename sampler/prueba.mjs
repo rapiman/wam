@@ -409,4 +409,43 @@ function dB24() {
   a.ver('un número de armónicos que no existe: 32', N.armonicosDeOsc({ n: 128, arm: [1] }).n, 32, 0);
 }
 
+// 2026-11-29: EL SYNC del oscilador: va por dentro «Sync» veces más rápido y parte de nuevo en cada
+// ciclo de la nota; lo mueven un vaivén (destino Sync) y la envolvente de altura
+{
+  const zs = (osc) => [{ baja: 0, alta: 127, raiz: 60, capas: [{ osc: { forma: 0, ancho: 50, ...osc } }] }];
+  const toca = (osc, cambios, nota = 57, seg = 0.5) => correr(nuevo(zs(osc), []), seg, [[0, 'on', nota]], porDefecto(N, { c1vvs: 0, c1vat: 0.5, ...cambios })).L;
+  const cuanto = (x, hz, s0, s1) => {
+    let re = 0, im = 0;
+    const [i0, i1] = tramo(s0, s1);
+    for (let i = i0; i < i1; i++) {
+      const w = (2 * Math.PI * hz * i) / FM;
+      re += x[i] * Math.cos(w);
+      im += x[i] * Math.sin(w);
+    }
+    return (2 * Math.hypot(re, im)) / (i1 - i0);
+  };
+  const sin = toca({}, {});
+  const uno = toca({}, { c1osy: 1 });
+  a.ver('sync en 1: suena igual que sin sync', sin.every((y, i) => y === uno[i]) ? 1 : 0, 1, 0);
+  a.ver('un seno con sync 2: la octava justa (Hz)', frecuencia(toca({}, { c1osy: 2 }), ...tramo(0.1, 0.5)), 440, 4);
+  // con sync 2,5 la nota sigue siendo la nota: hay sonido en sus múltiplos y casi nada entre medio
+  const x = toca({ forma: 2 }, { c1osy: 2.5 });
+  const enNota = Math.max(cuanto(x, 220, 0.1, 0.5), cuanto(x, 440, 0.1, 0.5), cuanto(x, 660, 0.1, 0.5));
+  a.mayorQue('sierra con sync 2,5: suena en los múltiplos de la nota', enNota, 0.05);
+  a.menorQue('… y no entre medio (330 Hz contra lo de la nota)', cuanto(x, 330, 0.1, 0.5) / enNota, 0.03);
+  a.ver('… sin dispararse', x.every((y) => Number.isFinite(y) && Math.abs(y) < 1.2) ? 1 : 0, 1, 0);
+  // en lo agudo no se doblan frecuencias de más: poco sonido bajo la nota
+  const ag = toca({ forma: 2 }, { c1osy: 3.3 }, 93, 0.4);
+  a.menorQue('sierra aguda con sync: casi nada bajo la nota (700 Hz contra la nota, 1760 Hz)', cuanto(ag, 700, 0.1, 0.4) / cuanto(ag, 1760, 0.1, 0.4), 0.05);
+  // el vaivén al sync pasea el brillo: con un seno, el bulto está en «Sync» veces la nota; de 1 a 9
+  // veces, el 7.º armónico aparece y desaparece
+  const pas = toca({}, { c1osy: 5, l1d: 5, l1p: 50, l1v: 5 }, 57, 0.8);
+  const q7 = [0.2, 0.22, 0.24, 0.26, 0.28, 0.3, 0.32, 0.34, 0.36, 0.38].map((t0) => cuanto(pas, 1540, t0, t0 + 0.02));
+  a.mayorQue('vaivén al sync: el brillo se mueve (el 7.º armónico, lo más contra lo menos)', Math.max(...q7) / (Math.min(...q7) + 1e-6), 3);
+  // la envolvente de altura también lo mueve (con intensidad de altura 0, la nota no cambia)
+  const env = toca({}, { c1osy: 1, c1ose: 6, c1pi: 0, c1pl0: 100, c1pal: 100, c1pat: 1, c1pdt: 300 }, 57, 0.6);
+  a.mayorQue('la envolvente de altura mueve el sync: al principio hay agudos (el 6.º armónico) y al final no', cuanto(env, 1320, 0.01, 0.06) / (cuanto(env, 1320, 0.45, 0.6) + 1e-6), 10);
+  a.ver('… y la nota no cambia (Hz, al final)', frecuencia(env, ...tramo(0.45, 0.6)), 220, 4);
+}
+
 a.cerrar();
