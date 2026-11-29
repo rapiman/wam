@@ -2910,19 +2910,20 @@ var TEXTOS = {
   Preset: ["Preset", "Predefini\xE7\xE3o", "Pr\xE9r\xE9glage", "Aurrezarpena", "\u041F\u0440\u0435\u0441\u0435\u0442", "\u30D7\u30EA\u30BB\u30C3\u30C8", "\uD504\uB9AC\uC14B", "\u9884\u8BBE", "\u0E1E\u0E23\u0E35\u0E40\u0E0B\u0E47\u0E15"],
   "Nombre del preset": ["Preset name", "Nome da predefini\xE7\xE3o", "Nom du pr\xE9r\xE9glage", "Aurrezarpenaren izena", "\u0418\u043C\u044F \u043F\u0440\u0435\u0441\u0435\u0442\u0430", "\u30D7\u30EA\u30BB\u30C3\u30C8\u540D", "\uD504\uB9AC\uC14B \uC774\uB984", "\u9884\u8BBE\u540D\u79F0", "\u0E0A\u0E37\u0E48\u0E2D\u0E1E\u0E23\u0E35\u0E40\u0E0B\u0E47\u0E15"],
   "De f\xE1brica": ["Factory", "De f\xE1brica", "D\u2019usine", "Fabrikakoak", "\u0417\u0430\u0432\u043E\u0434\u0441\u043A\u0438\u0435", "\u30D5\u30A1\u30AF\u30C8\u30EA\u30FC", "\uAE30\uBCF8 \uC81C\uACF5", "\u51FA\u5382", "\u0E08\u0E32\u0E01\u0E42\u0E23\u0E07\u0E07\u0E32\u0E19"],
-  Guardar: ["Save", "Salvar", "Enregistrer", "Gorde", "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C", "\u4FDD\u5B58", "\uC800\uC7A5", "\u4FDD\u5B58", "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01"],
   Borrar: ["Delete", "Apagar", "Supprimer", "Ezabatu", "\u0423\u0434\u0430\u043B\u0438\u0442\u044C", "\u524A\u9664", "\uC0AD\uC81C", "\u5220\u9664", "\u0E25\u0E1A"],
   "Bajar archivo": ["Download file", "Baixar arquivo", "T\xE9l\xE9charger le fichier", "Deskargatu fitxategia", "\u0421\u043A\u0430\u0447\u0430\u0442\u044C \u0444\u0430\u0439\u043B", "\u30D5\u30A1\u30A4\u30EB\u3092\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9", "\uD30C\uC77C \uB0B4\uB824\uBC1B\uAE30", "\u4E0B\u8F7D\u6587\u4EF6", "\u0E14\u0E32\u0E27\u0E19\u0E4C\u0E42\u0E2B\u0E25\u0E14\u0E44\u0E1F\u0E25\u0E4C"],
   "Subir archivo": ["Upload file", "Enviar arquivo", "Importer un fichier", "Igo fitxategia", "\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0444\u0430\u0439\u043B", "\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u307F\u8FBC\u3080", "\uD30C\uC77C \uC62C\uB9AC\uAE30", "\u4E0A\u4F20\u6587\u4EF6", "\u0E2D\u0E31\u0E1B\u0E42\u0E2B\u0E25\u0E14\u0E44\u0E1F\u0E25\u0E4C"],
   "En la caja": ["In the drum machine", "Na caixa de ritmos", "Dans la bo\xEEte \xE0 rythmes", "Kutxan", "\u0412 \u0434\u0440\u0430\u043C-\u043C\u0430\u0448\u0438\u043D\u0435", "\u30EA\u30BA\u30E0\u30DC\u30C3\u30AF\u30B9\u5185", "\uB4DC\uB7FC \uBA38\uC2E0\uC5D0", "\u5728\u9F13\u673A\u91CC", "\u0E43\u0E19\u0E01\u0E25\u0E48\u0E2D\u0E07\u0E08\u0E31\u0E07\u0E2B\u0E27\u0E30"],
-  "En este navegador": ["In this browser", "Neste navegador", "Dans ce navigateur", "Nabigatzaile honetan", "\u0412 \u044D\u0442\u043E\u043C \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435", "\u3053\u306E\u30D6\u30E9\u30A6\u30B6", "\uC774 \uBE0C\uB77C\uC6B0\uC800\uC5D0", "\u5728\u6B64\u6D4F\u89C8\u5668", "\u0E43\u0E19\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C\u0E19\u0E35\u0E49"],
   "Guardar en la caja": ["Save in the drum machine", "Salvar na caixa", "Enregistrer dans la bo\xEEte", "Gorde kutxan", "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0432 \u0434\u0440\u0430\u043C-\u043C\u0430\u0448\u0438\u043D\u0435", "\u30EA\u30BA\u30E0\u30DC\u30C3\u30AF\u30B9\u306B\u4FDD\u5B58", "\uB4DC\uB7FC \uBA38\uC2E0\uC5D0 \uC800\uC7A5", "\u5B58\u5230\u9F13\u673A", "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E43\u0E19\u0E01\u0E25\u0E48\u0E2D\u0E07\u0E08\u0E31\u0E07\u0E2B\u0E27\u0E30"],
   "Guardado en la caja": ["Saved in the drum machine", "Salvo na caixa", "Enregistr\xE9 dans la bo\xEEte", "Kutxan gordeta", "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u043E \u0432 \u0434\u0440\u0430\u043C-\u043C\u0430\u0448\u0438\u043D\u0435", "\u30EA\u30BA\u30E0\u30DC\u30C3\u30AF\u30B9\u306B\u4FDD\u5B58\u3057\u307E\u3057\u305F", "\uB4DC\uB7FC \uBA38\uC2E0\uC5D0 \uC800\uC7A5\uB428", "\u5DF2\u5B58\u5230\u9F13\u673A", "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E43\u0E19\u0E01\u0E25\u0E48\u0E2D\u0E07\u0E08\u0E31\u0E07\u0E2B\u0E27\u0E30\u0E41\u0E25\u0E49\u0E27"],
   "No se pudo guardar en la caja": ["Could not save in the drum machine", "N\xE3o foi poss\xEDvel salvar na caixa", "Impossible d\u2019enregistrer dans la bo\xEEte", "Ezin izan da kutxan gorde", "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0432 \u0434\u0440\u0430\u043C-\u043C\u0430\u0448\u0438\u043D\u0435", "\u30EA\u30BA\u30E0\u30DC\u30C3\u30AF\u30B9\u306B\u4FDD\u5B58\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F", "\uB4DC\uB7FC \uBA38\uC2E0\uC5D0 \uC800\uC7A5\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4", "\u65E0\u6CD5\u5B58\u5230\u9F13\u673A", "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E43\u0E19\u0E01\u0E25\u0E48\u0E2D\u0E07\u0E08\u0E31\u0E07\u0E2B\u0E27\u0E30\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49"],
-  "Guardado en este navegador": ["Saved in this browser", "Salvo neste navegador", "Enregistr\xE9 dans ce navigateur", "Nabigatzaile honetan gordeta", "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u043E \u0432 \u044D\u0442\u043E\u043C \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435", "\u3053\u306E\u30D6\u30E9\u30A6\u30B6\u306B\u4FDD\u5B58\u3057\u307E\u3057\u305F", "\uC774 \uBE0C\uB77C\uC6B0\uC800\uC5D0 \uC800\uC7A5\uB428", "\u5DF2\u4FDD\u5B58\u5728\u6B64\u6D4F\u89C8\u5668", "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E43\u0E19\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C\u0E19\u0E35\u0E49\u0E41\u0E25\u0E49\u0E27"],
-  "Este navegador no deja guardar": ["This browser does not allow saving", "Este navegador n\xE3o permite salvar", "Ce navigateur ne permet pas d\u2019enregistrer", "Nabigatzaile honek ez du gordetzen uzten", "\u042D\u0442\u043E\u0442 \u0431\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435 \u043F\u043E\u0437\u0432\u043E\u043B\u044F\u0435\u0442 \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u0442\u044C", "\u3053\u306E\u30D6\u30E9\u30A6\u30B6\u3067\u306F\u4FDD\u5B58\u3067\u304D\u307E\u305B\u3093", "\uC774 \uBE0C\uB77C\uC6B0\uC800\uC5D0\uC11C\uB294 \uC800\uC7A5\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4", "\u6B64\u6D4F\u89C8\u5668\u4E0D\u5141\u8BB8\u4FDD\u5B58", "\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C\u0E19\u0E35\u0E49\u0E44\u0E21\u0E48\u0E2D\u0E19\u0E38\u0E0D\u0E32\u0E15\u0E43\u0E2B\u0E49\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01"],
   "Falta el nombre del preset": ["The preset needs a name", "Falta o nome da predefini\xE7\xE3o", "Il manque le nom du pr\xE9r\xE9glage", "Aurrezarpenaren izena falta da", "\u041D\u0443\u0436\u043D\u043E \u0438\u043C\u044F \u043F\u0440\u0435\u0441\u0435\u0442\u0430", "\u30D7\u30EA\u30BB\u30C3\u30C8\u540D\u304C\u3042\u308A\u307E\u305B\u3093", "\uD504\uB9AC\uC14B \uC774\uB984\uC774 \uC5C6\uC2B5\uB2C8\uB2E4", "\u7F3A\u5C11\u9884\u8BBE\u540D\u79F0", "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E0A\u0E37\u0E48\u0E2D\u0E1E\u0E23\u0E35\u0E40\u0E0B\u0E47\u0E15"],
   "Ese archivo no es un preset del sampler": ["That file is not a sampler preset", "Esse arquivo n\xE3o \xE9 uma predefini\xE7\xE3o do sampler", "Ce fichier n\u2019est pas un pr\xE9r\xE9glage du sampler", "Fitxategi hori ez da samplerraren aurrezarpen bat", "\u042D\u0442\u043E\u0442 \u0444\u0430\u0439\u043B \u043D\u0435 \u043F\u0440\u0435\u0441\u0435\u0442 \u0441\u044D\u043C\u043F\u043B\u0435\u0440\u0430", "\u305D\u306E\u30D5\u30A1\u30A4\u30EB\u306F\u30B5\u30F3\u30D7\u30E9\u30FC\u306E\u30D7\u30EA\u30BB\u30C3\u30C8\u3067\u306F\u3042\u308A\u307E\u305B\u3093", "\uADF8 \uD30C\uC77C\uC740 \uC0D8\uD50C\uB7EC \uD504\uB9AC\uC14B\uC774 \uC544\uB2D9\uB2C8\uB2E4", "\u8BE5\u6587\u4EF6\u4E0D\u662F\u91C7\u6837\u5668\u9884\u8BBE", "\u0E44\u0E1F\u0E25\u0E4C\u0E19\u0E31\u0E49\u0E19\u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48\u0E1E\u0E23\u0E35\u0E40\u0E0B\u0E47\u0E15\u0E02\u0E2D\u0E07\u0E41\u0E0B\u0E21\u0E40\u0E1E\u0E25\u0E2D\u0E23\u0E4C"],
+  // --- las ondas guardadas (2026-11-29)
+  Onda: ["Wave", "Onda", "Onde", "Uhina", "\u0412\u043E\u043B\u043D\u0430", "\u6CE2\u5F62", "\uD30C\uD615", "\u6CE2\u5F62", "\u0E04\u0E25\u0E37\u0E48\u0E19"],
+  "Nombre de la onda": ["Wave name", "Nome da onda", "Nom de l\u2019onde", "Uhinaren izena", "\u0418\u043C\u044F \u0432\u043E\u043B\u043D\u044B", "\u6CE2\u5F62\u540D", "\uD30C\uD615 \uC774\uB984", "\u6CE2\u5F62\u540D\u79F0", "\u0E0A\u0E37\u0E48\u0E2D\u0E04\u0E25\u0E37\u0E48\u0E19"],
+  "Falta el nombre de la onda": ["The wave needs a name", "Falta o nome da onda", "Il manque le nom de l\u2019onde", "Uhinaren izena falta da", "\u041D\u0443\u0436\u043D\u043E \u0438\u043C\u044F \u0432\u043E\u043B\u043D\u044B", "\u6CE2\u5F62\u540D\u304C\u3042\u308A\u307E\u305B\u3093", "\uD30C\uD615 \uC774\uB984\uC774 \uC5C6\uC2B5\uB2C8\uB2E4", "\u7F3A\u5C11\u6CE2\u5F62\u540D\u79F0", "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E0A\u0E37\u0E48\u0E2D\u0E04\u0E25\u0E37\u0E48\u0E19"],
+  "Ese archivo no es una onda del sampler": ["That file is not a sampler wave", "Esse arquivo n\xE3o \xE9 uma onda do sampler", "Ce fichier n\u2019est pas une onde du sampler", "Fitxategi hori ez da samplerraren uhin bat", "\u042D\u0442\u043E\u0442 \u0444\u0430\u0439\u043B \u043D\u0435 \u0432\u043E\u043B\u043D\u0430 \u0441\u044D\u043C\u043F\u043B\u0435\u0440\u0430", "\u305D\u306E\u30D5\u30A1\u30A4\u30EB\u306F\u30B5\u30F3\u30D7\u30E9\u30FC\u306E\u6CE2\u5F62\u3067\u306F\u3042\u308A\u307E\u305B\u3093", "\uADF8 \uD30C\uC77C\uC740 \uC0D8\uD50C\uB7EC \uD30C\uD615\uC774 \uC544\uB2D9\uB2C8\uB2E4", "\u8BE5\u6587\u4EF6\u4E0D\u662F\u91C7\u6837\u5668\u6CE2\u5F62", "\u0E44\u0E1F\u0E25\u0E4C\u0E19\u0E31\u0E49\u0E19\u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48\u0E04\u0E25\u0E37\u0E48\u0E19\u0E02\u0E2D\u0E07\u0E41\u0E0B\u0E21\u0E40\u0E1E\u0E25\u0E2D\u0E23\u0E4C"],
   "Los audios abiertos desde el computador no quedan en el preset": ["Audio opened from the computer is not kept in the preset", "Os \xE1udios abertos do computador n\xE3o ficam na predefini\xE7\xE3o", "Les sons ouverts depuis l\u2019ordinateur ne restent pas dans le pr\xE9r\xE9glage", "Ordenagailutik irekitako audioak ez dira aurrezarpenean gelditzen", "\u0410\u0443\u0434\u0438\u043E, \u043E\u0442\u043A\u0440\u044B\u0442\u043E\u0435 \u0441 \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u0430, \u043D\u0435 \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u0435\u0442\u0441\u044F \u0432 \u043F\u0440\u0435\u0441\u0435\u0442\u0435", "\u30B3\u30F3\u30D4\u30E5\u30FC\u30BF\u30FC\u304B\u3089\u958B\u3044\u305F\u97F3\u58F0\u306F\u30D7\u30EA\u30BB\u30C3\u30C8\u306B\u6B8B\u308A\u307E\u305B\u3093", "\uCEF4\uD4E8\uD130\uC5D0\uC11C \uC5F0 \uC624\uB514\uC624\uB294 \uD504\uB9AC\uC14B\uC5D0 \uB0A8\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4", "\u4ECE\u7535\u8111\u6253\u5F00\u7684\u97F3\u9891\u4E0D\u4F1A\u4FDD\u5B58\u5728\u9884\u8BBE\u4E2D", "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E17\u0E35\u0E48\u0E40\u0E1B\u0E34\u0E14\u0E08\u0E32\u0E01\u0E04\u0E2D\u0E21\u0E1E\u0E34\u0E27\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E08\u0E30\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01\u0E40\u0E01\u0E47\u0E1A\u0E43\u0E19\u0E1E\u0E23\u0E35\u0E40\u0E0B\u0E47\u0E15"],
   // --- los parámetros
   Tipo: ["Type", "Tipo", "Type", "Mota", "\u0422\u0438\u043F", "\u30BF\u30A4\u30D7", "\uC720\uD615", "\u7C7B\u578B", "\u0E1B\u0E23\u0E30\u0E40\u0E20\u0E17"],
@@ -3524,7 +3525,8 @@ function crearMoldeado(nodo, N2, colores) {
 
 // sampler/presets.js
 var FORMATO = "pz-sampler-preset";
-var LLAVE = "pz-wam-sampler-presets";
+var FORMATO_ONDA = "pz-sampler-onda";
+var EN_CAJA_ONDA = "onda:";
 var TODO = (capas) => ({ zonas: [{ baja: 0, alta: 127, raiz: 60, capas }] });
 var osc = (forma, mas = {}) => ({ osc: { forma, ancho: 50 }, ...mas });
 var SENO = 0;
@@ -3600,30 +3602,21 @@ function desempaquetar(d) {
   return { nombre: typeof d.nombre === "string" ? d.nombre : "", estado: d.estado };
 }
 var sinDireccion = (nodo) => Object.values(nodo.muestras || {}).filter((x) => !x.url).length;
-function leerPropios() {
-  try {
-    const l = JSON.parse(globalThis.localStorage?.getItem(LLAVE) || "[]");
-    return Array.isArray(l) ? l.filter((x) => x && typeof x.nombre === "string" && x.estado) : [];
-  } catch {
-    return [];
-  }
-}
-function guardarPropio(nombre, estado) {
-  const l = leerPropios().filter((x) => x.nombre !== nombre);
-  l.push({ nombre, estado });
-  l.sort((a, b) => a.nombre.localeCompare(b.nombre));
-  try {
-    globalThis.localStorage.setItem(LLAVE, JSON.stringify(l));
-    return true;
-  } catch {
-    return false;
-  }
-}
-function borrarPropio(nombre) {
-  try {
-    globalThis.localStorage.setItem(LLAVE, JSON.stringify(leerPropios().filter((x) => x.nombre !== nombre)));
-  } catch {
-  }
+var limpiarOnda = (o) => {
+  if (!o || typeof o !== "object" || !Array.isArray(o.arm)) return null;
+  const n = [16, 32, 64].includes(Number(o.n)) ? Number(o.n) : 32;
+  const num = (l, k) => Array.isArray(l) && Number.isFinite(Number(l[k])) ? Number(l[k]) : 0;
+  return {
+    n,
+    arm: Array.from({ length: n }, (_, k) => Math.min(1, Math.max(0, num(o.arm, k)))),
+    fas: Array.from({ length: n }, (_, k) => num(o.fas, k))
+  };
+};
+var empaquetarOnda = (nombre, osc2) => ({ formato: FORMATO_ONDA, version: 1, nombre, onda: limpiarOnda(osc2) });
+function desempaquetarOnda(d) {
+  if (!d || typeof d !== "object" || d.formato !== FORMATO_ONDA) return null;
+  const onda = limpiarOnda(d.onda);
+  return onda ? { nombre: typeof d.nombre === "string" ? d.nombre : "", onda } : null;
 }
 
 // sampler/caratula.js
@@ -3698,10 +3691,6 @@ function crearCaratula(nodo) {
       for (const x of enCaja) caja2.append(opcion(`c:${x.nombre}`, x.nombre));
       grupos.push(caja2);
     }
-    const propios = el("optgroup");
-    propios.label = t("En este navegador");
-    for (const x of leerPropios()) propios.append(opcion(`p:${x.nombre}`, x.nombre));
-    grupos.push(propios);
     selPreset.replaceChildren(...grupos);
     selPreset.value = elegido;
   };
@@ -3721,10 +3710,6 @@ function crearCaratula(nodo) {
       const d = x && desempaquetar(x.datos);
       if (d) void aplicar(d.estado);
       nombrePreset.value = x ? x.nombre : "";
-    } else {
-      const x = leerPropios().find((y) => `p:${y.nombre}` === val);
-      if (x) void aplicar(x.estado);
-      nombrePreset.value = x ? x.nombre : "";
     }
   });
   const estadoActual = async () => {
@@ -3742,34 +3727,18 @@ function crearCaratula(nodo) {
     return nombre;
   };
   const enLaCaja = typeof pz.guardarPreset === "function";
-  const botonGuardar = boton(t(enLaCaja ? "Guardar en la caja" : "Guardar"), async () => {
+  const botonGuardar = boton(t("Guardar en la caja"), async () => {
     const nombre = nombreOAvisar();
     if (!nombre) return;
-    if (enLaCaja) {
-      const r = await pz.guardarPreset({ nombre, datos: empaquetar(nombre, await estadoActual()) });
-      if (r === false) return avisar(t("No se pudo guardar en la caja"));
-      await llenarPresets(`c:${nombre}`);
-      if (!avisoPreset.textContent) avisar(t("Guardado en la caja"));
-      return;
-    }
-    const ok = guardarPropio(nombre, await estadoActual());
-    await llenarPresets(`p:${nombre}`);
-    if (!ok) avisar(t("Este navegador no deja guardar"));
-    else if (!avisoPreset.textContent) avisar(t("Guardado en este navegador"));
+    const r = await pz.guardarPreset({ nombre, datos: empaquetar(nombre, await estadoActual()) });
+    if (r === false) return avisar(t("No se pudo guardar en la caja"));
+    await llenarPresets(`c:${nombre}`);
+    if (!avisoPreset.textContent) avisar(t("Guardado en la caja"));
   });
-  const botonNavegador = enLaCaja ? boton(t("En este navegador"), async () => {
-    const nombre = nombreOAvisar();
-    if (!nombre) return;
-    const ok = guardarPropio(nombre, await estadoActual());
-    await llenarPresets(`p:${nombre}`);
-    if (!ok) avisar(t("Este navegador no deja guardar"));
-    else if (!avisoPreset.textContent) avisar(t("Guardado en este navegador"));
-  }) : null;
   const botonBorrar = boton(t("Borrar"), async () => {
     const val = selPreset.value;
-    if (val.startsWith("p:")) borrarPropio(val.slice(2));
-    else if (val.startsWith("c:") && typeof pz.borrarPreset === "function") await pz.borrarPreset(val.slice(2));
-    else return;
+    if (!val.startsWith("c:") || typeof pz.borrarPreset !== "function") return;
+    await pz.borrarPreset(val.slice(2));
     await llenarPresets();
     nombrePreset.value = "";
   });
@@ -3802,8 +3771,7 @@ function crearCaratula(nodo) {
     selPreset.value = "";
   });
   const botonSubir = boton(t("Subir archivo"), () => subida.click());
-  filaPresets.append(selPreset, nombrePreset, botonGuardar, botonBorrar, botonBajar, botonSubir, subida);
-  if (botonNavegador) botonGuardar.after(botonNavegador);
+  filaPresets.append(selPreset, nombrePreset, ...enLaCaja ? [botonGuardar, botonBorrar] : [], botonBajar, botonSubir, subida);
   filaPresets.append(avisoPreset);
   void llenarPresets();
   const tec = lienzo(536, 52);
@@ -4174,19 +4142,119 @@ function crearCaratula(nodo) {
   barras.c.style.cursor = "ns-resize";
   const filaArm = el("div", "display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-bottom:4px;");
   const RAYA = "\u2014";
-  const selPartir = elegidor({
-    nombre: t("Partir de:"),
-    opciones: [RAYA, ...PARTIR.map(([nombre]) => t(nombre))],
-    alCambiar: (i) => {
-      selPartir.poner(0);
-      const c = capa();
-      if (i < 1 || !esDibujada(c)) return;
-      const f = PARTIR[i - 1][1];
+  const selPartir = { el: el("select", `${estiloCampo}max-width:150px;`), poner: (x) => selPartir.el.value = x };
+  selPartir.el.setAttribute("aria-label", t("Partir de:"));
+  const nombreOnda = el("input", `${estiloCampo}width:96px;`);
+  nombreOnda.placeholder = t("Nombre de la onda");
+  nombreOnda.addEventListener("keydown", (ev) => ev.stopPropagation());
+  let ondasCaja = [];
+  const llenarOndas = async () => {
+    ondasCaja = [];
+    if (typeof pz.presets === "function") {
+      try {
+        const l = await pz.presets();
+        for (const x of Array.isArray(l) ? l : []) {
+          const d = x && desempaquetarOnda(x.datos);
+          if (d) ondasCaja.push({ llave: x.nombre, nombre: d.nombre || String(x.nombre).slice(EN_CAJA_ONDA.length), onda: d.onda });
+        }
+      } catch {
+        ondasCaja = [];
+      }
+    }
+    const opcion = (valor, texto) => {
+      const o = el("option", "", texto);
+      o.value = valor;
+      return o;
+    };
+    const fab = el("optgroup");
+    fab.label = t("De f\xE1brica");
+    PARTIR.forEach(([nombre], i) => fab.append(opcion(`f${i}`, t(nombre))));
+    const grupos = [opcion("", RAYA), fab];
+    if (typeof pz.presets === "function") {
+      const g = el("optgroup");
+      g.label = t("En la caja");
+      ondasCaja.forEach((x, i) => g.append(opcion(`c${i}`, x.nombre)));
+      grupos.push(g);
+    }
+    selPartir.el.replaceChildren(...grupos);
+    selPartir.el.value = "";
+  };
+  const ponerOnda = (o) => ponerOsc({ n: o.n, arm: o.arm.slice(), fas: o.fas.slice() });
+  selPartir.el.addEventListener("change", () => {
+    const val = selPartir.el.value;
+    selPartir.el.value = "";
+    const c = capa();
+    if (!val || !esDibujada(c)) return;
+    if (val.startsWith("f")) {
+      const f = PARTIR[Number(val.slice(1))][1];
       const n = armDe(c).n;
       ponerOsc({ n, arm: Array.from({ length: n }, (_, k) => Math.round(f(k + 1) * 1e3) / 1e3), fas: Array.from({ length: n }, () => 0) });
+      nombreOnda.value = "";
+    } else {
+      const x = ondasCaja[Number(val.slice(1))];
+      if (!x) return;
+      ponerOnda(x.onda);
+      nombreOnda.value = x.nombre;
     }
   });
+  const nombreDeOnda = () => {
+    const nombre = nombreOnda.value.trim();
+    if (!nombre) {
+      nombreOnda.focus();
+      avisar(t("Falta el nombre de la onda"));
+    }
+    return nombre;
+  };
+  const guardarOnda = boton(t("Guardar en la caja"), async () => {
+    const c = capa();
+    const nombre = nombreDeOnda();
+    if (!nombre || !esDibujada(c)) return;
+    const r = await pz.guardarPreset({ nombre: EN_CAJA_ONDA + nombre, datos: empaquetarOnda(nombre, armDe(c)) });
+    if (r === false) return avisar(t("No se pudo guardar en la caja"));
+    await llenarOndas();
+    avisar(t("Guardado en la caja"));
+  });
+  const borrarOnda = boton(t("Borrar"), async () => {
+    const nombre = nombreOnda.value.trim();
+    const x = ondasCaja.find((y) => y.nombre === nombre);
+    if (!x || typeof pz.borrarPreset !== "function") return;
+    await pz.borrarPreset(x.llave);
+    await llenarOndas();
+    nombreOnda.value = "";
+  });
+  const bajarOnda = boton(t("Bajar archivo"), () => {
+    const c = capa();
+    if (!esDibujada(c)) return;
+    const nombre = nombreOnda.value.trim() || t("Onda");
+    const blob = new Blob([JSON.stringify(empaquetarOnda(nombre, armDe(c)), null, 1)], { type: "application/json" });
+    const a = el("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${nombre.replace(/[\\/:*?"<>|]+/g, "_")}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2e3);
+  });
+  const subidaOnda = el("input");
+  subidaOnda.type = "file";
+  subidaOnda.accept = ".json,application/json";
+  subidaOnda.style.display = "none";
+  subidaOnda.addEventListener("change", async () => {
+    const f = subidaOnda.files && subidaOnda.files[0];
+    subidaOnda.value = "";
+    if (!f || !esDibujada()) return;
+    let d = null;
+    try {
+      d = desempaquetarOnda(JSON.parse(await f.text()));
+    } catch {
+      d = null;
+    }
+    if (!d) return avisar(t("Ese archivo no es una onda del sampler"));
+    ponerOnda(d.onda);
+    nombreOnda.value = d.nombre;
+  });
+  const subirOnda = boton(t("Subir archivo"), () => subidaOnda.click());
   filaArm.append(el("span", `color:${v("tinta2")};`, t("Arm\xF3nicos")), selCuantos.el, el("span", `color:${v("tinta2")};margin-left:8px;`, t("Partir de:")), selPartir.el);
+  filaArm.append(nombreOnda, ...enLaCaja ? [guardarOnda, borrarOnda] : [], bajarOnda, subirOnda, subidaOnda);
+  void llenarOndas();
   const marcoArm = el("div", "padding:0 10px 6px;display:none;");
   marcoArm.append(filaArm, barras.c, el("div", `color:${v("tinta2")};font-size:11px;margin-top:3px;`, t("Arrastrar las barras: cu\xE1nto suena cada arm\xF3nico \xB7 dibujar sobre la onda: su forma")));
   let relojDib = 0;

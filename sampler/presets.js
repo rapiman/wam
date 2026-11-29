@@ -4,18 +4,24 @@
 // el instrumento y la dirección de cada audio. Un audio abierto desde un archivo del computador no
 // tiene dirección: no queda en el preset.
 //
-// Dónde quedan:
+// Dónde quedan (2026-11-29, JP: «el preset de en este navegador no va, debería funcionar igual en la
+// pizarrita o un archivo»):
 // - de fábrica: los de abajo (hechos con osciladores);
-// - en el navegador (localStorage): los propios, en este computador y este navegador;
 // - en un archivo .json que se baja y se sube (para guardarlo aparte o pasarlo);
 // - en la caja de ritmos, si el anfitrión lo ofrece (2026-11-27, JP eligió la caja): `nodo.pz.presets()`
 //   → [{ nombre, datos }], `nodo.pz.guardarPreset({ nombre, datos })` y `nodo.pz.borrarPreset(nombre)`.
-//   Los ve cualquiera que abra esa caja. Fuera de Pizarrita no están y el grupo no sale.
+//   Los ve cualquiera que abra esa caja. Fuera de Pizarrita no están: queda solo el archivo.
+// (Hasta el 2026-11-29 también se guardaban en el navegador, con localStorage; salió.)
+//
+// LAS ONDAS (2026-11-29): una onda dibujada del oscilador se guarda igual que un preset —en la caja
+// o en un archivo—, con su propio formato. En la caja van en la misma lista del anfitrión, con el
+// nombre precedido de `onda:` para que no se pisen con un preset del mismo nombre.
 //
 // Sin dependencias del navegador al importarlo (las pruebas lo cargan en Node).
 
 export const FORMATO = 'pz-sampler-preset';
-const LLAVE = 'pz-wam-sampler-presets';
+export const FORMATO_ONDA = 'pz-sampler-onda';
+export const EN_CAJA_ONDA = 'onda:';
 
 // Los de fábrica (2026-11-29, JP: «deberíamos tener preset»): hechos solo con osciladores, para que
 // suenen sin ningún audio. El nombre (castellano, se traduce al mostrarlo), el instrumento y los
@@ -106,30 +112,21 @@ export function desempaquetar(d) {
 // Los audios que no quedan (abiertos desde el computador): cuántos.
 export const sinDireccion = (nodo) => Object.values(nodo.muestras || {}).filter((x) => !x.url).length;
 
-// Los propios, en el navegador. Si el navegador no deja guardar, quedan vacíos (sin error).
-export function leerPropios() {
-  try {
-    const l = JSON.parse(globalThis.localStorage?.getItem(LLAVE) || '[]');
-    return Array.isArray(l) ? l.filter((x) => x && typeof x.nombre === 'string' && x.estado) : [];
-  } catch {
-    return [];
-  }
-}
-export function guardarPropio(nombre, estado) {
-  const l = leerPropios().filter((x) => x.nombre !== nombre);
-  l.push({ nombre, estado });
-  l.sort((a, b) => a.nombre.localeCompare(b.nombre));
-  try {
-    globalThis.localStorage.setItem(LLAVE, JSON.stringify(l));
-    return true;
-  } catch {
-    return false;
-  }
-}
-export function borrarPropio(nombre) {
-  try {
-    globalThis.localStorage.setItem(LLAVE, JSON.stringify(leerPropios().filter((x) => x.nombre !== nombre)));
-  } catch {
-    /* sin almacenamiento */
-  }
+// Una onda dibujada: cuántos armónicos (16, 32 o 64), cuánto suena cada uno y su fase.
+const limpiarOnda = (o) => {
+  if (!o || typeof o !== 'object' || !Array.isArray(o.arm)) return null;
+  const n = [16, 32, 64].includes(Number(o.n)) ? Number(o.n) : 32;
+  const num = (l, k) => (Array.isArray(l) && Number.isFinite(Number(l[k])) ? Number(l[k]) : 0);
+  return {
+    n,
+    arm: Array.from({ length: n }, (_, k) => Math.min(1, Math.max(0, num(o.arm, k)))),
+    fas: Array.from({ length: n }, (_, k) => num(o.fas, k)),
+  };
+};
+export const empaquetarOnda = (nombre, osc) => ({ formato: FORMATO_ONDA, version: 1, nombre, onda: limpiarOnda(osc) });
+// Lo contrario: la onda de un paquete, o null si no es una onda del sampler.
+export function desempaquetarOnda(d) {
+  if (!d || typeof d !== 'object' || d.formato !== FORMATO_ONDA) return null;
+  const onda = limpiarOnda(d.onda);
+  return onda ? { nombre: typeof d.nombre === 'string' ? d.nombre : '', onda } : null;
 }

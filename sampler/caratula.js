@@ -11,7 +11,7 @@ import { t } from '../comun/idiomas.js';
 import { nucleoSampler } from './nucleo.js';
 import { parejos } from './tajadas.js';
 import { crearMoldeado } from './moldear.js';
-import { FABRICA, estadoDeFabrica, empaquetar, desempaquetar, sinDireccion, leerPropios, guardarPropio, borrarPropio } from './presets.js';
+import { FABRICA, estadoDeFabrica, empaquetar, desempaquetar, sinDireccion, empaquetarOnda, desempaquetarOnda, EN_CAJA_ONDA } from './presets.js';
 
 const N = nucleoSampler();
 const NOTA_BAJA = 24; // C1
@@ -52,8 +52,8 @@ export function crearCaratula(nodo) {
   const cabecera = el('div', `display:flex;flex-wrap:wrap;align-items:center;gap:3px;padding:6px 8px;border-bottom:1px solid ${v('borde')};`);
   cabecera.append(el('span', 'font-weight:bold;font-size:13px;margin-right:4px;', t('Sampler')));
 
-  // --- LOS PRESETS (2026-11-26): el instrumento entero, de fábrica, propios (en el navegador), en
-  // un archivo o en la pizarra (si el anfitrión lo ofrece). Ver `presets.js`.
+  // --- LOS PRESETS (2026-11-26): el instrumento entero, de fábrica, en un archivo o en la caja (si
+  // el anfitrión lo ofrece). Ver `presets.js`. (El guardado en el navegador salió el 2026-11-29.)
   const filaPresets = el('div', `display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px 8px;border-bottom:1px solid ${v('borde')};`);
   const estiloCampo = `font:inherit;font-size:11px;color:${v('tinta')};background:${v('pantalla')};border:1px solid ${v('borde')};padding:1px 4px;`;
   const selPreset = el('select', `${estiloCampo}max-width:230px;`);
@@ -98,10 +98,6 @@ export function crearCaratula(nodo) {
       for (const x of enCaja) caja.append(opcion(`c:${x.nombre}`, x.nombre));
       grupos.push(caja);
     }
-    const propios = el('optgroup');
-    propios.label = t('En este navegador');
-    for (const x of leerPropios()) propios.append(opcion(`p:${x.nombre}`, x.nombre));
-    grupos.push(propios);
     selPreset.replaceChildren(...grupos);
     selPreset.value = elegido;
   };
@@ -122,10 +118,6 @@ export function crearCaratula(nodo) {
       const d = x && desempaquetar(x.datos);
       if (d) void aplicar(d.estado);
       nombrePreset.value = x ? x.nombre : '';
-    } else {
-      const x = leerPropios().find((y) => `p:${y.nombre}` === val);
-      if (x) void aplicar(x.estado);
-      nombrePreset.value = x ? x.nombre : '';
     }
   });
   // (lo que otra persona guarde en la caja aparece al volver a abrir el sampler)
@@ -143,38 +135,21 @@ export function crearCaratula(nodo) {
     }
     return nombre;
   };
-  // «Guardar»: en la caja si se puede (dentro de Pizarrita, con permiso); si no, en el navegador.
+  // «Guardar» y «Borrar»: en la caja, si se puede (dentro de Pizarrita, con permiso). Fuera de
+  // Pizarrita no hay dónde guardar: queda el archivo (JP, 2026-11-29).
   const enLaCaja = typeof pz.guardarPreset === 'function';
-  const botonGuardar = boton(t(enLaCaja ? 'Guardar en la caja' : 'Guardar'), async () => {
+  const botonGuardar = boton(t('Guardar en la caja'), async () => {
     const nombre = nombreOAvisar();
     if (!nombre) return;
-    if (enLaCaja) {
-      const r = await pz.guardarPreset({ nombre, datos: empaquetar(nombre, await estadoActual()) });
-      if (r === false) return avisar(t('No se pudo guardar en la caja'));
-      await llenarPresets(`c:${nombre}`);
-      if (!avisoPreset.textContent) avisar(t('Guardado en la caja'));
-      return;
-    }
-    const ok = guardarPropio(nombre, await estadoActual());
-    await llenarPresets(`p:${nombre}`);
-    if (!ok) avisar(t('Este navegador no deja guardar'));
-    else if (!avisoPreset.textContent) avisar(t('Guardado en este navegador'));
+    const r = await pz.guardarPreset({ nombre, datos: empaquetar(nombre, await estadoActual()) });
+    if (r === false) return avisar(t('No se pudo guardar en la caja'));
+    await llenarPresets(`c:${nombre}`);
+    if (!avisoPreset.textContent) avisar(t('Guardado en la caja'));
   });
-  const botonNavegador = enLaCaja
-    ? boton(t('En este navegador'), async () => {
-        const nombre = nombreOAvisar();
-        if (!nombre) return;
-        const ok = guardarPropio(nombre, await estadoActual());
-        await llenarPresets(`p:${nombre}`);
-        if (!ok) avisar(t('Este navegador no deja guardar'));
-        else if (!avisoPreset.textContent) avisar(t('Guardado en este navegador'));
-      })
-    : null;
   const botonBorrar = boton(t('Borrar'), async () => {
     const val = selPreset.value;
-    if (val.startsWith('p:')) borrarPropio(val.slice(2));
-    else if (val.startsWith('c:') && typeof pz.borrarPreset === 'function') await pz.borrarPreset(val.slice(2));
-    else return;
+    if (!val.startsWith('c:') || typeof pz.borrarPreset !== 'function') return;
+    await pz.borrarPreset(val.slice(2));
     await llenarPresets();
     nombrePreset.value = '';
   });
@@ -207,8 +182,7 @@ export function crearCaratula(nodo) {
     selPreset.value = '';
   });
   const botonSubir = boton(t('Subir archivo'), () => subida.click());
-  filaPresets.append(selPreset, nombrePreset, botonGuardar, botonBorrar, botonBajar, botonSubir, subida);
-  if (botonNavegador) botonGuardar.after(botonNavegador);
+  filaPresets.append(selPreset, nombrePreset, ...(enLaCaja ? [botonGuardar, botonBorrar] : []), botonBajar, botonSubir, subida);
   filaPresets.append(avisoPreset);
   void llenarPresets();
 
@@ -616,19 +590,123 @@ export function crearCaratula(nodo) {
   // «Partir de»: una lista (JP, 2026-11-29: «más me importa que partir de sea un listado»); al
   // elegir una, pone sus armónicos y la lista vuelve a la raya (lo que se edite después ya es otra onda)
   const RAYA = '\u2014';
-  const selPartir = elegidor({
-    nombre: t('Partir de:'),
-    opciones: [RAYA, ...PARTIR.map(([nombre]) => t(nombre))],
-    alCambiar: (i) => {
-      selPartir.poner(0);
-      const c = capa();
-      if (i < 1 || !esDibujada(c)) return;
-      const f = PARTIR[i - 1][1];
+  // LAS ONDAS GUARDADAS (2026-11-29, JP: «en la pizarrita, o en un archivo… o subir»): igual que
+  // los presets. La lista trae las de fábrica y, debajo, las guardadas en la caja; al lado, el
+  // nombre, guardar y borrar (en la caja, si se puede) y bajar y subir un archivo.
+  const selPartir = { el: el('select', `${estiloCampo}max-width:150px;`), poner: (x) => (selPartir.el.value = x) };
+  selPartir.el.setAttribute('aria-label', t('Partir de:'));
+  const nombreOnda = el('input', `${estiloCampo}width:96px;`);
+  nombreOnda.placeholder = t('Nombre de la onda');
+  nombreOnda.addEventListener('keydown', (ev) => ev.stopPropagation());
+  let ondasCaja = [];
+  const llenarOndas = async () => {
+    ondasCaja = [];
+    if (typeof pz.presets === 'function') {
+      try {
+        const l = await pz.presets();
+        for (const x of Array.isArray(l) ? l : []) {
+          const d = x && desempaquetarOnda(x.datos);
+          if (d) ondasCaja.push({ llave: x.nombre, nombre: d.nombre || String(x.nombre).slice(EN_CAJA_ONDA.length), onda: d.onda });
+        }
+      } catch {
+        ondasCaja = [];
+      }
+    }
+    const opcion = (valor, texto) => {
+      const o = el('option', '', texto);
+      o.value = valor;
+      return o;
+    };
+    const fab = el('optgroup');
+    fab.label = t('De fábrica');
+    PARTIR.forEach(([nombre], i) => fab.append(opcion(`f${i}`, t(nombre))));
+    const grupos = [opcion('', RAYA), fab];
+    if (typeof pz.presets === 'function') {
+      const g = el('optgroup');
+      g.label = t('En la caja');
+      ondasCaja.forEach((x, i) => g.append(opcion(`c${i}`, x.nombre)));
+      grupos.push(g);
+    }
+    selPartir.el.replaceChildren(...grupos);
+    selPartir.el.value = '';
+  };
+  const ponerOnda = (o) => ponerOsc({ n: o.n, arm: o.arm.slice(), fas: o.fas.slice() });
+  selPartir.el.addEventListener('change', () => {
+    const val = selPartir.el.value;
+    selPartir.el.value = '';
+    const c = capa();
+    if (!val || !esDibujada(c)) return;
+    if (val.startsWith('f')) {
+      const f = PARTIR[Number(val.slice(1))][1];
       const n = armDe(c).n;
       ponerOsc({ n, arm: Array.from({ length: n }, (_, k) => Math.round(f(k + 1) * 1000) / 1000), fas: Array.from({ length: n }, () => 0) });
-    },
+      nombreOnda.value = '';
+    } else {
+      const x = ondasCaja[Number(val.slice(1))];
+      if (!x) return;
+      ponerOnda(x.onda);
+      nombreOnda.value = x.nombre;
+    }
   });
+  const nombreDeOnda = () => {
+    const nombre = nombreOnda.value.trim();
+    if (!nombre) {
+      nombreOnda.focus();
+      avisar(t('Falta el nombre de la onda'));
+    }
+    return nombre;
+  };
+  const guardarOnda = boton(t('Guardar en la caja'), async () => {
+    const c = capa();
+    const nombre = nombreDeOnda();
+    if (!nombre || !esDibujada(c)) return;
+    const r = await pz.guardarPreset({ nombre: EN_CAJA_ONDA + nombre, datos: empaquetarOnda(nombre, armDe(c)) });
+    if (r === false) return avisar(t('No se pudo guardar en la caja'));
+    await llenarOndas();
+    avisar(t('Guardado en la caja'));
+  });
+  // (se borra la onda guardada que tiene el nombre escrito: la lista vuelve a la raya al elegir)
+  const borrarOnda = boton(t('Borrar'), async () => {
+    const nombre = nombreOnda.value.trim();
+    const x = ondasCaja.find((y) => y.nombre === nombre);
+    if (!x || typeof pz.borrarPreset !== 'function') return;
+    await pz.borrarPreset(x.llave);
+    await llenarOndas();
+    nombreOnda.value = '';
+  });
+  const bajarOnda = boton(t('Bajar archivo'), () => {
+    const c = capa();
+    if (!esDibujada(c)) return;
+    const nombre = nombreOnda.value.trim() || t('Onda');
+    const blob = new Blob([JSON.stringify(empaquetarOnda(nombre, armDe(c)), null, 1)], { type: 'application/json' });
+    const a = el('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${nombre.replace(/[\\/:*?"<>|]+/g, '_')}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+  const subidaOnda = el('input');
+  subidaOnda.type = 'file';
+  subidaOnda.accept = '.json,application/json';
+  subidaOnda.style.display = 'none';
+  subidaOnda.addEventListener('change', async () => {
+    const f = subidaOnda.files && subidaOnda.files[0];
+    subidaOnda.value = '';
+    if (!f || !esDibujada()) return;
+    let d = null;
+    try {
+      d = desempaquetarOnda(JSON.parse(await f.text()));
+    } catch {
+      d = null;
+    }
+    if (!d) return avisar(t('Ese archivo no es una onda del sampler'));
+    ponerOnda(d.onda);
+    nombreOnda.value = d.nombre;
+  });
+  const subirOnda = boton(t('Subir archivo'), () => subidaOnda.click());
   filaArm.append(el('span', `color:${v('tinta2')};`, t('Armónicos')), selCuantos.el, el('span', `color:${v('tinta2')};margin-left:8px;`, t('Partir de:')), selPartir.el);
+  filaArm.append(nombreOnda, ...(enLaCaja ? [guardarOnda, borrarOnda] : []), bajarOnda, subirOnda, subidaOnda);
+  void llenarOndas();
   const marcoArm = el('div', 'padding:0 10px 6px;display:none;');
   marcoArm.append(filaArm, barras.c, el('div', `color:${v('tinta2')};font-size:11px;margin-top:3px;`, t('Arrastrar las barras: cuánto suena cada armónico · dibujar sobre la onda: su forma')));
   // (mientras se arrastra, el instrumento se manda de a poco: no en cada movimiento)

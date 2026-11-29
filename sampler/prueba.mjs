@@ -4,7 +4,8 @@ import { nucleoSampler } from './nucleo.js';
 import { energias, golpes, parejos } from './tajadas.js';
 import { estirarTramos, segundosDe } from './estirar.js';
 import { FM, tono, porDefecto, anotador, pico } from '../comun/probar.mjs';
-import { FABRICA, estadoDeFabrica, empaquetar, desempaquetar } from './presets.js';
+import * as PRESETS from './presets.js';
+import { FABRICA, estadoDeFabrica, empaquetar, desempaquetar, empaquetarOnda, desempaquetarOnda } from './presets.js';
 
 const N = nucleoSampler();
 // Los parámetros por capa (2026-11-25): las pruebas de antes hablan de una envolvente y un filtro
@@ -355,6 +356,12 @@ function dB24() {
   const d = desempaquetar(JSON.parse(JSON.stringify(empaquetar('mío', e))));
   a.ver('un preset en un archivo: va y vuelve igual', d && d.nombre === 'mío' && JSON.stringify(d.estado) === JSON.stringify(e) ? 1 : 0, 1, 0);
   a.ver('… y lo que no es un preset no se toma', desempaquetar({ formato: 'otro', estado: {} }) === null && desempaquetar(null) === null ? 1 : 0, 1, 0);
+  // las ondas guardadas (2026-11-29): van y vuelven por un archivo o por la caja, limpias
+  const o = desempaquetarOnda(JSON.parse(JSON.stringify(empaquetarOnda('mía', { forma: 4, n: 16, arm: [1, 0.5, 7, 'x'], fas: [0, 1.5] }))));
+  a.ver('una onda empaquetada vuelve con su nombre y sus 16 armónicos', o && o.nombre === 'mía' && o.onda.n === 16 && o.onda.arm.length === 16 && o.onda.fas.length === 16 ? 1 : 0, 1, 0);
+  a.ver('… con lo de afuera del rango y lo que no es número arreglado', o.onda.arm[0] === 1 && o.onda.arm[1] === 0.5 && o.onda.arm[2] === 1 && o.onda.arm[3] === 0 && o.onda.fas[1] === 1.5 ? 1 : 0, 1, 0);
+  a.ver('… un preset no es una onda, ni una onda un preset', desempaquetarOnda(empaquetar('p', e)) === null && desempaquetar(empaquetarOnda('o', { n: 32, arm: [1] })) === null && desempaquetarOnda({ formato: 'pz-sampler-onda', onda: {} }) === null ? 1 : 0, 1, 0);
+  a.ver('ya no se guarda en el navegador', ['leerPropios', 'guardarPropio', 'borrarPropio'].some((k) => k in PRESETS) ? 1 : 0, 0, 0);
 }
 
 // 2026-11-29: el soplo (el modelo físico) salió del sampler y es un proyecto aparte, rapiman/Neyen.
