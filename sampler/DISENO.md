@@ -125,7 +125,7 @@ CAPA = { m, ini, lIni, lFin, fin, loop, alt: [a, l, r], gan, pan, afinar, cortes
    bajo la mitad de la frecuencia de muestreo (sin frecuencias dobladas); la más completa queda con
    pico 1, como las otras formas. En la carpeta Fuente, con «Forma: Dibujada»: las barras de los
    armónicos se arrastran, y sobre la onda de arriba se dibuja la curva con el mouse (lo dibujado
-   se pasa a armónicos, con sus fases); «Partir de» pone un seno, una sierra, una cuadrada, una
+   se pasa a armónicos, con sus fases); «Partir de» (una lista, pedida así por JP) pone un seno, una sierra, una cuadrada, una
    guata o un órgano. FALTA: oírla. No pedido todavía: sacar la onda de un audio («no todavía»),
    una lista de ondas ya hechas, y pasar de una onda a otra mientras suena la nota.
 

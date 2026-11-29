@@ -613,16 +613,22 @@ export function crearCaratula(nodo) {
   barras.c.style.touchAction = 'none';
   barras.c.style.cursor = 'ns-resize';
   const filaArm = el('div', 'display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-bottom:4px;');
-  filaArm.append(el('span', `color:${v('tinta2')};`, t('Armónicos')), selCuantos.el, el('span', `color:${v('tinta2')};margin-left:8px;`, t('Partir de:')));
-  for (const [nombre, f] of PARTIR)
-    filaArm.append(
-      boton(t(nombre), () => {
-        const c = capa();
-        if (!esDibujada(c)) return;
-        const n = armDe(c).n;
-        ponerOsc({ n, arm: Array.from({ length: n }, (_, k) => Math.round(f(k + 1) * 1000) / 1000), fas: Array.from({ length: n }, () => 0) });
-      }),
-    );
+  // «Partir de»: una lista (JP, 2026-11-29: «más me importa que partir de sea un listado»); al
+  // elegir una, pone sus armónicos y la lista vuelve a la raya (lo que se edite después ya es otra onda)
+  const RAYA = '\u2014';
+  const selPartir = elegidor({
+    nombre: t('Partir de:'),
+    opciones: [RAYA, ...PARTIR.map(([nombre]) => t(nombre))],
+    alCambiar: (i) => {
+      selPartir.poner(0);
+      const c = capa();
+      if (i < 1 || !esDibujada(c)) return;
+      const f = PARTIR[i - 1][1];
+      const n = armDe(c).n;
+      ponerOsc({ n, arm: Array.from({ length: n }, (_, k) => Math.round(f(k + 1) * 1000) / 1000), fas: Array.from({ length: n }, () => 0) });
+    },
+  });
+  filaArm.append(el('span', `color:${v('tinta2')};`, t('Armónicos')), selCuantos.el, el('span', `color:${v('tinta2')};margin-left:8px;`, t('Partir de:')), selPartir.el);
   const marcoArm = el('div', 'padding:0 10px 6px;display:none;');
   marcoArm.append(filaArm, barras.c, el('div', `color:${v('tinta2')};font-size:11px;margin-top:3px;`, t('Arrastrar las barras: cuánto suena cada armónico · dibujar sobre la onda: su forma')));
   // (mientras se arrastra, el instrumento se manda de a poco: no en cada movimiento)

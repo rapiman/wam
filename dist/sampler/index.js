@@ -4173,16 +4173,20 @@ function crearCaratula(nodo) {
   barras.c.style.touchAction = "none";
   barras.c.style.cursor = "ns-resize";
   const filaArm = el("div", "display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-bottom:4px;");
-  filaArm.append(el("span", `color:${v("tinta2")};`, t("Arm\xF3nicos")), selCuantos.el, el("span", `color:${v("tinta2")};margin-left:8px;`, t("Partir de:")));
-  for (const [nombre, f] of PARTIR)
-    filaArm.append(
-      boton(t(nombre), () => {
-        const c = capa();
-        if (!esDibujada(c)) return;
-        const n = armDe(c).n;
-        ponerOsc({ n, arm: Array.from({ length: n }, (_, k) => Math.round(f(k + 1) * 1e3) / 1e3), fas: Array.from({ length: n }, () => 0) });
-      })
-    );
+  const RAYA = "\u2014";
+  const selPartir = elegidor({
+    nombre: t("Partir de:"),
+    opciones: [RAYA, ...PARTIR.map(([nombre]) => t(nombre))],
+    alCambiar: (i) => {
+      selPartir.poner(0);
+      const c = capa();
+      if (i < 1 || !esDibujada(c)) return;
+      const f = PARTIR[i - 1][1];
+      const n = armDe(c).n;
+      ponerOsc({ n, arm: Array.from({ length: n }, (_, k) => Math.round(f(k + 1) * 1e3) / 1e3), fas: Array.from({ length: n }, () => 0) });
+    }
+  });
+  filaArm.append(el("span", `color:${v("tinta2")};`, t("Arm\xF3nicos")), selCuantos.el, el("span", `color:${v("tinta2")};margin-left:8px;`, t("Partir de:")), selPartir.el);
   const marcoArm = el("div", "padding:0 10px 6px;display:none;");
   marcoArm.append(filaArm, barras.c, el("div", `color:${v("tinta2")};font-size:11px;margin-top:3px;`, t("Arrastrar las barras: cu\xE1nto suena cada arm\xF3nico \xB7 dibujar sobre la onda: su forma")));
   let relojDib = 0;
