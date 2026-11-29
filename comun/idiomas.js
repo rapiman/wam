@@ -42,6 +42,7 @@ const TEXTOS = {
   'Ese archivo no es un preset del sampler': ['That file is not a sampler preset', 'Esse arquivo não é uma predefinição do sampler', 'Ce fichier n’est pas un préréglage du sampler', 'Fitxategi hori ez da samplerraren aurrezarpen bat', 'Этот файл не пресет сэмплера', 'そのファイルはサンプラーのプリセットではありません', '그 파일은 샘플러 프리셋이 아닙니다', '该文件不是采样器预设', 'ไฟล์นั้นไม่ใช่พรีเซ็ตของแซมเพลอร์'],
   'Los audios abiertos desde el computador no quedan en el preset': ['Audio opened from the computer is not kept in the preset', 'Os áudios abertos do computador não ficam na predefinição', 'Les sons ouverts depuis l’ordinateur ne restent pas dans le préréglage', 'Ordenagailutik irekitako audioak ez dira aurrezarpenean gelditzen', 'Аудио, открытое с компьютера, не сохраняется в пресете', 'コンピューターから開いた音声はプリセットに残りません', '컴퓨터에서 연 오디오는 프리셋에 남지 않습니다', '从电脑打开的音频不会保存在预设中', 'เสียงที่เปิดจากคอมพิวเตอร์จะไม่ถูกเก็บในพรีเซ็ต'],
   'Trutruka (cañería de agua y cacho de vaca)': ['Trutruka (water pipe and cow horn)', 'Trutruka (cano de água e chifre de vaca)', 'Trutruka (tuyau d’eau et corne de vache)', 'Trutruka (ur-hodia eta behi-adarra)', 'Трутрука (водопроводная труба и коровий рог)', 'トゥルトゥルカ（水道管と牛の角）', '트루트루카 (수도관과 소뿔)', 'trutruka（水管与牛角）', 'ตรูตรูกา (ท่อประปาและเขาวัว)'],
+  'Trutruka metálica': ['Metallic trutruka', 'Trutruka metálica', 'Trutruka métallique', 'Trutruka metalikoa', 'Металлическая трутрука', '金属的なトゥルトゥルカ', '금속성 트루트루카', '金属感 trutruka', 'ตรูตรูกาโลหะ'],
   'Ñolkiñ de cañería (gas y cacho de cabra)': ['Ñolkiñ, pipe (gas pipe and goat horn)', 'Ñolkiñ de cano (gás e chifre de cabra)', 'Ñolkiñ en tuyau (gaz et corne de chèvre)', 'Hodizko ñolkiña (gas-hodia eta ahuntz-adarra)', 'Ньолькинь из трубы (газовая труба и козий рог)', 'ニョルキン・管（ガス管とヤギの角）', '관 뇰킨 (가스관과 염소 뿔)', '管制 ñolkiñ（燃气管与山羊角）', 'ญอลกิญท่อ (ท่อแก๊สและเขาแพะ)'],
   'Ñolkiñ de tallo (con cono de hoja)': ['Ñolkiñ, stalk (with leaf cone)', 'Ñolkiñ de talo (com cone de folha)', 'Ñolkiñ en tige (avec cône de feuille)', 'Zurtoinezko ñolkiña (hosto-konoarekin)', 'Ньолькинь из стебля (с конусом из листа)', 'ニョルキン・茎（葉の円錐つき）', '줄기 뇰킨 (잎 원뿔)', '茎制 ñolkiñ（带叶卷锥）', 'ญอลกิญลำต้น (มีกรวยใบไม้)'],
 
@@ -266,6 +267,8 @@ const TEXTOS = {
   'Largo 2 m': ['Length 2 m', 'Comprimento 2 m', 'Longueur 2 m', 'Luzera 2 m', 'Длина 2 м', '長さ 2 m', '길이 2 m', '长度 2 米', 'ยาว 2 ม.'],
   'Pared del tubo': ['Tube wall', 'Parede do tubo', 'Paroi du tube', 'Hodiaren horma', 'Стенка трубы', '管の壁', '관 벽', '管壁', 'ผนังท่อ'],
   Pared: ['Wall', 'Parede', 'Paroi', 'Horma', 'Стенка', '壁', '벽', '管壁', 'ผนัง'],
+  'Temblor del labio': ['Lip tremble', 'Tremor do lábio', 'Tremblement des lèvres', 'Ezpainaren dardara', 'Дрожание губ', '唇の震え', '입술 떨림', '嘴唇颤动', 'ริมฝีปากสั่น'],
+  Temblor: ['Tremble', 'Tremor', 'Tremblement', 'Dardara', 'Дрожание', '震え', '떨림', '颤动', 'สั่น'],
   'Cacho blando': ['Soft horn', 'Chifre macio', 'Pavillon souple', 'Adar biguna', 'Мягкий раструб', '柔らかい角', '부드러운 뿔', '软喇叭口', 'ปากแตรนุ่ม'],
   Blando: ['Soft', 'Macio', 'Souple', 'Biguna', 'Мягкость', '柔らかさ', '부드러움', '软', 'นุ่ม'],
   Labio: ['Lip', 'Lábio', 'Lèvre', 'Ezpaina', 'Губа', '唇', '입술', '唇', 'ริมฝีปาก'],

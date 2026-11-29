@@ -219,6 +219,7 @@ export function nucleoSampler() {
           { id: 'svn', nombre: 'Variación entre notas', corto: 'Variación', sub: 'sop2', min: 0, max: 100, defecto: 0, unidad: '%', paso: 1 },
           { id: 'sin', nombre: 'Inestabilidad', sub: 'sop2', min: 0, max: 50, defecto: 0, unidad: 'ct', paso: 1 },
           { id: 'siv', nombre: 'Velocidad de la inestabilidad', corto: 'Velocidad', sub: 'sop2', min: 0.5, max: 15, defecto: 5, unidad: 'Hz', paso: 0.1, dec: 1 },
+          { id: 'stl', nombre: 'Temblor del labio', corto: 'Temblor', sub: 'sop2', min: 0, max: 100, defecto: 0, unidad: 'ct', paso: 1 },
           { id: 'ssa', nombre: 'Salto', sub: 'sop2', min: 0, max: 100, defecto: 70, unidad: '%', paso: 1 },
           { id: 'sas', nombre: 'Aspereza', sub: 'sop2', min: 0, max: 100, defecto: 0, unidad: '%', paso: 1 },
           { id: 'sgr', nombre: 'Gruñido', sub: 'sop2', min: 0, max: 100, defecto: 0, unidad: '%', paso: 1 },
@@ -1037,6 +1038,14 @@ export function nucleoSampler() {
         // lo agarra en la resonancia más cercana: el quiebre entre armónicos)
         if (g.slg >= 0.5 && cap.fLv) fL = cap.fLv * Math.pow(fL / cap.fLv, 1 - Math.exp(-CADA / Math.max(1, (g.slt / 1000) * fm)));
         cap.fLv = fL;
+        // (2026-11-28) el temblor del labio: la afinación del labio tiembla sola (no la del tubo), a
+        // «Velocidad de la inestabilidad»; el labio se desafina contra el tubo y la nota cambia de
+        // volumen y de color, un poco de altura (la vida de la trutruka de la grabación)
+        if (g.stl > 0) {
+          const cT = 1 - Math.exp((-2 * Math.PI * g.siv * CADA) / fm);
+          cap.rt = (cap.rt || 0) + cT * (azar() * 1.732 - (cap.rt || 0));
+          fL *= Math.pow(2, (g.stl * cap.rt) / Math.sqrt(cT / (2 - cT)) / 1200);
+        }
         fL = Math.min(0.2 * fm, fL);
         const w = (2 * Math.PI * fL) / fm;
         // (con el labio de flujo de aire, más angosto todavía y afinado un poco abajo de la nota —el
@@ -1288,7 +1297,7 @@ export function nucleoSampler() {
 
     // Lo de cada capa (1, 2, 3) que dicen los parámetros, leído una vez por bloque. Los nombres
     // (`c1vat`…) se arman una sola vez: armarlos en cada bloque costaba más que el sonido.
-    const CLAVES = ['smt', 'sex', 'sfo', 'stb', 'stn', 'sgm', 'slm', 'slc', 'sdc', 'slh', 'sdh', 'sfh', 'spa', 'scb', 'sen', 'svu', 'ssn', 'slb', 'sbq', 'sbv', 'sbg', 'sbr', 'stf', 'sai', 'sem', 'sru', 'ssu', 'sds', 'sdt', 'sdx', 'slg', 'slt', 'sgl', 'srs', 'svn', 'sin', 'siv', 'ssa', 'sas', 'sgr', 'sgi', 'sap', 'sca', 'sbo', 'sf1', 'sf2', 'stc', 'sdf', 'sde', 'sfa', 'mhm', 'mhi', 'mhz', 'mrm', 'mrf', 'mrz', 'mcm', 'mct', 'mcy', 'niv', 'afi', 'vat', 'val', 'vdt', 'vbp', 'vst', 'vsl', 'vrt', 'vvs', 'vvt', 'vkt', 'ft', 'fc', 'fr', 'fi', 'fl0', 'fat', 'fal', 'fdt', 'fbp', 'fst', 'fsl', 'frt', 'frl', 'fvi', 'fvt', 'fkc', 'fkt', 'pi', 'pl0', 'pat', 'pal', 'pdt', 'prt', 'prl', 'pvi', 'pvt'];
+    const CLAVES = ['smt', 'sex', 'sfo', 'stb', 'stn', 'sgm', 'slm', 'slc', 'sdc', 'slh', 'sdh', 'sfh', 'spa', 'scb', 'sen', 'svu', 'ssn', 'slb', 'sbq', 'sbv', 'sbg', 'sbr', 'stf', 'sai', 'sem', 'sru', 'ssu', 'sds', 'sdt', 'sdx', 'slg', 'slt', 'sgl', 'srs', 'svn', 'sin', 'siv', 'stl', 'ssa', 'sas', 'sgr', 'sgi', 'sap', 'sca', 'sbo', 'sf1', 'sf2', 'stc', 'sdf', 'sde', 'sfa', 'mhm', 'mhi', 'mhz', 'mrm', 'mrf', 'mrz', 'mcm', 'mct', 'mcy', 'niv', 'afi', 'vat', 'val', 'vdt', 'vbp', 'vst', 'vsl', 'vrt', 'vvs', 'vvt', 'vkt', 'ft', 'fc', 'fr', 'fi', 'fl0', 'fat', 'fal', 'fdt', 'fbp', 'fst', 'fsl', 'frt', 'frl', 'fvi', 'fvt', 'fkc', 'fkt', 'pi', 'pl0', 'pat', 'pal', 'pdt', 'prt', 'prl', 'pvi', 'pvt'];
     for (const pre of ['vvp', 'vkp', 'fvp', 'fkp']) for (const L of 'ADSR') CLAVES.push(pre + L);
     const DEFECTO = {};
     for (const q of PARAMS) if (q.id.startsWith('c1')) DEFECTO[q.id.slice(2)] = q.defecto;

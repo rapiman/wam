@@ -1724,6 +1724,7 @@ function nucleoSampler() {
           { id: "svn", nombre: "Variaci\xF3n entre notas", corto: "Variaci\xF3n", sub: "sop2", min: 0, max: 100, defecto: 0, unidad: "%", paso: 1 },
           { id: "sin", nombre: "Inestabilidad", sub: "sop2", min: 0, max: 50, defecto: 0, unidad: "ct", paso: 1 },
           { id: "siv", nombre: "Velocidad de la inestabilidad", corto: "Velocidad", sub: "sop2", min: 0.5, max: 15, defecto: 5, unidad: "Hz", paso: 0.1, dec: 1 },
+          { id: "stl", nombre: "Temblor del labio", corto: "Temblor", sub: "sop2", min: 0, max: 100, defecto: 0, unidad: "ct", paso: 1 },
           { id: "ssa", nombre: "Salto", sub: "sop2", min: 0, max: 100, defecto: 70, unidad: "%", paso: 1 },
           { id: "sas", nombre: "Aspereza", sub: "sop2", min: 0, max: 100, defecto: 0, unidad: "%", paso: 1 },
           { id: "sgr", nombre: "Gru\xF1ido", sub: "sop2", min: 0, max: 100, defecto: 0, unidad: "%", paso: 1 },
@@ -2430,6 +2431,11 @@ function nucleoSampler() {
         }
         if (g.slg >= 0.5 && cap.fLv) fL = cap.fLv * Math.pow(fL / cap.fLv, 1 - Math.exp(-CADA / Math.max(1, g.slt / 1e3 * fm)));
         cap.fLv = fL;
+        if (g.stl > 0) {
+          const cT = 1 - Math.exp(-2 * Math.PI * g.siv * CADA / fm);
+          cap.rt = (cap.rt || 0) + cT * (azar() * 1.732 - (cap.rt || 0));
+          fL *= Math.pow(2, g.stl * cap.rt / Math.sqrt(cT / (2 - cT)) / 1200);
+        }
         fL = Math.min(0.2 * fm, fL);
         const w = 2 * Math.PI * fL / fm;
         const r = 1 - Math.PI * (g.stb >= 0.5 || M.med ? (M.flujo ? 0.15 : 0.6) * M.fTx : 0.15 * fL) / fm;
@@ -2652,7 +2658,7 @@ function nucleoSampler() {
       if (k === 3) return 2 * ph - 1;
       return l.azar;
     };
-    const CLAVES = ["smt", "sex", "sfo", "stb", "stn", "sgm", "slm", "slc", "sdc", "slh", "sdh", "sfh", "spa", "scb", "sen", "svu", "ssn", "slb", "sbq", "sbv", "sbg", "sbr", "stf", "sai", "sem", "sru", "ssu", "sds", "sdt", "sdx", "slg", "slt", "sgl", "srs", "svn", "sin", "siv", "ssa", "sas", "sgr", "sgi", "sap", "sca", "sbo", "sf1", "sf2", "stc", "sdf", "sde", "sfa", "mhm", "mhi", "mhz", "mrm", "mrf", "mrz", "mcm", "mct", "mcy", "niv", "afi", "vat", "val", "vdt", "vbp", "vst", "vsl", "vrt", "vvs", "vvt", "vkt", "ft", "fc", "fr", "fi", "fl0", "fat", "fal", "fdt", "fbp", "fst", "fsl", "frt", "frl", "fvi", "fvt", "fkc", "fkt", "pi", "pl0", "pat", "pal", "pdt", "prt", "prl", "pvi", "pvt"];
+    const CLAVES = ["smt", "sex", "sfo", "stb", "stn", "sgm", "slm", "slc", "sdc", "slh", "sdh", "sfh", "spa", "scb", "sen", "svu", "ssn", "slb", "sbq", "sbv", "sbg", "sbr", "stf", "sai", "sem", "sru", "ssu", "sds", "sdt", "sdx", "slg", "slt", "sgl", "srs", "svn", "sin", "siv", "stl", "ssa", "sas", "sgr", "sgi", "sap", "sca", "sbo", "sf1", "sf2", "stc", "sdf", "sde", "sfa", "mhm", "mhi", "mhz", "mrm", "mrf", "mrz", "mcm", "mct", "mcy", "niv", "afi", "vat", "val", "vdt", "vbp", "vst", "vsl", "vrt", "vvs", "vvt", "vkt", "ft", "fc", "fr", "fi", "fl0", "fat", "fal", "fdt", "fbp", "fst", "fsl", "frt", "frl", "fvi", "fvt", "fkc", "fkt", "pi", "pl0", "pat", "pal", "pdt", "prt", "prl", "pvi", "pvt"];
     for (const pre of ["vvp", "vkp", "fvp", "fkp"]) for (const L of "ADSR") CLAVES.push(pre + L);
     const DEFECTO = {};
     for (const q of PARAMS) if (q.id.startsWith("c1")) DEFECTO[q.id.slice(2)] = q.defecto;
@@ -3449,6 +3455,7 @@ var TEXTOS = {
   "Ese archivo no es un preset del sampler": ["That file is not a sampler preset", "Esse arquivo n\xE3o \xE9 uma predefini\xE7\xE3o do sampler", "Ce fichier n\u2019est pas un pr\xE9r\xE9glage du sampler", "Fitxategi hori ez da samplerraren aurrezarpen bat", "\u042D\u0442\u043E\u0442 \u0444\u0430\u0439\u043B \u043D\u0435 \u043F\u0440\u0435\u0441\u0435\u0442 \u0441\u044D\u043C\u043F\u043B\u0435\u0440\u0430", "\u305D\u306E\u30D5\u30A1\u30A4\u30EB\u306F\u30B5\u30F3\u30D7\u30E9\u30FC\u306E\u30D7\u30EA\u30BB\u30C3\u30C8\u3067\u306F\u3042\u308A\u307E\u305B\u3093", "\uADF8 \uD30C\uC77C\uC740 \uC0D8\uD50C\uB7EC \uD504\uB9AC\uC14B\uC774 \uC544\uB2D9\uB2C8\uB2E4", "\u8BE5\u6587\u4EF6\u4E0D\u662F\u91C7\u6837\u5668\u9884\u8BBE", "\u0E44\u0E1F\u0E25\u0E4C\u0E19\u0E31\u0E49\u0E19\u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48\u0E1E\u0E23\u0E35\u0E40\u0E0B\u0E47\u0E15\u0E02\u0E2D\u0E07\u0E41\u0E0B\u0E21\u0E40\u0E1E\u0E25\u0E2D\u0E23\u0E4C"],
   "Los audios abiertos desde el computador no quedan en el preset": ["Audio opened from the computer is not kept in the preset", "Os \xE1udios abertos do computador n\xE3o ficam na predefini\xE7\xE3o", "Les sons ouverts depuis l\u2019ordinateur ne restent pas dans le pr\xE9r\xE9glage", "Ordenagailutik irekitako audioak ez dira aurrezarpenean gelditzen", "\u0410\u0443\u0434\u0438\u043E, \u043E\u0442\u043A\u0440\u044B\u0442\u043E\u0435 \u0441 \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u0430, \u043D\u0435 \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u0435\u0442\u0441\u044F \u0432 \u043F\u0440\u0435\u0441\u0435\u0442\u0435", "\u30B3\u30F3\u30D4\u30E5\u30FC\u30BF\u30FC\u304B\u3089\u958B\u3044\u305F\u97F3\u58F0\u306F\u30D7\u30EA\u30BB\u30C3\u30C8\u306B\u6B8B\u308A\u307E\u305B\u3093", "\uCEF4\uD4E8\uD130\uC5D0\uC11C \uC5F0 \uC624\uB514\uC624\uB294 \uD504\uB9AC\uC14B\uC5D0 \uB0A8\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4", "\u4ECE\u7535\u8111\u6253\u5F00\u7684\u97F3\u9891\u4E0D\u4F1A\u4FDD\u5B58\u5728\u9884\u8BBE\u4E2D", "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E17\u0E35\u0E48\u0E40\u0E1B\u0E34\u0E14\u0E08\u0E32\u0E01\u0E04\u0E2D\u0E21\u0E1E\u0E34\u0E27\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E08\u0E30\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01\u0E40\u0E01\u0E47\u0E1A\u0E43\u0E19\u0E1E\u0E23\u0E35\u0E40\u0E0B\u0E47\u0E15"],
   "Trutruka (ca\xF1er\xEDa de agua y cacho de vaca)": ["Trutruka (water pipe and cow horn)", "Trutruka (cano de \xE1gua e chifre de vaca)", "Trutruka (tuyau d\u2019eau et corne de vache)", "Trutruka (ur-hodia eta behi-adarra)", "\u0422\u0440\u0443\u0442\u0440\u0443\u043A\u0430 (\u0432\u043E\u0434\u043E\u043F\u0440\u043E\u0432\u043E\u0434\u043D\u0430\u044F \u0442\u0440\u0443\u0431\u0430 \u0438 \u043A\u043E\u0440\u043E\u0432\u0438\u0439 \u0440\u043E\u0433)", "\u30C8\u30A5\u30EB\u30C8\u30A5\u30EB\u30AB\uFF08\u6C34\u9053\u7BA1\u3068\u725B\u306E\u89D2\uFF09", "\uD2B8\uB8E8\uD2B8\uB8E8\uCE74 (\uC218\uB3C4\uAD00\uACFC \uC18C\uBFD4)", "trutruka\uFF08\u6C34\u7BA1\u4E0E\u725B\u89D2\uFF09", "\u0E15\u0E23\u0E39\u0E15\u0E23\u0E39\u0E01\u0E32 (\u0E17\u0E48\u0E2D\u0E1B\u0E23\u0E30\u0E1B\u0E32\u0E41\u0E25\u0E30\u0E40\u0E02\u0E32\u0E27\u0E31\u0E27)"],
+  "Trutruka met\xE1lica": ["Metallic trutruka", "Trutruka met\xE1lica", "Trutruka m\xE9tallique", "Trutruka metalikoa", "\u041C\u0435\u0442\u0430\u043B\u043B\u0438\u0447\u0435\u0441\u043A\u0430\u044F \u0442\u0440\u0443\u0442\u0440\u0443\u043A\u0430", "\u91D1\u5C5E\u7684\u306A\u30C8\u30A5\u30EB\u30C8\u30A5\u30EB\u30AB", "\uAE08\uC18D\uC131 \uD2B8\uB8E8\uD2B8\uB8E8\uCE74", "\u91D1\u5C5E\u611F trutruka", "\u0E15\u0E23\u0E39\u0E15\u0E23\u0E39\u0E01\u0E32\u0E42\u0E25\u0E2B\u0E30"],
   "\xD1olki\xF1 de ca\xF1er\xEDa (gas y cacho de cabra)": ["\xD1olki\xF1, pipe (gas pipe and goat horn)", "\xD1olki\xF1 de cano (g\xE1s e chifre de cabra)", "\xD1olki\xF1 en tuyau (gaz et corne de ch\xE8vre)", "Hodizko \xF1olki\xF1a (gas-hodia eta ahuntz-adarra)", "\u041D\u044C\u043E\u043B\u044C\u043A\u0438\u043D\u044C \u0438\u0437 \u0442\u0440\u0443\u0431\u044B (\u0433\u0430\u0437\u043E\u0432\u0430\u044F \u0442\u0440\u0443\u0431\u0430 \u0438 \u043A\u043E\u0437\u0438\u0439 \u0440\u043E\u0433)", "\u30CB\u30E7\u30EB\u30AD\u30F3\u30FB\u7BA1\uFF08\u30AC\u30B9\u7BA1\u3068\u30E4\u30AE\u306E\u89D2\uFF09", "\uAD00 \uB1F0\uD0A8 (\uAC00\uC2A4\uAD00\uACFC \uC5FC\uC18C \uBFD4)", "\u7BA1\u5236 \xF1olki\xF1\uFF08\u71C3\u6C14\u7BA1\u4E0E\u5C71\u7F8A\u89D2\uFF09", "\u0E0D\u0E2D\u0E25\u0E01\u0E34\u0E0D\u0E17\u0E48\u0E2D (\u0E17\u0E48\u0E2D\u0E41\u0E01\u0E4A\u0E2A\u0E41\u0E25\u0E30\u0E40\u0E02\u0E32\u0E41\u0E1E\u0E30)"],
   "\xD1olki\xF1 de tallo (con cono de hoja)": ["\xD1olki\xF1, stalk (with leaf cone)", "\xD1olki\xF1 de talo (com cone de folha)", "\xD1olki\xF1 en tige (avec c\xF4ne de feuille)", "Zurtoinezko \xF1olki\xF1a (hosto-konoarekin)", "\u041D\u044C\u043E\u043B\u044C\u043A\u0438\u043D\u044C \u0438\u0437 \u0441\u0442\u0435\u0431\u043B\u044F (\u0441 \u043A\u043E\u043D\u0443\u0441\u043E\u043C \u0438\u0437 \u043B\u0438\u0441\u0442\u0430)", "\u30CB\u30E7\u30EB\u30AD\u30F3\u30FB\u830E\uFF08\u8449\u306E\u5186\u9310\u3064\u304D\uFF09", "\uC904\uAE30 \uB1F0\uD0A8 (\uC78E \uC6D0\uBFD4)", "\u830E\u5236 \xF1olki\xF1\uFF08\u5E26\u53F6\u5377\u9525\uFF09", "\u0E0D\u0E2D\u0E25\u0E01\u0E34\u0E0D\u0E25\u0E33\u0E15\u0E49\u0E19 (\u0E21\u0E35\u0E01\u0E23\u0E27\u0E22\u0E43\u0E1A\u0E44\u0E21\u0E49)"],
   // --- los parámetros
@@ -3670,6 +3677,8 @@ var TEXTOS = {
   "Largo 2 m": ["Length 2 m", "Comprimento 2 m", "Longueur 2 m", "Luzera 2 m", "\u0414\u043B\u0438\u043D\u0430 2 \u043C", "\u9577\u3055 2 m", "\uAE38\uC774 2 m", "\u957F\u5EA6 2 \u7C73", "\u0E22\u0E32\u0E27 2 \u0E21."],
   "Pared del tubo": ["Tube wall", "Parede do tubo", "Paroi du tube", "Hodiaren horma", "\u0421\u0442\u0435\u043D\u043A\u0430 \u0442\u0440\u0443\u0431\u044B", "\u7BA1\u306E\u58C1", "\uAD00 \uBCBD", "\u7BA1\u58C1", "\u0E1C\u0E19\u0E31\u0E07\u0E17\u0E48\u0E2D"],
   Pared: ["Wall", "Parede", "Paroi", "Horma", "\u0421\u0442\u0435\u043D\u043A\u0430", "\u58C1", "\uBCBD", "\u7BA1\u58C1", "\u0E1C\u0E19\u0E31\u0E07"],
+  "Temblor del labio": ["Lip tremble", "Tremor do l\xE1bio", "Tremblement des l\xE8vres", "Ezpainaren dardara", "\u0414\u0440\u043E\u0436\u0430\u043D\u0438\u0435 \u0433\u0443\u0431", "\u5507\u306E\u9707\u3048", "\uC785\uC220 \uB5A8\uB9BC", "\u5634\u5507\u98A4\u52A8", "\u0E23\u0E34\u0E21\u0E1D\u0E35\u0E1B\u0E32\u0E01\u0E2A\u0E31\u0E48\u0E19"],
+  Temblor: ["Tremble", "Tremor", "Tremblement", "Dardara", "\u0414\u0440\u043E\u0436\u0430\u043D\u0438\u0435", "\u9707\u3048", "\uB5A8\uB9BC", "\u98A4\u52A8", "\u0E2A\u0E31\u0E48\u0E19"],
   "Cacho blando": ["Soft horn", "Chifre macio", "Pavillon souple", "Adar biguna", "\u041C\u044F\u0433\u043A\u0438\u0439 \u0440\u0430\u0441\u0442\u0440\u0443\u0431", "\u67D4\u3089\u304B\u3044\u89D2", "\uBD80\uB4DC\uB7EC\uC6B4 \uBFD4", "\u8F6F\u5587\u53ED\u53E3", "\u0E1B\u0E32\u0E01\u0E41\u0E15\u0E23\u0E19\u0E38\u0E48\u0E21"],
   Blando: ["Soft", "Macio", "Souple", "Biguna", "\u041C\u044F\u0433\u043A\u043E\u0441\u0442\u044C", "\u67D4\u3089\u304B\u3055", "\uBD80\uB4DC\uB7EC\uC6C0", "\u8F6F", "\u0E19\u0E38\u0E48\u0E21"],
   Labio: ["Lip", "L\xE1bio", "L\xE8vre", "Ezpaina", "\u0413\u0443\u0431\u0430", "\u5507", "\uC785\uC220", "\u5507", "\u0E23\u0E34\u0E21\u0E1D\u0E35\u0E1B\u0E32\u0E01"],
@@ -4170,11 +4179,19 @@ var FORMATO = "pz-sampler-preset";
 var LLAVE = "pz-wam-sampler-presets";
 var SOPLO = { zonas: [{ baja: 0, alta: 127, raiz: 60, capas: [{ mod: {} }] }] };
 var BASE_SOPLO = { vat: 30, vrt: 120, vvs: 0 };
+var TRUTRUKA = { ...BASE_SOPLO, smt: 1, stb: 1, stn: 28, stf: -50, sgm: 1, sdc: 20, slh: 35, sdh: 90, sfh: 50, slb: 1, slg: 1, slt: 60, sai: 60, sru: 5, sgl: 0, srs: 80, svn: 20, vat: 5, vrt: 80, sds: 20, sdt: 300, sin: 10, siv: 5, stl: 25, sbr: 60, sgi: 25 };
 var FABRICA = [
   {
     nombre: "Trutruka (ca\xF1er\xEDa de agua y cacho de vaca)",
     inst: SOPLO,
-    capa1: { ...BASE_SOPLO, smt: 1, stb: 1, stn: 28, stf: -50, sgm: 1, sdc: 20, slh: 35, sdh: 90, sfh: 50, slb: 1, slg: 1, slt: 60, sai: 60, sru: 5, sgl: 0, srs: 30, svn: 20, vat: 5, vrt: 80, sds: 20, sdt: 300 }
+    capa1: { ...TRUTRUKA, ft: 1, fc: 3500, fr: 10 }
+  },
+  {
+    // (2026-11-28) la misma, con el brillo metálico del filtro resonante (JP: «suena más antiguo,
+    // años 80»; la otra, «como de la tele de los 90»)
+    nombre: "Trutruka met\xE1lica",
+    inst: SOPLO,
+    capa1: { ...TRUTRUKA, ft: 1, fc: 3e3, fr: 40 }
   },
   {
     nombre: "\xD1olki\xF1 de ca\xF1er\xEDa (gas y cacho de cabra)",
@@ -5015,7 +5032,7 @@ function crearCaratula(nodo) {
   const CARPETAS = [
     ["facil", "F\xE1cil", () => [marco(hojas.general, titulo(t("Filtro")), moldeado.crearGrupo(["ft", "fc", "fr", "fi"]))]],
     ["fuente", "Fuente", () => [ayuda, marcoTec, filaZona, filaCapas, filaDir, marcoOnda, filaTajadas, filaCapa, filaEstirar, filaCapaFuente]],
-    ["soplo", "Soplo", () => [marco(el("div", `color:${v("tinta2")};font-size:11px;`, t("Para una capa con la fuente \xABSoplo\xBB: el modelo del tubo y c\xF3mo se toca. La envolvente de Volumen es el soplo.")), titulo(t("Tubo")), moldeado.crearGrupo(["smt", "sex", "sfo", "stb", "stn", "stf"]), titulo(t("Medidas del tubo")), moldeado.crearGrupo(["sgm", "slm", "slc", "sdc", "ssn"]), moldeado.crearGrupo(["slh", "sdh", "sfh", "spa", "scb", "sen", "svu"]), moldeado.crearGrupo(["slb", "sbq", "sbv", "sbg", "sbr"]), filaMateriales, titulo(t("Interpretaci\xF3n")), moldeado.crearGrupo(["sai", "sem", "sru", "ssu", "ssa", "sas", "sgr"]), moldeado.crearGrupo(["slg", "slt", "sgl", "srs", "svn"]), moldeado.crearGrupo(["sgi", "sap", "sca", "stc", "sdf", "sde", "sfa"]), moldeado.crearGrupo(["sbo", "sf1", "sf2"]), titulo(t("Desv\xEDo de la nota")), moldeado.crearGrupo(["sds", "sdt", "sdx", "sin", "siv"]))]],
+    ["soplo", "Soplo", () => [marco(el("div", `color:${v("tinta2")};font-size:11px;`, t("Para una capa con la fuente \xABSoplo\xBB: el modelo del tubo y c\xF3mo se toca. La envolvente de Volumen es el soplo.")), titulo(t("Tubo")), moldeado.crearGrupo(["smt", "sex", "sfo", "stb", "stn", "stf"]), titulo(t("Medidas del tubo")), moldeado.crearGrupo(["sgm", "slm", "slc", "sdc", "ssn"]), moldeado.crearGrupo(["slh", "sdh", "sfh", "spa", "scb", "sen", "svu"]), moldeado.crearGrupo(["slb", "sbq", "sbv", "sbg", "sbr"]), filaMateriales, titulo(t("Interpretaci\xF3n")), moldeado.crearGrupo(["sai", "sem", "sru", "ssu", "ssa", "sas", "sgr"]), moldeado.crearGrupo(["slg", "slt", "sgl", "srs", "svn"]), moldeado.crearGrupo(["sgi", "sap", "sca", "stc", "sdf", "sde", "sfa"]), moldeado.crearGrupo(["sbo", "sf1", "sf2"]), titulo(t("Desv\xEDo de la nota")), moldeado.crearGrupo(["sds", "sdt", "sdx", "sin", "siv", "stl"]))]],
     ["filtro", "Filtro", () => (moldeado.ponerHoja("fil"), [moldeado.el])],
     ["volumen", "Volumen", () => (moldeado.ponerHoja("vol"), [moldeado.el])],
     ["altura", "Altura", () => (moldeado.ponerHoja("alt"), [moldeado.el])],

@@ -24,13 +24,24 @@ const BASE_SOPLO = { vat: 30, vrt: 120, vvs: 0 };
 // (2026-11-28) La trutruka y el ñolkiñ de cañería, afinados con las melodías de las grabaciones
 // tocadas como las toca la caja (notas sueltas, fuerza 100): la trutruka con ataque de 5 ms y sin
 // golpe de lengua (antes las notas cortas no alcanzaban a sonar), el ñolkiñ con menos aliento.
+// (2026-11-28) la trutruka con vida: el aire que sube y baja, la nota que tiembla, el labio que se
+// desafina contra el tubo, el bramido y un poco de grito (el «junte» que eligió JP), y el filtro de
+// la capa que le saca el brillo de más arriba de 3 kHz (cálida, la más parecida a la grabación)
+const TRUTRUKA = { ...BASE_SOPLO, smt: 1, stb: 1, stn: 28, stf: -50, sgm: 1, sdc: 20, slh: 35, sdh: 90, sfh: 50, slb: 1, slg: 1, slt: 60, sai: 60, sru: 5, sgl: 0, srs: 80, svn: 20, vat: 5, vrt: 80, sds: 20, sdt: 300, sin: 10, siv: 5, stl: 25, sbr: 60, sgi: 25 };
 // Los de fábrica: el nombre (castellano, se traduce al mostrarlo), el instrumento y los
 // parámetros de la capa 1 que cambian (los demás quedan como vienen).
 export const FABRICA = [
   {
     nombre: 'Trutruka (cañería de agua y cacho de vaca)',
     inst: SOPLO,
-    capa1: { ...BASE_SOPLO, smt: 1, stb: 1, stn: 28, stf: -50, sgm: 1, sdc: 20, slh: 35, sdh: 90, sfh: 50, slb: 1, slg: 1, slt: 60, sai: 60, sru: 5, sgl: 0, srs: 30, svn: 20, vat: 5, vrt: 80, sds: 20, sdt: 300 },
+    capa1: { ...TRUTRUKA, ft: 1, fc: 3500, fr: 10 },
+  },
+  {
+    // (2026-11-28) la misma, con el brillo metálico del filtro resonante (JP: «suena más antiguo,
+    // años 80»; la otra, «como de la tele de los 90»)
+    nombre: 'Trutruka metálica',
+    inst: SOPLO,
+    capa1: { ...TRUTRUKA, ft: 1, fc: 3000, fr: 40 },
   },
   {
     nombre: 'Ñolkiñ de cañería (gas y cacho de cabra)',
