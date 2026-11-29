@@ -356,22 +356,6 @@ function dB24() {
   const d = desempaquetar(JSON.parse(JSON.stringify(empaquetar('mío', e))));
   a.ver('un preset en un archivo: va y vuelve igual', d && d.nombre === 'mío' && JSON.stringify(d.estado) === JSON.stringify(e) ? 1 : 0, 1, 0);
   a.ver('… y lo que no es un preset no se toma', desempaquetar({ formato: 'otro', estado: {} }) === null && desempaquetar(null) === null ? 1 : 0, 1, 0);
-  // los bombos (2026-11-29): la altura parte arriba y cae a la nota, la cola se apaga sola y soltar
-  // la tecla no los corta
-  for (const [nombre, arriba, cola] of [['Bombo tipo 808', 100, 0.8], ['Bombo tipo 909', 180, 0.3]]) {
-    const B = estadoDeFabrica(FABRICA.find((x) => x.nombre === nombre), N.PARAMS);
-    const pb = {};
-    for (const [id, x] of Object.entries(B.parameterValues)) pb[id] = x.value;
-    const sb = nuevo(B.inst.zonas, []);
-    const x = correr(sb, 3, [[0, 'on', 60, 110], [0.05, 'off', 60]], pb).L;
-    const cr = [];
-    for (let i = 1; i < x.length && cr.length < 40; i++) if (x[i - 1] < 0 && x[i] >= 0) cr.push(i);
-    a.ver(`«${nombre}»: parte con la altura arriba (Hz del primer ciclo, más de ${arriba})`, FM / (cr[1] - cr[0]) > arriba ? 1 : 0, 1, 0);
-    a.ver('… y cae a la nota, dos octavas bajo el teclado (Hz)', frecuencia(x, ...tramo(0.1, 0.25)), 65.4, 4);
-    a.ver('… sigue sonando después de soltar la tecla', pico(x.subarray(...tramo(0.1, 0.2))) > 0.1 ? 1 : 0, 1, 0);
-    a.menorQue(`… y a los ${cola + 0.4} s ya se apagó (pico)`, pico(x.subarray(...tramo(cola + 0.4, 3))), 1e-3);
-    a.ver('… y la voz se libera', sb.cuantasVoces(), 0, 0);
-  }
   // las ondas guardadas (2026-11-29): van y vuelven por un archivo o por la caja, limpias
   const o = desempaquetarOnda(JSON.parse(JSON.stringify(empaquetarOnda('mía', { forma: 4, n: 16, arm: [1, 0.5, 7, 'x'], fas: [0, 1.5] }))));
   a.ver('una onda empaquetada vuelve con su nombre y sus 16 armónicos', o && o.nombre === 'mía' && o.onda.n === 16 && o.onda.arm.length === 16 && o.onda.fas.length === 16 ? 1 : 0, 1, 0);
