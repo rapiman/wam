@@ -27,6 +27,12 @@
 // más rápido (1 = apagado, hasta 16) y volver a partir cada vez que la nota completa un ciclo. La
 // nota no cambia; al mover esa velocidad se pasea el brillo. Vale para todas las formas. El salto
 // de cada reinicio se suaviza (polyBLEP) para que no aparezcan las frecuencias dobladas.
+//
+// LA FILA DE ONDAS (2026-11-29, JP, por el Massive: una perilla que recorre varias ondas): la onda
+// dibujada puede ser una fila de dos a ocho, `osc: { forma: 4, n, arm, fas, fila: [{ n, arm, fas }…],
+// cual }`. «Posición» (parámetro de la capa, `opo`) dice en qué lugar de la fila va el sonido, y
+// entre dos ondas vecinas se pasa de a poco; la mueven también un vaivén (destino «Onda») y la
+// envolvente de altura (`ope`). El corazón elige las dos tablas y la mezcla; acá se leen.
 
 export function osciladorSampler() {
   // --- la onda dibujada: de armónicos a tablas, y de un ciclo dibujado a armónicos
@@ -77,10 +83,23 @@ export function osciladorSampler() {
       o[TABLA] = o[0];
       return { h, t: o };
     });
-    if (cacheTablas.size >= 12) cacheTablas.delete(cacheTablas.keys().next().value);
+    if (cacheTablas.size >= 48) cacheTablas.delete(cacheTablas.keys().next().value);
     cacheTablas.set(clave, tablas);
     return tablas;
   };
+  // LA FILA DE ONDAS (2026-11-29, JP: recorrer varias ondas con una perilla, como en el Massive): un
+  // `osc` dibujado puede traer `fila: [{ n, arm, fas }…]`, de dos a ocho ondas. La que se está
+  // editando (`cual`) es además la de siempre (`n`, `arm`, `fas` del propio `osc`), y esa manda
+  // sobre lo que diga la fila en su lugar. Sin fila (o con una sola), la onda de siempre.
+  const MAX_FILA = 8;
+  const filaDeOsc = (osc) => {
+    const f = osc && Array.isArray(osc.fila) ? osc.fila.slice(0, MAX_FILA) : [];
+    if (f.length < 2) return [osc];
+    const cual = Math.max(0, Math.min(f.length - 1, Math.round(Number(osc.cual) || 0)));
+    return f.map((w, i) => (i === cual ? osc : w && typeof w === 'object' ? w : {}));
+  };
+  // Las tablas de cada onda de la fila, en orden.
+  const tablasDeFila = (osc) => filaDeOsc(osc).map(tablasDibujadas);
   // La tabla que le cabe a una frecuencia (en ciclos por muestra): la de más armónicos que no pasen
   // de la mitad de la frecuencia de muestreo.
   const tablaPara = (tablas, f) => {
@@ -123,8 +142,9 @@ export function osciladorSampler() {
   };
 
   // --- las formas, en una fase `t` (0…1) que avanza `dt` por muestra
-  // `c`: lo que `prepararCapa` del corazón deja de la capa: { forma, ancho, tab } (`tab`: la tabla
-  // de la onda dibujada que le cabe a la nota, elegida con `tablaPara`).
+  // `c`: lo que `prepararCapa` del corazón deja de la capa: { forma, ancho, tab, tab2, mz } (`tab`:
+  // la tabla de la onda dibujada que le cabe a la nota, elegida con `tablaPara`; con una fila de
+  // ondas, `tab2` es la de la onda que sigue y `mz`, de 0 a 1, cuánto hay de ella).
   // El escalón suavizado de polyBLEP: lo que se resta cerca de cada salto de la sierra y la
   // cuadrada para que no aparezcan las frecuencias dobladas.
   const blep = (t, dt) => {
@@ -145,7 +165,10 @@ export function osciladorSampler() {
     if (c.forma === 4) {
       const x = t * TABLA;
       const i = x | 0;
-      return c.tab[i] + (c.tab[i + 1] - c.tab[i]) * (x - i);
+      const a = c.tab[i] + (c.tab[i + 1] - c.tab[i]) * (x - i);
+      if (!(c.mz > 0)) return a;
+      const b = c.tab2[i] + (c.tab2[i + 1] - c.tab2[i]) * (x - i);
+      return a + (b - a) * c.mz;
     }
     const w = c.ancho;
     let t2 = t + 1 - w;
@@ -157,7 +180,10 @@ export function osciladorSampler() {
     if (c.forma === 0) return Math.sin(2 * Math.PI * t);
     if (c.forma === 1) return 1 - 4 * Math.abs(t - 0.5);
     if (c.forma === 2) return 2 * t - 1;
-    if (c.forma === 4) return c.tab[Math.round(t * TABLA) & (TABLA - 1)];
+    if (c.forma === 4) {
+      const i = Math.round(t * TABLA) & (TABLA - 1);
+      return c.mz > 0 ? c.tab[i] + (c.tab2[i] - c.tab[i]) * c.mz : c.tab[i];
+    }
     return t < c.ancho ? 1 : -1;
   };
   // El oscilador de una capa en la fase `t` de la nota: tal cual o, con sync (`sy` > 1), yendo
@@ -170,5 +196,5 @@ export function osciladorSampler() {
     return onda(c, x - Math.floor(x), dt * cap.sy) + 0.5 * cap.syJ * blep(t, dt);
   };
 
-  return { TABLA, CUANTOS, armonicosDeOsc, tablasDibujadas, tablaPara, cicloDibujado, armonicosDeCiclo, blep, onda, cruda, oscilar };
+  return { TABLA, CUANTOS, MAX_FILA, armonicosDeOsc, tablasDibujadas, filaDeOsc, tablasDeFila, tablaPara, cicloDibujado, armonicosDeCiclo, blep, onda, cruda, oscilar };
 }

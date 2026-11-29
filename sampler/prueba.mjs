@@ -456,4 +456,51 @@ function dB24() {
   a.ver('… y la nota no cambia (Hz, al final)', frecuencia(env, ...tramo(0.45, 0.6)), 220, 4);
 }
 
+// 2026-11-29: LA FILA DE ONDAS: la onda dibujada puede ser una fila de dos a ocho; «Posición» dice
+// en qué lugar va el sonido, y la mueven también un vaivén (destino Onda) y la envolvente de altura
+{
+  // tres ondas fáciles de reconocer: la nota sola, solo su 2.º armónico y solo el 3.º
+  const fila = [{ n: 16, arm: [1] }, { n: 16, arm: [0, 1] }, { n: 16, arm: [0, 0, 1] }];
+  const zs = (osc) => [{ baja: 0, alta: 127, raiz: 60, capas: [{ osc: { forma: 4, ancho: 50, ...osc } }] }];
+  const toca = (osc, cambios, nota = 57, seg = 0.5) => correr(nuevo(zs(osc), []), seg, [[0, 'on', nota]], porDefecto(N, { c1vvs: 0, c1vat: 0.5, ...cambios })).L;
+  const cuanto = (x, hz, s0, s1) => {
+    let re = 0, im = 0;
+    const [i0, i1] = tramo(s0, s1);
+    for (let i = i0; i < i1; i++) {
+      const w = (2 * Math.PI * hz * i) / FM;
+      re += x[i] * Math.cos(w);
+      im += x[i] * Math.sin(w);
+    }
+    return (2 * Math.hypot(re, im)) / (i1 - i0);
+  };
+  const conFila = { n: 16, arm: [1], fila, cual: 0 };
+  const una = toca({ n: 16, arm: [1] }, {});
+  const quieta = toca(conFila, {});
+  a.ver('fila de ondas con la posición en 0: suena igual que la primera onda sola', una.every((y, i) => y === quieta[i]) ? 1 : 0, 1, 0);
+  a.ver('una fila de una sola onda no es fila: suena igual', toca({ n: 16, arm: [1], fila: [{ n: 16, arm: [0, 1] }], cual: 0 }, { c1opo: 100 }).every((y, i) => y === una[i]) ? 1 : 0, 1, 0);
+  const fin = toca(conFila, { c1opo: 100 });
+  a.mayorQue('posición en 100: la última onda (el 3.er armónico contra la nota)', cuanto(fin, 660, 0.1, 0.5) / (cuanto(fin, 220, 0.1, 0.5) + 1e-6), 50);
+  const medio = toca(conFila, { c1opo: 50 });
+  a.mayorQue('posición en 50 de tres ondas: la del medio (el 2.º armónico contra la nota)', cuanto(medio, 440, 0.1, 0.5) / (cuanto(medio, 220, 0.1, 0.5) + 1e-6), 50);
+  const cuarto = toca(conFila, { c1opo: 25 });
+  a.ver('posición en 25: mitad de la primera y mitad de la segunda', cuanto(cuarto, 440, 0.1, 0.5) / cuanto(cuarto, 220, 0.1, 0.5), 1, 0.05);
+  a.menorQue('… y nada de la tercera', cuanto(cuarto, 660, 0.1, 0.5) / cuanto(cuarto, 220, 0.1, 0.5), 0.02);
+  // la onda que se está editando (`cual`) es la del propio `osc`, y manda sobre lo que diga la fila
+  const editada = toca({ n: 16, arm: [0, 0, 0, 1], fila, cual: 1 }, { c1opo: 50 });
+  a.mayorQue('la onda que se edita manda sobre su lugar en la fila (el 4.º armónico contra el 2.º)', cuanto(editada, 880, 0.1, 0.5) / (cuanto(editada, 440, 0.1, 0.5) + 1e-6), 50);
+  // el vaivén a la onda: con la posición en 50 y toda la profundidad, la nota sola va y viene
+  const pas = toca(conFila, { c1opo: 50, l1d: 6, l1p: 100, l1v: 5 }, 57, 0.8);
+  const q1 = [0.2, 0.22, 0.24, 0.26, 0.28, 0.3, 0.32, 0.34, 0.36, 0.38].map((t0) => cuanto(pas, 220, t0, t0 + 0.02));
+  a.mayorQue('vaivén a la onda: la primera onda aparece y desaparece', Math.max(...q1) / (Math.min(...q1) + 1e-6), 3);
+  // la envolvente de altura también la mueve (con intensidad de altura 0, la nota no cambia)
+  const env = toca(conFila, { c1ope: 100, c1pi: 0, c1pl0: 100, c1pal: 100, c1pat: 1, c1pdt: 300 }, 57, 0.6);
+  a.mayorQue('la envolvente de altura mueve la posición: parte en la última onda…', cuanto(env, 660, 0.01, 0.05) / (cuanto(env, 220, 0.01, 0.05) + 1e-6), 3);
+  a.mayorQue('… y termina en la primera', cuanto(env, 220, 0.45, 0.6) / (cuanto(env, 660, 0.45, 0.6) + 1e-6), 50);
+  a.ver('… sin que cambie la nota (Hz, al final)', frecuencia(env, ...tramo(0.45, 0.6)), 220, 4);
+  // con sync, y con más ondas de las que caben, no se cae ni se dispara
+  const muchas = toca({ n: 16, arm: [1], cual: 0, fila: Array.from({ length: 12 }, (_, k) => ({ n: 16, arm: Array.from({ length: 16 }, (_, h) => (h === k ? 1 : 0)) })) }, { c1opo: 100, c1osy: 2.5, l1d: 6, l1p: 40, l1v: 7 });
+  a.ver('doce ondas, sync y vaivén: suena, sin caerse ni dispararse', muchas.every((y) => Number.isFinite(y) && Math.abs(y) < 1.2) && pico(muchas) > 0.05 ? 1 : 0, 1, 0);
+  a.mayorQue('… y de las doce valen ocho: en 100 suena la octava onda (el 8.º armónico de sync 1)', cuanto(toca({ n: 16, arm: [1], cual: 0, fila: Array.from({ length: 12 }, (_, k) => ({ n: 16, arm: Array.from({ length: 16 }, (_, h) => (h === k ? 1 : 0)) })) }, { c1opo: 100 }), 1760, 0.1, 0.5), 0.1);
+}
+
 a.cerrar();

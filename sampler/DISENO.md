@@ -150,6 +150,21 @@ CAPA = { m, ini, lIni, lFin, fin, loop, alt: [a, l, r], gan, pan, afinar, cortes
    del suyo «debe ser que está mal cortado», así que va limpio), y dos presets de fábrica: Saxo y
    Barrido sync. FALTA: oírlo.
 
+11. **La fila de ondas** — HECHO (2026-11-29; JP, por el Massive: «buena» a una fila de varias ondas
+   que se recorre con una perilla; las ondas se eligen de «Partir de»; la mueven lo mismo que al
+   sync). La onda dibujada puede ser una fila de dos a ocho: `osc: { forma: 4, n, arm, fas,
+   fila: [{ n, arm, fas }…], cual }`. La que se está editando (`cual`) es además la de siempre
+   (`n`, `arm`, `fas` del propio `osc`) y manda sobre lo que diga la fila en su lugar: así las
+   barras, la curva, «Partir de» y las ondas guardadas siguen trabajando sobre una sola onda, y un
+   estado con fila se abre igual en una versión de antes (suena la onda elegida). «Posición»
+   (`opo`, 0–100 %: de la primera a la última) dice dónde va el sonido; entre dos vecinas se
+   mezclan sus tablas. La mueven el destino «Onda» de los vaivenes (toda la fila con la profundidad
+   en 100 %) y «Posición por la envolvente de altura» (`ope`, ±100 %). La posición se recalcula cada
+   16 muestras, como el filtro. En la carátula (carpeta Fuente, forma Dibujada): fila «Ondas:» con
+   un botón por onda, «+» (copia la que se ve, justo después) y «−»; las dos perillas, abajo, en
+   «Capa: Onda». Con sync vale igual. 68 parámetros por capa, 224 en total. Preset de fábrica:
+   «Paseo de ondas». Una fila de una sola onda, o la posición en 0, suenan idénticas a antes.
+   FALTA: oírla. No hecho: ver en el dibujo la onda mezclada que está sonando.
 
 ## Presets (2026-11-26)
 

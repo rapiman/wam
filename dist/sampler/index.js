@@ -1593,7 +1593,7 @@ function mandarConFunciones(audioWorklet, fn, moduleId, ...cosas) {
 function nucleoSampler(oscilador) {
   const TIPOS_FILTRO = ["Apagado", "Pasa bajos", "Pasa altos", "Pasa banda"];
   const FORMAS = ["Seno", "Tri\xE1ngulo", "Cuadrada", "Sierra", "Azar"];
-  const DESTINOS = ["Altura", "Volumen", "Filtro", "Distorsi\xF3n", "Paneo", "Sync"];
+  const DESTINOS = ["Altura", "Volumen", "Filtro", "Distorsi\xF3n", "Paneo", "Sync", "Onda"];
   const POLARIDAD = ["+", "x", "\u2212"];
   const CUERPOS = ["Madera", "Campana", "Caja"];
   const TRAMOS = [
@@ -1632,6 +1632,8 @@ function nucleoSampler(oscilador) {
           { id: "ret", nombre: "Retardo de entrada", corto: "Retardo", sub: "capa", min: 0, max: 2e3, defecto: 0, unidad: "ms", paso: 1 },
           { id: "osy", nombre: "Sync", sub: "capa", min: 1, max: 16, defecto: 1, paso: 0.01, dec: 2 },
           { id: "ose", nombre: "Sync por la envolvente de altura", corto: "Sync por altura", sub: "capa", min: -15, max: 15, defecto: 0, paso: 0.01, dec: 2 },
+          { id: "opo", nombre: "Posici\xF3n de la onda", corto: "Posici\xF3n", sub: "capa", min: 0, max: 100, defecto: 0, unidad: "%", paso: 0.1, dec: 1 },
+          { id: "ope", nombre: "Posici\xF3n de la onda por la envolvente de altura", corto: "Posici\xF3n por altura", sub: "capa", min: -100, max: 100, defecto: 0, unidad: "%", paso: 0.1, dec: 1 },
           { id: "vat", nombre: "Ataque del volumen", corto: "Ataque", sub: "env", ...tiempo(2) },
           { id: "val", nombre: "Nivel de ataque del volumen", corto: "Cima", sub: "env", ...nivel(100) },
           { id: "vdt", nombre: "Decaimiento del volumen", corto: "Decaimiento", sub: "env", ...tiempo(300) },
@@ -1729,7 +1731,7 @@ function nucleoSampler(oscilador) {
   const val = (p, id, def) => p[id] === void 0 ? def : p[id];
   const POL = [1, 0, -1];
   const porTiempo = (pol, cant, x) => Math.pow(2, POL[Math.round(pol)] * cant * x * 3);
-  const { armonicosDeOsc, tablasDibujadas, tablaPara, cicloDibujado, armonicosDeCiclo, cruda, oscilar } = oscilador();
+  const { armonicosDeOsc, tablasDibujadas, tablasDeFila, tablaPara, cicloDibujado, armonicosDeCiclo, cruda, oscilar } = oscilador();
   function crear(fm) {
     const muestras = /* @__PURE__ */ new Map();
     let zonas = [];
@@ -1749,17 +1751,23 @@ function nucleoSampler(oscilador) {
     let mDis = new Float32Array(128);
     let mPan = new Float32Array(128);
     let mSyn = new Float32Array(128);
+    let mOnd = new Float32Array(128);
     const prepararCapa = (c0, tajada = -1, nota = -1) => {
       const c = tajada < 0 && c0.var && c0.var[nota] ? { ...c0, ...c0.var[nota] } : c0;
       if (c.osc && typeof c.osc === "object") {
         const pan2 = Math.max(-1, Math.min(1, Number(c.pan) || 0));
         const ang2 = (pan2 + 1) * Math.PI / 4;
+        const dibujadas = Math.round(Number(c.osc.forma) || 0) === 4 ? tablasDeFila(c.osc) : null;
         return {
           osc: true,
           forma: Math.max(0, Math.min(4, Math.round(Number(c.osc.forma) || 0))),
-          // (la onda dibujada: sus tablas, y la que le toca a la nota —se elige con la altura—)
-          tablas: Math.round(Number(c.osc.forma) || 0) === 4 ? tablasDibujadas(c.osc) : null,
+          // (la onda dibujada: sus tablas, y la que le toca a la nota —se elige con la altura—;
+          // con una fila de ondas, las tablas de cada una, y las dos entre las que va la posición)
+          tablas: dibujadas ? dibujadas[0] : null,
+          fila: dibujadas && dibujadas.length > 1 ? dibujadas : null,
           tab: null,
+          tab2: null,
+          mz: 0,
           ancho: Math.max(0.05, Math.min(0.95, (Number(c.osc.ancho) || 50) / 100)),
           gL: 0.5 * dB(Number(c.gan) || 0) * Math.cos(ang2),
           gR: 0.5 * dB(Number(c.gan) || 0) * Math.sin(ang2),
@@ -1995,7 +2003,7 @@ function nucleoSampler(oscilador) {
       if (k === 3) return 2 * ph - 1;
       return l.azar;
     };
-    const CLAVES = ["osy", "ose", "mhm", "mhi", "mhz", "mrm", "mrf", "mrz", "mcm", "mct", "mcy", "niv", "afi", "vat", "val", "vdt", "vbp", "vst", "vsl", "vrt", "vvs", "vvt", "vkt", "ft", "fc", "fr", "fi", "fl0", "fat", "fal", "fdt", "fbp", "fst", "fsl", "frt", "frl", "fvi", "fvt", "fkc", "fkt", "pi", "pl0", "pat", "pal", "pdt", "prt", "prl", "pvi", "pvt"];
+    const CLAVES = ["osy", "ose", "opo", "ope", "mhm", "mhi", "mhz", "mrm", "mrf", "mrz", "mcm", "mct", "mcy", "niv", "afi", "vat", "val", "vdt", "vbp", "vst", "vsl", "vrt", "vvs", "vvt", "vkt", "ft", "fc", "fr", "fi", "fl0", "fat", "fal", "fdt", "fbp", "fst", "fsl", "frt", "frl", "fvi", "fvt", "fkc", "fkt", "pi", "pl0", "pat", "pal", "pdt", "prt", "prl", "pvi", "pvt"];
     for (const pre of ["vvp", "vkp", "fvp", "fkp"]) for (const L of "ADSR") CLAVES.push(pre + L);
     const DEFECTO = {};
     for (const q of PARAMS) if (q.id.startsWith("c1")) DEFECTO[q.id.slice(2)] = q.defecto;
@@ -2088,6 +2096,7 @@ function nucleoSampler(oscilador) {
         mDis = new Float32Array(n);
         mPan = new Float32Array(n);
         mSyn = new Float32Array(n);
+        mOnd = new Float32Array(n);
       }
       const vol = dB(val(p, "vol", 0));
       const afinar = val(p, "afinar", 0);
@@ -2103,6 +2112,7 @@ function nucleoSampler(oscilador) {
       mDis.fill(0, 0, n);
       mPan.fill(0, 0, n);
       mSyn.fill(0, 0, n);
+      mOnd.fill(0, 0, n);
       let hayPan = false;
       for (let k = 0; k < 2; k++) {
         const pre = `l${k + 1}`;
@@ -2124,6 +2134,7 @@ function nucleoSampler(oscilador) {
           else if (de === 3) mDis[i] += x * prof * 24;
           else if (de === 4) mPan[i] += x * prof;
           else if (de === 5) mSyn[i] += x * prof * 8;
+          else if (de === 6) mOnd[i] += x * prof;
           l.fase += ritmo;
           if (l.fase >= 1) {
             l.fase -= 1;
@@ -2187,7 +2198,14 @@ function nucleoSampler(oscilador) {
                 cap.fN = f * fm;
                 const sy = Math.max(1, Math.min(16, d.g.osy + d.g.ose * lp + mSyn[j]));
                 cap.sy = sy > 1.0005 ? sy : 1;
-                if (c.tablas) c.tab = tablaPara(c.tablas, f * dB2 * cap.sy);
+                if (c.fila) {
+                  const W2 = c.fila.length - 1;
+                  const po = Math.max(0, Math.min(1, d.g.opo / 100 + d.g.ope / 100 * lp + mOnd[j])) * W2;
+                  const i0 = Math.min(W2 - 1, Math.floor(po));
+                  c.tab = tablaPara(c.fila[i0], f * dB2 * cap.sy);
+                  c.tab2 = tablaPara(c.fila[i0 + 1], f * dB2 * cap.sy);
+                  c.mz = po - i0;
+                } else if (c.tablas) c.tab = tablaPara(c.tablas, f * dB2 * cap.sy);
                 cap.syJ = cap.sy > 1 ? cruda(c, 0) - cruda(c, cap.sy - Math.floor(cap.sy)) : 0;
               } else {
                 const base = c.mu.fm / fm;
@@ -2398,10 +2416,18 @@ function osciladorSampler() {
       o[TABLA] = o[0];
       return { h, t: o };
     });
-    if (cacheTablas.size >= 12) cacheTablas.delete(cacheTablas.keys().next().value);
+    if (cacheTablas.size >= 48) cacheTablas.delete(cacheTablas.keys().next().value);
     cacheTablas.set(clave, tablas);
     return tablas;
   };
+  const MAX_FILA = 8;
+  const filaDeOsc = (osc2) => {
+    const f = osc2 && Array.isArray(osc2.fila) ? osc2.fila.slice(0, MAX_FILA) : [];
+    if (f.length < 2) return [osc2];
+    const cual = Math.max(0, Math.min(f.length - 1, Math.round(Number(osc2.cual) || 0)));
+    return f.map((w, i) => i === cual ? osc2 : w && typeof w === "object" ? w : {});
+  };
+  const tablasDeFila = (osc2) => filaDeOsc(osc2).map(tablasDibujadas);
   const tablaPara = (tablas, f) => {
     const caben = 0.48 / Math.max(1e-6, f);
     for (const x of tablas) if (x.h <= caben) return x.t;
@@ -2454,7 +2480,10 @@ function osciladorSampler() {
     if (c.forma === 4) {
       const x = t2 * TABLA;
       const i = x | 0;
-      return c.tab[i] + (c.tab[i + 1] - c.tab[i]) * (x - i);
+      const a = c.tab[i] + (c.tab[i + 1] - c.tab[i]) * (x - i);
+      if (!(c.mz > 0)) return a;
+      const b = c.tab2[i] + (c.tab2[i + 1] - c.tab2[i]) * (x - i);
+      return a + (b - a) * c.mz;
     }
     const w = c.ancho;
     let t22 = t2 + 1 - w;
@@ -2465,7 +2494,10 @@ function osciladorSampler() {
     if (c.forma === 0) return Math.sin(2 * Math.PI * t2);
     if (c.forma === 1) return 1 - 4 * Math.abs(t2 - 0.5);
     if (c.forma === 2) return 2 * t2 - 1;
-    if (c.forma === 4) return c.tab[Math.round(t2 * TABLA) & TABLA - 1];
+    if (c.forma === 4) {
+      const i = Math.round(t2 * TABLA) & TABLA - 1;
+      return c.mz > 0 ? c.tab[i] + (c.tab2[i] - c.tab[i]) * c.mz : c.tab[i];
+    }
     return t2 < c.ancho ? 1 : -1;
   };
   const oscilar = (cap, t2, dt) => {
@@ -2474,7 +2506,7 @@ function osciladorSampler() {
     const x = t2 * cap.sy;
     return onda(c, x - Math.floor(x), dt * cap.sy) + 0.5 * cap.syJ * blep(t2, dt);
   };
-  return { TABLA, CUANTOS, armonicosDeOsc, tablasDibujadas, tablaPara, cicloDibujado, armonicosDeCiclo, blep, onda, cruda, oscilar };
+  return { TABLA, CUANTOS, MAX_FILA, armonicosDeOsc, tablasDibujadas, filaDeOsc, tablasDeFila, tablaPara, cicloDibujado, armonicosDeCiclo, blep, onda, cruda, oscilar };
 }
 
 // sampler/procesador.js
@@ -2901,6 +2933,26 @@ var TEXTOS = {
   Sync: ["Sync", "Sync", "Sync", "Sync", "\u0421\u0438\u043D\u0445\u0440.", "\u30B7\u30F3\u30AF", "\uC2F1\uD06C", "\u540C\u6B65", "\u0E0B\u0E34\u0E07\u0E01\u0E4C"],
   "Sync por la envolvente de altura": ["Sync by the pitch envelope", "Sync pela envolvente de altura", "Sync par l\u2019enveloppe de hauteur", "Sync tonu-inguratzailearen arabera", "\u0421\u0438\u043D\u0445\u0440. \u043E\u0442 \u043E\u0433\u0438\u0431\u0430\u044E\u0449\u0435\u0439 \u0432\u044B\u0441\u043E\u0442\u044B", "\u30D4\u30C3\u30C1\u30A8\u30F3\u30D9\u30ED\u30FC\u30D7\u306B\u3088\u308B\u30B7\u30F3\u30AF", "\uD53C\uCE58 \uC5D4\uBCA8\uB85C\uD504\uC5D0 \uB530\uB978 \uC2F1\uD06C", "\u7531\u97F3\u9AD8\u5305\u7EDC\u63A7\u5236\u540C\u6B65", "\u0E0B\u0E34\u0E07\u0E01\u0E4C\u0E15\u0E32\u0E21\u0E40\u0E2D\u0E19\u0E40\u0E27\u0E42\u0E25\u0E1B\u0E02\u0E2D\u0E07\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E40\u0E2A\u0E35\u0E22\u0E07"],
   "Sync por altura": ["Sync by pitch", "Sync por altura", "Sync par hauteur", "Sync tonuz", "\u0421\u0438\u043D\u0445\u0440. \u0432\u044B\u0441\u043E\u0442\u043E\u0439", "\u30D4\u30C3\u30C1\u3067\u30B7\u30F3\u30AF", "\uD53C\uCE58\uB85C \uC2F1\uD06C", "\u97F3\u9AD8\u540C\u6B65", "\u0E0B\u0E34\u0E07\u0E01\u0E4C\u0E15\u0E32\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E07"],
+  // --- la fila de ondas del sampler (2026-11-29)
+  "Posici\xF3n de la onda": ["Wave position", "Posi\xE7\xE3o da onda", "Position de l\u2019onde", "Uhinaren posizioa", "\u041F\u043E\u0437\u0438\u0446\u0438\u044F \u0432\u043E\u043B\u043D\u044B", "\u6CE2\u5F62\u306E\u4F4D\u7F6E", "\uD30C\uD615 \uC704\uCE58", "\u6CE2\u5F62\u4F4D\u7F6E", "\u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07\u0E04\u0E25\u0E37\u0E48\u0E19"],
+  "Posici\xF3n": ["Position", "Posi\xE7\xE3o", "Position", "Posizioa", "\u041F\u043E\u0437\u0438\u0446\u0438\u044F", "\u4F4D\u7F6E", "\uC704\uCE58", "\u4F4D\u7F6E", "\u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07"],
+  "Posici\xF3n de la onda por la envolvente de altura": ["Wave position by the pitch envelope", "Posi\xE7\xE3o da onda pela envolvente de altura", "Position de l\u2019onde par l\u2019enveloppe de hauteur", "Uhinaren posizioa tonu-inguratzailearen arabera", "\u041F\u043E\u0437\u0438\u0446\u0438\u044F \u0432\u043E\u043B\u043D\u044B \u043E\u0442 \u043E\u0433\u0438\u0431\u0430\u044E\u0449\u0435\u0439 \u0432\u044B\u0441\u043E\u0442\u044B", "\u30D4\u30C3\u30C1\u30A8\u30F3\u30D9\u30ED\u30FC\u30D7\u306B\u3088\u308B\u6CE2\u5F62\u306E\u4F4D\u7F6E", "\uD53C\uCE58 \uC5D4\uBCA8\uB85C\uD504\uC5D0 \uB530\uB978 \uD30C\uD615 \uC704\uCE58", "\u7531\u97F3\u9AD8\u5305\u7EDC\u63A7\u5236\u6CE2\u5F62\u4F4D\u7F6E", "\u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07\u0E04\u0E25\u0E37\u0E48\u0E19\u0E15\u0E32\u0E21\u0E40\u0E2D\u0E19\u0E40\u0E27\u0E42\u0E25\u0E1B\u0E02\u0E2D\u0E07\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E40\u0E2A\u0E35\u0E22\u0E07"],
+  "Posici\xF3n por altura": ["Position by pitch", "Posi\xE7\xE3o por altura", "Position par hauteur", "Posizioa tonuz", "\u041F\u043E\u0437\u0438\u0446\u0438\u044F \u0432\u044B\u0441\u043E\u0442\u043E\u0439", "\u30D4\u30C3\u30C1\u3067\u4F4D\u7F6E", "\uD53C\uCE58\uB85C \uC704\uCE58", "\u97F3\u9AD8\u63A7\u5236\u4F4D\u7F6E", "\u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07\u0E15\u0E32\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E07"],
+  "Ondas:": ["Waves:", "Ondas:", "Ondes :", "Uhinak:", "\u0412\u043E\u043B\u043D\u044B:", "\u6CE2\u5F62:", "\uD30C\uD615:", "\u6CE2\u5F62:", "\u0E04\u0E25\u0E37\u0E48\u0E19:"],
+  "Agregar una onda": ["Add a wave", "Adicionar uma onda", "Ajouter une onde", "Gehitu uhin bat", "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0432\u043E\u043B\u043D\u0443", "\u6CE2\u5F62\u3092\u8FFD\u52A0", "\uD30C\uD615 \uCD94\uAC00", "\u6DFB\u52A0\u6CE2\u5F62", "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E04\u0E25\u0E37\u0E48\u0E19"],
+  "Quitar esta onda": ["Remove this wave", "Tirar esta onda", "Retirer cette onde", "Kendu uhin hau", "\u0423\u0431\u0440\u0430\u0442\u044C \u044D\u0442\u0443 \u0432\u043E\u043B\u043D\u0443", "\u3053\u306E\u6CE2\u5F62\u3092\u524A\u9664", "\uC774 \uD30C\uD615 \uC81C\uAC70", "\u79FB\u9664\u6B64\u6CE2\u5F62", "\u0E19\u0E33\u0E04\u0E25\u0E37\u0E48\u0E19\u0E19\u0E35\u0E49\u0E2D\u0E2D\u0E01"],
+  "Con dos o m\xE1s ondas, \xABPosici\xF3n\xBB pasa de una a otra mientras suena la nota": [
+    "With two or more waves, \u201CPosition\u201D moves from one to the next while the note sounds",
+    "Com duas ou mais ondas, \xABPosi\xE7\xE3o\xBB passa de uma a outra enquanto a nota soa",
+    "Avec deux ondes ou plus, \xAB Position \xBB passe de l\u2019une \xE0 l\u2019autre pendant que la note sonne",
+    "Bi uhin edo gehiagorekin, \xABPosizioa\xBB batetik bestera igarotzen da notak jotzen duen bitartean",
+    "\u0421 \u0434\u0432\u0443\u043C\u044F \u0438 \u0431\u043E\u043B\u0435\u0435 \u0432\u043E\u043B\u043D\u0430\u043C\u0438 \xAB\u041F\u043E\u0437\u0438\u0446\u0438\u044F\xBB \u043F\u0435\u0440\u0435\u0445\u043E\u0434\u0438\u0442 \u043E\u0442 \u043E\u0434\u043D\u043E\u0439 \u043A \u0434\u0440\u0443\u0433\u043E\u0439, \u043F\u043E\u043A\u0430 \u0437\u0432\u0443\u0447\u0438\u0442 \u043D\u043E\u0442\u0430",
+    "\u6CE2\u5F62\u304C2\u3064\u4EE5\u4E0A\u3042\u308B\u3068\u3001\u300C\u4F4D\u7F6E\u300D\u3067\u97F3\u304C\u9CF4\u3063\u3066\u3044\u308B\u9593\u306B\u6CE2\u5F62\u304B\u3089\u6CE2\u5F62\u3078\u79FB\u308A\u307E\u3059",
+    "\uD30C\uD615\uC774 \uB458 \uC774\uC0C1\uC774\uBA74 \xAB\uC704\uCE58\xBB\uAC00 \uC74C\uC774 \uC6B8\uB9AC\uB294 \uB3D9\uC548 \uD55C \uD30C\uD615\uC5D0\uC11C \uB2E4\uC74C \uD30C\uD615\uC73C\uB85C \uB118\uC5B4\uAC11\uB2C8\uB2E4",
+    "\u6709\u4E24\u4E2A\u6216\u66F4\u591A\u6CE2\u5F62\u65F6\uFF0C\u201C\u4F4D\u7F6E\u201D\u4F1A\u5728\u97F3\u7B26\u53D1\u58F0\u65F6\u4ECE\u4E00\u4E2A\u8FC7\u6E21\u5230\u53E6\u4E00\u4E2A",
+    "\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E21\u0E35\u0E04\u0E25\u0E37\u0E48\u0E19\u0E15\u0E31\u0E49\u0E07\u0E41\u0E15\u0E48\u0E2A\u0E2D\u0E07\u0E04\u0E25\u0E37\u0E48\u0E19\u0E02\u0E36\u0E49\u0E19\u0E44\u0E1B \xAB\u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07\xBB \u0E08\u0E30\u0E40\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E08\u0E32\u0E01\u0E04\u0E25\u0E37\u0E48\u0E19\u0E2B\u0E19\u0E36\u0E48\u0E07\u0E44\u0E1B\u0E2D\u0E35\u0E01\u0E04\u0E25\u0E37\u0E48\u0E19\u0E02\u0E13\u0E30\u0E17\u0E35\u0E48\u0E42\u0E19\u0E49\u0E15\u0E14\u0E31\u0E07\u0E2D\u0E22\u0E39\u0E48"
+  ],
+  "Paseo de ondas": ["Wave walk", "Passeio de ondas", "Balade d\u2019ondes", "Uhin-ibilaldia", "\u041F\u0440\u043E\u0433\u0443\u043B\u043A\u0430 \u043F\u043E \u0432\u043E\u043B\u043D\u0430\u043C", "\u30A6\u30A7\u30FC\u30D6\u30A6\u30A9\u30FC\u30AF", "\uC6E8\uC774\uBE0C \uC6CC\uD06C", "\u6CE2\u5F62\u6F2B\u6B65", "\u0E40\u0E14\u0E34\u0E19\u0E04\u0E25\u0E37\u0E48\u0E19"],
   Guata: ["Belly", "Barriga", "Bedaine", "Sabela", "\u041F\u0443\u0437\u043E", "\u304A\u306A\u304B", "\uBC30", "\u809A\u5B50", "\u0E1E\u0E38\u0E07"],
   "Arrastrar las barras: cu\xE1nto suena cada arm\xF3nico \xB7 dibujar sobre la onda: su forma": [
     "Drag the bars: how loud each harmonic is \xB7 draw on the wave: its shape",
@@ -3536,6 +3588,7 @@ var EN_CAJA_ONDA = "onda:";
 var TODO = (capas) => ({ zonas: [{ baja: 0, alta: 127, raiz: 60, capas }] });
 var osc = (forma, mas = {}) => ({ osc: { forma, ancho: 50 }, ...mas });
 var SENO = 0;
+var ARM = (f, n = 32) => Array.from({ length: n }, (_, k) => Math.round(f(k + 1) * 1e3) / 1e3);
 var SIERRA = 2;
 var CUADRADA = 3;
 var FABRICA = [
@@ -3583,6 +3636,25 @@ var FABRICA = [
     inst: TODO([osc(SIERRA)]),
     capa1: { osy: 5, vat: 2, vdt: 300, vbp: 50, vst: 700, vsl: 25, vrt: 200 },
     general: { l1v: 7, l1p: 50, l1d: 5 }
+  },
+  {
+    // (2026-11-29) la fila de ondas: de un seno a una guata, una sierra y una cuadrada, paseada
+    // despacio por el vaivén 1 (destino Onda)
+    nombre: "Paseo de ondas",
+    inst: TODO([
+      {
+        osc: {
+          forma: 4,
+          ancho: 50,
+          n: 32,
+          arm: [1],
+          cual: 0,
+          fila: [{ n: 32, arm: [1] }, { n: 32, arm: [1, 0.35, 0.08] }, { n: 32, arm: ARM((k) => 1 / k) }, { n: 32, arm: ARM((k) => k % 2 ? 1 / k : 0) }]
+        }
+      }
+    ]),
+    capa1: { opo: 50, vat: 20, vrt: 300 },
+    general: { l1v: 0.3, l1p: 50, l1d: 6 }
   },
   {
     nombre: "Solista cuadrado",
@@ -4186,6 +4258,83 @@ function crearCaratula(nodo) {
     selPartir.el.value = "";
   };
   const ponerOnda = (o) => ponerOsc({ n: o.n, arm: o.arm.slice(), fas: o.fas.slice() });
+  const MAX_ONDAS = 8;
+  const filaDe = (c) => c && c.osc && Array.isArray(c.osc.fila) && c.osc.fila.length >= 2 ? c.osc.fila.slice(0, MAX_ONDAS) : null;
+  const cualDe = (c) => {
+    const f = filaDe(c);
+    return f ? entre(Math.round(Number(c.osc.cual) || 0), 0, f.length - 1) : 0;
+  };
+  const verOnda = (i) => {
+    const c = capa();
+    const f = filaDe(c);
+    if (!f || !esDibujada(c) || i === cualDe(c) || !f[i]) return;
+    f[cualDe(c)] = armDe(c);
+    c.osc = { ...c.osc, ...armDe({ osc: f[i] }), fila: f, cual: i };
+    nombreOnda.value = "";
+    guardar();
+    pintarTodo();
+  };
+  const masOnda = boton(
+    "+",
+    () => {
+      const c = capa();
+      if (!esDibujada(c)) return;
+      const cual = cualDe(c);
+      const f = filaDe(c) || [armDe(c)];
+      if (f.length >= MAX_ONDAS) return;
+      f[cual] = armDe(c);
+      f.splice(cual + 1, 0, armDe(c));
+      c.osc = { ...c.osc, fila: f, cual: cual + 1 };
+      guardar();
+      pintarTodo();
+    },
+    t("Agregar una onda")
+  );
+  const menosOnda = boton(
+    "\u2212",
+    () => {
+      const c = capa();
+      const f = filaDe(c);
+      if (!f || !esDibujada(c)) return;
+      const cual = cualDe(c);
+      f.splice(cual, 1);
+      const q = Math.min(cual, f.length - 1);
+      const osc2 = { ...c.osc, ...armDe({ osc: f[q] }) };
+      if (f.length >= 2) {
+        osc2.fila = f;
+        osc2.cual = q;
+      } else {
+        delete osc2.fila;
+        delete osc2.cual;
+      }
+      c.osc = osc2;
+      nombreOnda.value = "";
+      guardar();
+      pintarTodo();
+    },
+    t("Quitar esta onda")
+  );
+  const botonesOndas = el("span", "display:inline-flex;gap:2px;");
+  const filaOndas = el("div", "display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-bottom:4px;");
+  filaOndas.append(el("span", `color:${v("tinta2")};`, t("Ondas:")), botonesOndas, masOnda, menosOnda, el("span", `color:${v("tinta2")};font-size:11px;margin-left:6px;`, t("Con dos o m\xE1s ondas, \xABPosici\xF3n\xBB pasa de una a otra mientras suena la nota")));
+  const pintarOndas = () => {
+    const c = capa();
+    const f = filaDe(c);
+    const cual = cualDe(c);
+    const n = f ? f.length : 1;
+    botonesOndas.replaceChildren(
+      ...Array.from({ length: n }, (_, i) => {
+        const b = boton(String(i + 1), () => verOnda(i));
+        b.style.minWidth = "20px";
+        if (i === cual) b.style.background = v("acento");
+        return b;
+      })
+    );
+    masOnda.disabled = n >= MAX_ONDAS;
+    menosOnda.disabled = n < 2;
+    masOnda.style.opacity = n >= MAX_ONDAS ? "0.4" : "";
+    menosOnda.style.opacity = n < 2 ? "0.4" : "";
+  };
   selPartir.el.addEventListener("change", () => {
     const val = selPartir.el.value;
     selPartir.el.value = "";
@@ -4262,7 +4411,7 @@ function crearCaratula(nodo) {
   filaArm.append(nombreOnda, ...enLaCaja ? [guardarOnda, borrarOnda] : [], bajarOnda, subirOnda, subidaOnda);
   void llenarOndas();
   const marcoArm = el("div", "padding:0 10px 6px;display:none;");
-  marcoArm.append(filaArm, barras.c, el("div", `color:${v("tinta2")};font-size:11px;margin-top:3px;`, t("Arrastrar las barras: cu\xE1nto suena cada arm\xF3nico \xB7 dibujar sobre la onda: su forma")));
+  marcoArm.append(filaOndas, filaArm, barras.c, el("div", `color:${v("tinta2")};font-size:11px;margin-top:3px;`, t("Arrastrar las barras: cu\xE1nto suena cada arm\xF3nico \xB7 dibujar sobre la onda: su forma")));
   let relojDib = 0;
   const guardarDeAPoco = () => {
     if (relojDib) return;
@@ -4510,7 +4659,7 @@ function crearCaratula(nodo) {
     return m;
   };
   const filaCapaFuente = el("div", "padding:4px 10px 10px;");
-  filaCapaFuente.append(titulo(t("Capa")), moldeado.crearGrupo(["niv", "afi", "ret", "osy", "ose"]));
+  filaCapaFuente.append(titulo(t("Capa")), moldeado.crearGrupo(["niv", "afi", "ret", "osy", "ose"]), titulo(`${t("Capa")}: ${t("Onda")}`), moldeado.crearGrupo(["opo", "ope"]));
   const ayuda = el("div", `padding:6px 10px 0;color:${v("tinta2")};font-size:11px;`, t("Clic en el teclado: elegir la zona \xB7 arrastrar las marcas: d\xF3nde parte, el loop y el fin"));
   const CARPETAS = [
     ["facil", "F\xE1cil", () => [marco(hojas.general, titulo(t("Filtro")), moldeado.crearGrupo(["ft", "fc", "fr", "fi"]))]],
@@ -4759,6 +4908,7 @@ function crearCaratula(nodo) {
     onda.c.style.cursor = esDibujada(c) ? "crosshair" : "";
     if (esDibujada(c)) {
       selCuantos.poner(CUANTOS.indexOf(armDe(c).n));
+      pintarOndas();
       pintarBarras();
     }
     if (c) {

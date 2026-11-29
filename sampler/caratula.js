@@ -632,6 +632,89 @@ export function crearCaratula(nodo) {
     selPartir.el.value = '';
   };
   const ponerOnda = (o) => ponerOsc({ n: o.n, arm: o.arm.slice(), fas: o.fas.slice() });
+  // --- LA FILA DE ONDAS (2026-11-29, JP: recorrer varias ondas con una perilla, como en el Massive):
+  // hasta ocho ondas dibujadas en la capa; «Posición» (parámetro de la capa) pasa de una a otra
+  // mientras suena la nota. `osc.fila` las guarda; la que se está editando (`osc.cual`) es además
+  // la de siempre (`n`, `arm`, `fas`), así que las barras, la curva, «Partir de» y guardar siguen
+  // trabajando sobre una sola onda: la que está elegida acá.
+  const MAX_ONDAS = 8;
+  const filaDe = (c) => (c && c.osc && Array.isArray(c.osc.fila) && c.osc.fila.length >= 2 ? c.osc.fila.slice(0, MAX_ONDAS) : null);
+  const cualDe = (c) => {
+    const f = filaDe(c);
+    return f ? entre(Math.round(Number(c.osc.cual) || 0), 0, f.length - 1) : 0;
+  };
+  const verOnda = (i) => {
+    const c = capa();
+    const f = filaDe(c);
+    if (!f || !esDibujada(c) || i === cualDe(c) || !f[i]) return;
+    f[cualDe(c)] = armDe(c);
+    c.osc = { ...c.osc, ...armDe({ osc: f[i] }), fila: f, cual: i };
+    nombreOnda.value = '';
+    guardar();
+    pintarTodo();
+  };
+  // (la nueva nace como copia de la que se está viendo, justo después de ella)
+  const masOnda = boton(
+    '+',
+    () => {
+      const c = capa();
+      if (!esDibujada(c)) return;
+      const cual = cualDe(c);
+      const f = filaDe(c) || [armDe(c)];
+      if (f.length >= MAX_ONDAS) return;
+      f[cual] = armDe(c);
+      f.splice(cual + 1, 0, armDe(c));
+      c.osc = { ...c.osc, fila: f, cual: cual + 1 };
+      guardar();
+      pintarTodo();
+    },
+    t('Agregar una onda'),
+  );
+  const menosOnda = boton(
+    '\u2212',
+    () => {
+      const c = capa();
+      const f = filaDe(c);
+      if (!f || !esDibujada(c)) return;
+      const cual = cualDe(c);
+      f.splice(cual, 1);
+      const q = Math.min(cual, f.length - 1);
+      const osc = { ...c.osc, ...armDe({ osc: f[q] }) };
+      if (f.length >= 2) {
+        osc.fila = f;
+        osc.cual = q;
+      } else {
+        delete osc.fila;
+        delete osc.cual;
+      }
+      c.osc = osc;
+      nombreOnda.value = '';
+      guardar();
+      pintarTodo();
+    },
+    t('Quitar esta onda'),
+  );
+  const botonesOndas = el('span', 'display:inline-flex;gap:2px;');
+  const filaOndas = el('div', 'display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-bottom:4px;');
+  filaOndas.append(el('span', `color:${v('tinta2')};`, t('Ondas:')), botonesOndas, masOnda, menosOnda, el('span', `color:${v('tinta2')};font-size:11px;margin-left:6px;`, t('Con dos o más ondas, «Posición» pasa de una a otra mientras suena la nota')));
+  const pintarOndas = () => {
+    const c = capa();
+    const f = filaDe(c);
+    const cual = cualDe(c);
+    const n = f ? f.length : 1;
+    botonesOndas.replaceChildren(
+      ...Array.from({ length: n }, (_, i) => {
+        const b = boton(String(i + 1), () => verOnda(i));
+        b.style.minWidth = '20px';
+        if (i === cual) b.style.background = v('acento');
+        return b;
+      }),
+    );
+    masOnda.disabled = n >= MAX_ONDAS;
+    menosOnda.disabled = n < 2;
+    masOnda.style.opacity = n >= MAX_ONDAS ? '0.4' : '';
+    menosOnda.style.opacity = n < 2 ? '0.4' : '';
+  };
   selPartir.el.addEventListener('change', () => {
     const val = selPartir.el.value;
     selPartir.el.value = '';
@@ -709,7 +792,7 @@ export function crearCaratula(nodo) {
   filaArm.append(nombreOnda, ...(enLaCaja ? [guardarOnda, borrarOnda] : []), bajarOnda, subirOnda, subidaOnda);
   void llenarOndas();
   const marcoArm = el('div', 'padding:0 10px 6px;display:none;');
-  marcoArm.append(filaArm, barras.c, el('div', `color:${v('tinta2')};font-size:11px;margin-top:3px;`, t('Arrastrar las barras: cuánto suena cada armónico · dibujar sobre la onda: su forma')));
+  marcoArm.append(filaOndas, filaArm, barras.c, el('div', `color:${v('tinta2')};font-size:11px;margin-top:3px;`, t('Arrastrar las barras: cuánto suena cada armónico · dibujar sobre la onda: su forma')));
   // (mientras se arrastra, el instrumento se manda de a poco: no en cada movimiento)
   let relojDib = 0;
   const guardarDeAPoco = () => {
@@ -977,7 +1060,7 @@ export function crearCaratula(nodo) {
     return m;
   };
   const filaCapaFuente = el('div', 'padding:4px 10px 10px;');
-  filaCapaFuente.append(titulo(t('Capa')), moldeado.crearGrupo(['niv', 'afi', 'ret', 'osy', 'ose']));
+  filaCapaFuente.append(titulo(t('Capa')), moldeado.crearGrupo(['niv', 'afi', 'ret', 'osy', 'ose']), titulo(`${t('Capa')}: ${t('Onda')}`), moldeado.crearGrupo(['opo', 'ope']));
   const ayuda = el('div', `padding:6px 10px 0;color:${v('tinta2')};font-size:11px;`, t('Clic en el teclado: elegir la zona · arrastrar las marcas: dónde parte, el loop y el fin'));
   const CARPETAS = [
     ['facil', 'Fácil', () => [marco(hojas.general, titulo(t('Filtro')), moldeado.crearGrupo(['ft', 'fc', 'fr', 'fi']))]],
@@ -1242,6 +1325,7 @@ export function crearCaratula(nodo) {
     onda.c.style.cursor = esDibujada(c) ? 'crosshair' : '';
     if (esDibujada(c)) {
       selCuantos.poner(CUANTOS.indexOf(armDe(c).n));
+      pintarOndas();
       pintarBarras();
     }
     if (c) {

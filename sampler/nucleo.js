@@ -75,7 +75,7 @@
 export function nucleoSampler(oscilador) {
   const TIPOS_FILTRO = ['Apagado', 'Pasa bajos', 'Pasa altos', 'Pasa banda'];
   const FORMAS = ['Seno', 'Triángulo', 'Cuadrada', 'Sierra', 'Azar'];
-  const DESTINOS = ['Altura', 'Volumen', 'Filtro', 'Distorsión', 'Paneo', 'Sync'];
+  const DESTINOS = ['Altura', 'Volumen', 'Filtro', 'Distorsión', 'Paneo', 'Sync', 'Onda'];
   const POLARIDAD = ['+', 'x', '−'];
   const CUERPOS = ['Madera', 'Campana', 'Caja'];
   const TRAMOS = [
@@ -117,6 +117,8 @@ export function nucleoSampler(oscilador) {
           { id: 'ret', nombre: 'Retardo de entrada', corto: 'Retardo', sub: 'capa', min: 0, max: 2000, defecto: 0, unidad: 'ms', paso: 1 },
           { id: 'osy', nombre: 'Sync', sub: 'capa', min: 1, max: 16, defecto: 1, paso: 0.01, dec: 2 },
           { id: 'ose', nombre: 'Sync por la envolvente de altura', corto: 'Sync por altura', sub: 'capa', min: -15, max: 15, defecto: 0, paso: 0.01, dec: 2 },
+          { id: 'opo', nombre: 'Posición de la onda', corto: 'Posición', sub: 'capa', min: 0, max: 100, defecto: 0, unidad: '%', paso: 0.1, dec: 1 },
+          { id: 'ope', nombre: 'Posición de la onda por la envolvente de altura', corto: 'Posición por altura', sub: 'capa', min: -100, max: 100, defecto: 0, unidad: '%', paso: 0.1, dec: 1 },
           { id: 'vat', nombre: 'Ataque del volumen', corto: 'Ataque', sub: 'env', ...tiempo(2) },
           { id: 'val', nombre: 'Nivel de ataque del volumen', corto: 'Cima', sub: 'env', ...nivel(100) },
           { id: 'vdt', nombre: 'Decaimiento del volumen', corto: 'Decaimiento', sub: 'env', ...tiempo(300) },
@@ -218,7 +220,7 @@ export function nucleoSampler(oscilador) {
 
 
   // --- el oscilador de una capa (formas clásicas, onda dibujada y sync): está en `oscilador.js`
-  const { armonicosDeOsc, tablasDibujadas, tablaPara, cicloDibujado, armonicosDeCiclo, cruda, oscilar } = oscilador();
+  const { armonicosDeOsc, tablasDibujadas, tablasDeFila, tablaPara, cicloDibujado, armonicosDeCiclo, cruda, oscilar } = oscilador();
 
   function crear(fm) {
     const muestras = new Map(); // m → { c: Float32Array[], fm }
@@ -241,6 +243,7 @@ export function nucleoSampler(oscilador) {
     let mDis = new Float32Array(128);
     let mPan = new Float32Array(128);
     let mSyn = new Float32Array(128);
+    let mOnd = new Float32Array(128);
 
     // `tajada`: el número de tajada que toca (en una zona de tajadas), o −1. `nota`: con una
     // versión propia de esa nota (`var[nota]`, la que estira el nodo para que el largo no cambie
@@ -250,12 +253,17 @@ export function nucleoSampler(oscilador) {
       if (c.osc && typeof c.osc === 'object') {
         const pan = Math.max(-1, Math.min(1, Number(c.pan) || 0));
         const ang = ((pan + 1) * Math.PI) / 4;
+        const dibujadas = Math.round(Number(c.osc.forma) || 0) === 4 ? tablasDeFila(c.osc) : null;
         return {
           osc: true,
           forma: Math.max(0, Math.min(4, Math.round(Number(c.osc.forma) || 0))),
-          // (la onda dibujada: sus tablas, y la que le toca a la nota —se elige con la altura—)
-          tablas: Math.round(Number(c.osc.forma) || 0) === 4 ? tablasDibujadas(c.osc) : null,
+          // (la onda dibujada: sus tablas, y la que le toca a la nota —se elige con la altura—;
+          // con una fila de ondas, las tablas de cada una, y las dos entre las que va la posición)
+          tablas: dibujadas ? dibujadas[0] : null,
+          fila: dibujadas && dibujadas.length > 1 ? dibujadas : null,
           tab: null,
+          tab2: null,
+          mz: 0,
           ancho: Math.max(0.05, Math.min(0.95, (Number(c.osc.ancho) || 50) / 100)),
           gL: 0.5 * dB(Number(c.gan) || 0) * Math.cos(ang),
           gR: 0.5 * dB(Number(c.gan) || 0) * Math.sin(ang),
@@ -513,7 +521,7 @@ export function nucleoSampler(oscilador) {
 
     // Lo de cada capa (1, 2, 3) que dicen los parámetros, leído una vez por bloque. Los nombres
     // (`c1vat`…) se arman una sola vez: armarlos en cada bloque costaba más que el sonido.
-    const CLAVES = ['osy', 'ose', 'mhm', 'mhi', 'mhz', 'mrm', 'mrf', 'mrz', 'mcm', 'mct', 'mcy', 'niv', 'afi', 'vat', 'val', 'vdt', 'vbp', 'vst', 'vsl', 'vrt', 'vvs', 'vvt', 'vkt', 'ft', 'fc', 'fr', 'fi', 'fl0', 'fat', 'fal', 'fdt', 'fbp', 'fst', 'fsl', 'frt', 'frl', 'fvi', 'fvt', 'fkc', 'fkt', 'pi', 'pl0', 'pat', 'pal', 'pdt', 'prt', 'prl', 'pvi', 'pvt'];
+    const CLAVES = ['osy', 'ose', 'opo', 'ope', 'mhm', 'mhi', 'mhz', 'mrm', 'mrf', 'mrz', 'mcm', 'mct', 'mcy', 'niv', 'afi', 'vat', 'val', 'vdt', 'vbp', 'vst', 'vsl', 'vrt', 'vvs', 'vvt', 'vkt', 'ft', 'fc', 'fr', 'fi', 'fl0', 'fat', 'fal', 'fdt', 'fbp', 'fst', 'fsl', 'frt', 'frl', 'fvi', 'fvt', 'fkc', 'fkt', 'pi', 'pl0', 'pat', 'pal', 'pdt', 'prt', 'prl', 'pvi', 'pvt'];
     for (const pre of ['vvp', 'vkp', 'fvp', 'fkp']) for (const L of 'ADSR') CLAVES.push(pre + L);
     const DEFECTO = {};
     for (const q of PARAMS) if (q.id.startsWith('c1')) DEFECTO[q.id.slice(2)] = q.defecto;
@@ -615,6 +623,7 @@ export function nucleoSampler(oscilador) {
         mDis = new Float32Array(n);
         mPan = new Float32Array(n);
         mSyn = new Float32Array(n);
+        mOnd = new Float32Array(n);
       }
       const vol = dB(val(p, 'vol', 0));
       const afinar = val(p, 'afinar', 0);
@@ -632,6 +641,7 @@ export function nucleoSampler(oscilador) {
       mDis.fill(0, 0, n);
       mPan.fill(0, 0, n);
       mSyn.fill(0, 0, n);
+      mOnd.fill(0, 0, n);
       let hayPan = false;
       for (let k = 0; k < 2; k++) {
         const pre = `l${k + 1}`;
@@ -653,6 +663,7 @@ export function nucleoSampler(oscilador) {
           else if (de === 3) mDis[i] += x * prof * 24;
           else if (de === 4) mPan[i] += x * prof;
           else if (de === 5) mSyn[i] += x * prof * 8;
+          else if (de === 6) mOnd[i] += x * prof;
           l.fase += ritmo;
           if (l.fase >= 1) {
             l.fase -= 1;
@@ -723,7 +734,16 @@ export function nucleoSampler(oscilador) {
                 // el sync: cuántas veces más rápido va por dentro (con su vaivén y la envolvente de altura)
                 const sy = Math.max(1, Math.min(16, d.g.osy + d.g.ose * lp + mSyn[j]));
                 cap.sy = sy > 1.0005 ? sy : 1;
-                if (c.tablas) c.tab = tablaPara(c.tablas, f * dB2 * cap.sy);
+                if (c.fila) {
+                  // la fila de ondas: entre cuáles dos va la posición (su perilla, la envolvente
+                  // de altura y el vaivén) y cuánto hay de la segunda
+                  const W = c.fila.length - 1;
+                  const po = Math.max(0, Math.min(1, d.g.opo / 100 + (d.g.ope / 100) * lp + mOnd[j])) * W;
+                  const i0 = Math.min(W - 1, Math.floor(po));
+                  c.tab = tablaPara(c.fila[i0], f * dB2 * cap.sy);
+                  c.tab2 = tablaPara(c.fila[i0 + 1], f * dB2 * cap.sy);
+                  c.mz = po - i0;
+                } else if (c.tablas) c.tab = tablaPara(c.tablas, f * dB2 * cap.sy);
                 cap.syJ = cap.sy > 1 ? cruda(c, 0) - cruda(c, cap.sy - Math.floor(cap.sy)) : 0;
               } else {
                 const base = c.mu.fm / fm;

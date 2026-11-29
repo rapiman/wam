@@ -31,6 +31,7 @@ export const EN_CAJA_ONDA = 'onda:';
 const TODO = (capas) => ({ zonas: [{ baja: 0, alta: 127, raiz: 60, capas }] });
 const osc = (forma, mas = {}) => ({ osc: { forma, ancho: 50 }, ...mas });
 const SENO = 0;
+const ARM = (f, n = 32) => Array.from({ length: n }, (_, k) => Math.round(f(k + 1) * 1000) / 1000);
 const SIERRA = 2;
 const CUADRADA = 3;
 export const FABRICA = [
@@ -78,6 +79,25 @@ export const FABRICA = [
     inst: TODO([osc(SIERRA)]),
     capa1: { osy: 5, vat: 2, vdt: 300, vbp: 50, vst: 700, vsl: 25, vrt: 200 },
     general: { l1v: 7, l1p: 50, l1d: 5 },
+  },
+  {
+    // (2026-11-29) la fila de ondas: de un seno a una guata, una sierra y una cuadrada, paseada
+    // despacio por el vaivén 1 (destino Onda)
+    nombre: 'Paseo de ondas',
+    inst: TODO([
+      {
+        osc: {
+          forma: 4,
+          ancho: 50,
+          n: 32,
+          arm: [1],
+          cual: 0,
+          fila: [{ n: 32, arm: [1] }, { n: 32, arm: [1, 0.35, 0.08] }, { n: 32, arm: ARM((k) => 1 / k) }, { n: 32, arm: ARM((k) => (k % 2 ? 1 / k : 0)) }],
+        },
+      },
+    ]),
+    capa1: { opo: 50, vat: 20, vrt: 300 },
+    general: { l1v: 0.3, l1p: 50, l1d: 6 },
   },
   {
     nombre: 'Solista cuadrado',
