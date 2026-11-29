@@ -89,6 +89,10 @@ export function nucleoSampler() {
   const POLARIDAD = ['+', 'x', '−'];
   const MODELOS = ['Bisel', 'Labios', 'Caña'];
   const FUENTES_AIRE = ['Intensidad', 'Rueda', 'Aliento', 'Expresión', 'Aftertouch'];
+  // el vibrato del labio: cuánto angosta el aire por centésima (el volumen baja al subir la nota) y,
+  // al tempo, cuántas vueltas por tiempo (negra) del anfitrión
+  const VB_AIRE = 0.005;
+  const FIGURAS_VIBRATO = [['Libre', 0], ['1/4', 1], ['1/8', 2], ['1/8 tresillo', 3], ['1/16', 4], ['1/16 tresillo', 6], ['1/32', 8]];
   const CUERPOS = ['Madera', 'Campana', 'Caja'];
   const TRAMOS = [
     ['A', 'Ataque'],
@@ -220,6 +224,14 @@ export function nucleoSampler() {
           { id: 'sin', nombre: 'Inestabilidad', sub: 'sop2', min: 0, max: 50, defecto: 0, unidad: 'ct', paso: 1 },
           { id: 'siv', nombre: 'Velocidad de la inestabilidad', corto: 'Velocidad', sub: 'sop2', min: 0.5, max: 15, defecto: 5, unidad: 'Hz', paso: 0.1, dec: 1 },
           { id: 'stl', nombre: 'Temblor del labio', corto: 'Temblor', sub: 'sop2', min: 0, max: 100, defecto: 0, unidad: 'ct', paso: 1 },
+          { id: 'svb', solo: [1], nombre: 'Vibrato del labio', corto: 'Vibrato', sub: 'sop2', min: 0, max: 100, defecto: 0, unidad: 'ct', paso: 1 },
+          { id: 'svv', solo: [1], nombre: 'Velocidad del vibrato', corto: 'Vel. vibrato', sub: 'sop2', min: 0.5, max: 15, defecto: 6, unidad: 'Hz', paso: 0.1, dec: 1 },
+          { id: 'svi', solo: [1], nombre: 'Irregularidad del vibrato', corto: 'Irregular', sub: 'sop2', min: 0, max: 100, defecto: 0, unidad: '%', paso: 1 },
+          { id: 'svl', solo: [1], nombre: 'Vibrato que se afloja', corto: 'Se afloja', sub: 'sop2', min: 0, max: 90, defecto: 0, unidad: '%', paso: 1 },
+          { id: 'ssl', solo: [1], nombre: 'Salto del labio al cambiar', corto: 'Salto lab.', sub: 'sop2', min: 0, max: 1500, defecto: 0, unidad: 'ct', paso: 1 },
+          { id: 'sst', solo: [1], nombre: 'Tiempo del salto del labio', corto: 'T. salto', sub: 'sop2', ...tiempo(40) },
+          { id: 'sdl', solo: [1], nombre: 'Labio al apagarse', corto: 'Al apagarse', sub: 'sop2', min: 0, max: 1500, defecto: 0, unidad: 'ct', paso: 1 },
+          { id: 'svq', solo: [1], nombre: 'Vibrato al tempo', corto: 'Al tempo', sub: 'sop2', tipo: 'choice', opciones: FIGURAS_VIBRATO.map((f) => f[0]), defecto: 0, min: 0, max: FIGURAS_VIBRATO.length - 1 },
           { id: 'ssa', nombre: 'Salto', sub: 'sop2', min: 0, max: 100, defecto: 70, unidad: '%', paso: 1 },
           { id: 'sas', nombre: 'Aspereza', sub: 'sop2', min: 0, max: 100, defecto: 0, unidad: '%', paso: 1 },
           { id: 'sgr', nombre: 'Gruñido', sub: 'sop2', min: 0, max: 100, defecto: 0, unidad: '%', paso: 1 },
@@ -472,6 +484,7 @@ export function nucleoSampler() {
   };
 
   function crear(fm) {
+    let tempo = 120;
     const muestras = new Map(); // m → { c: Float32Array[], fm }
     let zonas = [];
     const voces = [];
@@ -861,7 +874,27 @@ export function nucleoSampler() {
         cap.rr = (cap.rr || 0) + cR * (azar() * 1.732 - (cap.rr || 0));
         M.resp = Math.max(0.6, Math.min(1.4, 1 + (0.12 * g.srs * cap.rr) / 100 / Math.sqrt(cR / (2 - cR))));
       }
-      const a = Math.max(0, Math.min(1.5, (g.sai / 100) * (1 - sens + (sens * v.vel) / 127) * ctl * cap.vA * M.resp));
+      // el vibrato del labio (ver más abajo): al apretar el labio para subir la nota, el paso del aire
+      // se angosta (la grabación: el volumen baja cuando la nota sube)
+      let vbS = 0;
+      if (g.svb > 0 && Math.round(g.smt) === 1) {
+        const fig = FIGURAS_VIBRATO[Math.round(g.svq)] || FIGURAS_VIBRATO[0];
+        const vel = fig[1] > 0 ? (tempo / 60) * fig[1] : g.svv;
+        // (cada vuelta un poco distinta, como en la grabación: 5 a 7 veces por segundo y de ±15 a
+        // ±60 ct; y, si se pide, más lento y más chico mientras más dura la nota sin cambiar)
+        const tV = Math.min(cap.tS || 0, cap.tL === undefined ? cap.tS || 0 : cap.tL) / fm;
+        const afloja = 1 - (g.svl / 100) * (1 - Math.exp(-tV / 1.5));
+        if (cap.vbR === undefined) cap.vbR = cap.vbD = 1;
+        cap.vbf = (cap.vbf || 0) + (2 * Math.PI * vel * cap.vbR * afloja * CADA) / fm;
+        if (cap.vbf >= 2 * Math.PI) {
+          cap.vbf -= 2 * Math.PI;
+          cap.vbR = 1 + 0.25 * (g.svi / 100) * azar();
+          cap.vbD = Math.max(0, 1 + 0.6 * (g.svi / 100) * azar());
+        }
+        // (al aflojarse, también se achica)
+        vbS = Math.sin(cap.vbf) * cap.vbD * afloja;
+      }
+      const a = Math.max(0, Math.min(1.5, (g.sai / 100) * (1 - sens + (sens * v.vel) / 127) * ctl * cap.vA * M.resp * (1 - VB_AIRE * g.svb * vbS)));
       const emb = g.sem / 100;
       const salto = g.ssa / 100;
       // el desvío de la nota: mientras se sostiene (llega en «Tiempo del desvío») y al final (con
@@ -1011,6 +1044,7 @@ export function nucleoSampler() {
             }
             M.Nc = cap.medN;
           }
+          if (vbS) M.Nc *= Math.pow(2, (-g.svb * vbS) / 1200);
           const L = perdidas(G, (M.Nc * C_AIRE) / fm, fm);
           M.lg = L.g0 * (1 - L.p);
           M.lp = L.p;
@@ -1027,6 +1061,7 @@ export function nucleoSampler() {
           // el tubo suena con sus resonancias corridas en (k + 0,19)·f (medido): se acorta para que
           // la elegida caiga justo; en los armónicos bajos un poco más
           M.N = (fm * (k + 0.19 + 0.15 / k)) / (k * fTd) + 3;
+          if (vbS) M.N = 3 + (M.N - 3) * Math.pow(2, (-g.svb * vbS) / 1200);
           M.fTx = fTd;
           fL = k * fTd * Math.pow(2, (g.ssu * a) / 1200) * labio;
           cap.fN = k * fT * Math.pow(2, des / 1200);
@@ -1045,6 +1080,26 @@ export function nucleoSampler() {
           const cT = 1 - Math.exp((-2 * Math.PI * g.siv * CADA) / fm);
           cap.rt = (cap.rt || 0) + cT * (azar() * 1.732 - (cap.rt || 0));
           fL *= Math.pow(2, (g.stl * cap.rt) / Math.sqrt(cT / (2 - cT)) / 1200);
+        }
+        // (2026-11-28) el vibrato del labio (medido en el ñolkiñ de cañería: ≈ 6 veces por segundo, la
+        // altura ±27 ct y el volumen al revés ±15 %); calculado arriba: el labio y la resonancia del
+        // tubo se mueven juntos (como quien dobla la nota sin perderla; si tirara solo el labio, para
+        // mover la nota tanto tendría que salirse de la resonancia y la nota se rompe en ruido)
+        if (g.svb > 0) fL *= Math.pow(2, (g.svb * vbS) / 1200);
+        // (2026-11-28) el labio que no llega justo (medido en el ñolkiñ de cañería): al empezar y en cada
+        // cambio de nota el labio parte más arriba y baja a la nota en «Tiempo del salto del labio»
+        // (el tubo agarra de paso armónicos más altos: los chillidos cortos); cada vez un poco distinto.
+        // Al apagarse, con el aire que se va, el labio sube y la nota se desinfla hacia arriba.
+        if (g.ssl > 0 || g.sdl > 0) {
+          const tC = Math.min(cap.tS, cap.tL === undefined ? cap.tS : cap.tL);
+          if (cap.tCant === undefined || tC < cap.tCant) cap.sAz = 0.7 + 0.5 * azar();
+          cap.tCant = tC;
+          let off = g.ssl * cap.sAz * Math.exp(-tC / Math.max(1, (g.sst / 1000) * fm));
+          if (v.soltada && g.sdl > 0) {
+            if (!cap.n1) cap.n1 = Math.max(1e-4, nivel);
+            off += g.sdl * (1 - Math.min(1, nivel / cap.n1));
+          }
+          fL *= Math.pow(2, off / 1200);
         }
         fL = Math.min(0.2 * fm, fL);
         const w = (2 * Math.PI * fL) / fm;
@@ -1297,7 +1352,7 @@ export function nucleoSampler() {
 
     // Lo de cada capa (1, 2, 3) que dicen los parámetros, leído una vez por bloque. Los nombres
     // (`c1vat`…) se arman una sola vez: armarlos en cada bloque costaba más que el sonido.
-    const CLAVES = ['smt', 'sex', 'sfo', 'stb', 'stn', 'sgm', 'slm', 'slc', 'sdc', 'slh', 'sdh', 'sfh', 'spa', 'scb', 'sen', 'svu', 'ssn', 'slb', 'sbq', 'sbv', 'sbg', 'sbr', 'stf', 'sai', 'sem', 'sru', 'ssu', 'sds', 'sdt', 'sdx', 'slg', 'slt', 'sgl', 'srs', 'svn', 'sin', 'siv', 'stl', 'ssa', 'sas', 'sgr', 'sgi', 'sap', 'sca', 'sbo', 'sf1', 'sf2', 'stc', 'sdf', 'sde', 'sfa', 'mhm', 'mhi', 'mhz', 'mrm', 'mrf', 'mrz', 'mcm', 'mct', 'mcy', 'niv', 'afi', 'vat', 'val', 'vdt', 'vbp', 'vst', 'vsl', 'vrt', 'vvs', 'vvt', 'vkt', 'ft', 'fc', 'fr', 'fi', 'fl0', 'fat', 'fal', 'fdt', 'fbp', 'fst', 'fsl', 'frt', 'frl', 'fvi', 'fvt', 'fkc', 'fkt', 'pi', 'pl0', 'pat', 'pal', 'pdt', 'prt', 'prl', 'pvi', 'pvt'];
+    const CLAVES = ['smt', 'sex', 'sfo', 'stb', 'stn', 'sgm', 'slm', 'slc', 'sdc', 'slh', 'sdh', 'sfh', 'spa', 'scb', 'sen', 'svu', 'ssn', 'slb', 'sbq', 'sbv', 'sbg', 'sbr', 'stf', 'sai', 'sem', 'sru', 'ssu', 'sds', 'sdt', 'sdx', 'slg', 'slt', 'sgl', 'srs', 'svn', 'sin', 'siv', 'stl', 'svb', 'svv', 'svq', 'svi', 'svl', 'ssl', 'sst', 'sdl', 'ssa', 'sas', 'sgr', 'sgi', 'sap', 'sca', 'sbo', 'sf1', 'sf2', 'stc', 'sdf', 'sde', 'sfa', 'mhm', 'mhi', 'mhz', 'mrm', 'mrf', 'mrz', 'mcm', 'mct', 'mcy', 'niv', 'afi', 'vat', 'val', 'vdt', 'vbp', 'vst', 'vsl', 'vrt', 'vvs', 'vvt', 'vkt', 'ft', 'fc', 'fr', 'fi', 'fl0', 'fat', 'fal', 'fdt', 'fbp', 'fst', 'fsl', 'frt', 'frl', 'fvi', 'fvt', 'fkc', 'fkt', 'pi', 'pl0', 'pat', 'pal', 'pdt', 'prt', 'prl', 'pvi', 'pvt'];
     for (const pre of ['vvp', 'vkp', 'fvp', 'fkp']) for (const L of 'ADSR') CLAVES.push(pre + L);
     const DEFECTO = {};
     for (const q of PARAMS) if (q.id.startsWith('c1')) DEFECTO[q.id.slice(2)] = q.defecto;
@@ -1677,6 +1732,10 @@ export function nucleoSampler() {
       // Un control en vivo para el aire: 'rueda', 'aliento', 'expresion' o 'presion', de 0 a 1.
       controlar(nombre, valor) {
         vivo[nombre] = Math.max(0, Math.min(1, Number(valor) || 0));
+      },
+      // El tempo del anfitrión (para el vibrato al tempo), en negras por minuto.
+      ponerTempo(bpm) {
+        if (Number(bpm) > 0) tempo = Number(bpm);
       },
       procesar,
       cuantasVoces: () => voces.length,

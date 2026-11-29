@@ -564,4 +564,36 @@ function dB24() {
   a.ver('trutruka: sin golpes de ruido al afirmarse la nota (pico de la 2.ª diferencia / su RMS)', mx / Math.sqrt(sum / n) < 10 ? 1 : 0, 1, 0);
 }
 
+
+// 2026-11-28: el vibrato del labio al tempo: con «1/8», a 90 negras por minuto va a 3 vueltas por
+// segundo y a 180, a 6 (se mide en el volumen, que sube y baja con el vibrato)
+{
+  const e = estadoDeFabrica(FABRICA[2], N.PARAMS);
+  const p = {};
+  for (const [id, x] of Object.entries(e.parameterValues)) p[id] = x.value;
+  Object.assign(p, { c1svq: 2, c1svi: 0, c1svl: 0, c1sin: 0, c1ssl: 0 });
+  const vuelta = (bpm) => {
+    const s = nuevo(e.inst.zonas, []);
+    s.ponerTempo(bpm);
+    const L = correr(s, 2.5, [[0, 'on', 67, 100]], p).L;
+    const W = Math.round(0.01 * FM), env = [];
+    for (let i = Math.round(0.6 * FM); i + W < L.length; i += W) {
+      let q = 0;
+      for (let j = i; j < i + W; j++) q += L[j] * L[j];
+      env.push(Math.sqrt(q / W));
+    }
+    const m = env.reduce((x, y) => x + y, 0) / env.length;
+    const c = env.map((x) => x - m);
+    let mejor = 0, k0 = 0;
+    for (let k = 8; k < 60; k++) {
+      let r = 0;
+      for (let i = 0; i + k < c.length; i++) r += c[i] * c[i + k];
+      if (r > mejor) { mejor = r; k0 = k; }
+    }
+    return 1 / (k0 * 0.01);
+  };
+  a.ver('vibrato al tempo «1/8» a 90 por minuto (vueltas por segundo)', vuelta(90), 3, 0.4);
+  a.ver('… y a 180', vuelta(180), 6, 0.7);
+}
+
 a.cerrar();

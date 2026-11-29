@@ -53,6 +53,7 @@ export function procesadorSampler(moduleId, nucleo) {
       const bpm = datos && Number(datos.tempo);
       if (bpm > 0 && bpm !== this._bpm) {
         this._bpm = bpm;
+        this._s.ponerTempo(bpm);
         this.port.postMessage({ pz: 'tempo', bpm });
       }
     }

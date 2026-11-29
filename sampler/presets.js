@@ -46,7 +46,7 @@ export const FABRICA = [
   {
     nombre: 'Ñolkiñ de cañería (gas y cacho de cabra)',
     inst: SOPLO,
-    capa1: { ...BASE_SOPLO, smt: 1, stb: 1, stn: 43, stf: -30, sgm: 1, slb: 1, ssn: 1, sdc: 10, slh: 18, sdh: 45, sfh: 60, slg: 1, slt: 80, sgl: 0, srs: 40, svn: 30, sai: 65, vat: 60, vrt: 80, sin: 18, siv: 6, sca: 30, sru: 70, sbo: 100 },
+    capa1: { ...BASE_SOPLO, smt: 1, stb: 1, stn: 43, stf: -30, sgm: 1, slb: 1, ssn: 1, sdc: 10, slh: 18, sdh: 45, sfh: 60, slg: 1, slt: 15, sgl: 0, srs: 0, svn: 30, sai: 65, vat: 60, vrt: 80, sin: 8, siv: 2, sca: 80, sru: 0, sbo: 100, sf2: 2800, svb: 40, svi: 60, svl: 50, ssl: 1200, sst: 35, sdl: 1200 },
   },
   {
     nombre: 'Ñolkiñ de tallo (con cono de hoja)',
