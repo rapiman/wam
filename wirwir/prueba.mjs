@@ -834,4 +834,55 @@ function dB24() {
   }
 }
 
+// 2026-11-30: DOS FILTROS POR CAPA (serie o paralelo) Y EL FORMANTE
+{
+  const zs = (capas) => [{ baja: 0, alta: 127, raiz: 60, capas }];
+  const sierra = { osc: { forma: 2, ancho: 50 } };
+  const seno = { osc: { forma: 0, ancho: 50 } };
+  const P0 = (c) => porDefecto(N, { c1vvs: 0, c1vat: 0.5, ...c });
+  const toca = (capas, c, nota = 45, seg = 0.5) => correr(nuevo(zs(capas), []), seg, [[0, 'on', nota]], P0(c));
+  const cuanto = (x, hz, s0, s1) => {
+    let re = 0, im = 0;
+    const [i0, i1] = tramo(s0, s1);
+    for (let i = i0; i < i1; i++) {
+      const w = (2 * Math.PI * hz * i) / FM;
+      re += x[i] * Math.cos(w);
+      im += x[i] * Math.sin(w);
+    }
+    return (2 * Math.hypot(re, im)) / (i1 - i0);
+  };
+  const igual = (a, b) => a.L.every((y, i) => y === b.L[i]) && a.R.every((y, i) => y === b.R[i]);
+  const solo1 = toca([sierra], { c1ft: 1, c1fc: 1000, c1fr: 0 });
+  a.ver('filtro 2 con mezcla en 0: igual que sin él', igual(solo1, toca([sierra], { c1ft: 1, c1fc: 1000, c1fr: 0, c1f2t: 2, c1f2c: 1000, c1f2b: 0 })) ? 1 : 0, 1, 0);
+  // en serie, un pasa bajos y un pasa altos en 1000 Hz dejan una banda: lo grave se va
+  const ser = toca([sierra], { c1ft: 1, c1fc: 1000, c1fr: 0, c1f2t: 2, c1f2c: 1000, c1f2r: 0 }).L;
+  a.menorQue('en serie, pasa bajos y pasa altos: lo grave se va (110 Hz, contra el 1 solo)', cuanto(ser, 110, 0.1, 0.5) / cuanto(solo1.L, 110, 0.1, 0.5), 0.05);
+  // en paralelo, un pasa bajos en 200 y un pasa altos en 5000 Hz, mitad y mitad: un hueco en el medio
+  const par = toca([sierra], { c1ft: 1, c1fc: 200, c1fr: 0, c1f2t: 2, c1f2m: 1, c1f2c: 5000, c1f2r: 0, c1f2b: 50 }).L;
+  const libre = toca([sierra], {}).L;
+  const rel = (hz) => cuanto(par, hz, 0.1, 0.5) / cuanto(libre, hz, 0.1, 0.5);
+  a.menorQue('en paralelo, pasa bajos y pasa altos: hueco en el medio (990 Hz contra 110 Hz)', rel(990) / rel(110), 0.3);
+  a.menorQue('… y contra lo agudo (990 Hz contra 9900 Hz)', rel(990) / rel(9900), 0.3);
+  // la matriz mueve el corte del filtro 2
+  const conRueda = (x) => {
+    const s = nuevo(zs([sierra]), []);
+    s.control(1, x);
+    return correr(s, 0.5, [[0, 'on', 45]], P0({ c1f2t: 1, c1f2c: 300, c1f2r: 0, m1f: 9, m1d: 15, m1c: 100 })).L;
+  };
+  a.mayorQue('la rueda al corte del filtro 2: se abre (el 16.º armónico)', cuanto(conRueda(127), 1760, 0.1, 0.5) / (cuanto(conRueda(0), 1760, 0.1, 0.5) + 1e-6), 5);
+  // el formante: un seno con el formante en 2/3 (cuatro veces más rápido) gana el 4.º armónico y la nota no cambia
+  const f0 = toca([seno], {}, 57).L;
+  const f1 = toca([seno], { c1ofo: 66.67 }, 57).L;
+  a.menorQue('sin formante: un seno (casi nada del 4.º armónico)', cuanto(f0, 880, 0.1, 0.5) / cuanto(f0, 220, 0.1, 0.5), 0.01);
+  a.mayorQue('con el formante: aparece el 4.º armónico', cuanto(f1, 880, 0.1, 0.5) / cuanto(f1, 220, 0.1, 0.5), 0.3);
+  a.ver('… y la nota no cambia (el ciclo sigue siendo de 220 Hz)', cuanto(f1, 220, 0.1, 0.5) > 0.02 && cuanto(f1, 110, 0.1, 0.5) < 0.01 ? 1 : 0, 1, 0);
+  const ff = toca([{ osc: { forma: 4, n: 64, arm: Array.from({ length: 64 }, (_, k) => 1 / (k + 1)) } }], { c1ofo: 100, c1osy: 3 }, 96).L;
+  a.ver('formante en 100 con una onda dibujada aguda y sync: sin dispararse', ff.every((y) => Number.isFinite(y) && Math.abs(y) < 1.5) ? 1 : 0, 1, 0);
+  // la respuesta compleja del Morph da lo mismo que la de siempre
+  const fr = [300, 880, 2500];
+  const rz = N.respuestaZ(0, 0.3, 0.6, 1.2, 1, FM, fr);
+  const cz = N.complejoZ(0, 0.3, 0.6, 1.2, 1, FM, fr).map(([r, m]) => 20 * Math.log10(Math.hypot(r, m) + 1e-12));
+  a.menorQue('la respuesta compleja del Morph coincide con la de siempre (dB de diferencia)', Math.max(...rz.map((x, i) => Math.abs(x - cz[i]))), 0.01);
+}
+
 a.cerrar();

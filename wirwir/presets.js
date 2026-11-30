@@ -188,6 +188,27 @@ export const FABRICA = [
     general: { mono: 1, porta: 60, sub: 30, ruido: 8, ruidoColor: 1 },
   },
   {
+    // (2026-11-30) dos filtros en serie: un pasa bajos que abre la envolvente y un pasa altos fijo
+    nombre: 'Doble filtro',
+    inst: TODO([osc(SIERRA), osc(SIERRA, { afinar: 0.12 })]),
+    capa1: { ft: 1, fc: 700, fr: 45, fi: 2.5, fat: 5, fal: 100, fdt: 400, fbp: 20, fsl: 0, f2t: 2, f2c: 250, f2r: 20, vat: 2, vrt: 250 },
+    capa2: { ft: 1, fc: 700, fr: 45, fi: 2.5, fat: 5, fal: 100, fdt: 400, fbp: 20, fsl: 0, f2t: 2, f2c: 250, f2r: 20, vat: 2, vrt: 250 },
+  },
+  {
+    // dos pasa banda en paralelo, como dos formantes de voz
+    nombre: 'Dos bandas',
+    inst: TODO([osc(SIERRA)]),
+    capa1: { ft: 3, fc: 600, fr: 60, f2t: 3, f2m: 1, f2c: 1800, f2r: 60, f2b: 50, vat: 30, vrt: 300 },
+    general: { l1v: 0.4, l1p: 0, m1f: 1, m1d: 15, m1c: 20 },
+  },
+  {
+    // el formante: un seno cuyo brillo barre el vaivén 1, con tres voces de unísono
+    nombre: 'Formante que barre',
+    inst: TODO([osc(SENO)]),
+    capa1: { ofo: 40, uvo: 3, uaf: 15, uan: 60, vat: 20, vrt: 400 },
+    general: { l1v: 0.25, l1p: 0, m1f: 1, m1d: 16, m1c: 40 },
+  },
+  {
     nombre: 'Solista cuadrado',
     inst: TODO([osc(CUADRADA)]),
     capa1: { vat: 8, vrt: 150, ft: 1, fc: 3000, fr: 20 },

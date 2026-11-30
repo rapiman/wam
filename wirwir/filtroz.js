@@ -256,5 +256,36 @@ export function filtroZWirwir() {
     });
   }
 
-  return { NOMBRES, SECC, REF, nuevo, coefs, pasar, pasar2, respuesta };
+  // Lo mismo, como número complejo ([parte real, imaginaria]) en cada frecuencia: para sumar el
+  // filtro 2 en paralelo en el dibujo.
+  function complejo(cu, mo, tr, sh, qm, fm, frecs) {
+    const z = nuevo();
+    coefs(z, cu, mo, tr, sh, qm, fm);
+    return frecs.map((f) => {
+      const w = (2 * Math.PI * f) / fm;
+      const c1 = Math.cos(w);
+      const s1 = Math.sin(w);
+      const c2 = Math.cos(2 * w);
+      const s2 = Math.sin(2 * w);
+      let re = z.g;
+      let im = 0;
+      for (let i = 0; i < SECC; i++) {
+        if (z.pasa[i]) continue;
+        const k = i * 5;
+        const nr = z.c[k] + z.c[k + 1] * c1 + z.c[k + 2] * c2;
+        const ni = -(z.c[k + 1] * s1 + z.c[k + 2] * s2);
+        const dr = 1 + z.c[k + 3] * c1 + z.c[k + 4] * c2;
+        const di = -(z.c[k + 3] * s1 + z.c[k + 4] * s2);
+        const den = dr * dr + di * di;
+        const hr = (nr * dr + ni * di) / den;
+        const hi = (ni * dr - nr * di) / den;
+        const r2 = re * hr - im * hi;
+        im = re * hi + im * hr;
+        re = r2;
+      }
+      return [re, im];
+    });
+  }
+
+  return { NOMBRES, SECC, REF, nuevo, coefs, pasar, pasar2, respuesta, complejo };
 }

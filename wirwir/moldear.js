@@ -38,6 +38,8 @@ const BIPOLAR = { vol: false, fil: true, alt: true };
 const ROTULOS = { vat: 'A', vdt: 'D', vst: 'S', vrt: 'R', fat: 'A', fdt: 'D', fst: 'S', frt: 'R', pat: 'A', pdt: 'D', prt: 'R' };
 const FILAS = [
   ['capa', ''],
+  ['zp', 'Morph'],
+  ['f2', 'Filtro 2'],
   ['env', ''],
   ['vel', 'Intensidad de la nota'],
   ['tec', 'Tecla'],
@@ -225,6 +227,49 @@ export function crearMoldeado(nodo, N, colores) {
   };
 
   // --- la curva del filtro de la capa elegida
+  // Un filtro de estado variable (como número complejo) en la frecuencia `f`.
+  const svfC = (tipo, fc, fr, f) => {
+    if (!tipo) return [1, 0];
+    const k = 1 / (0.5 * Math.pow(40, Math.max(0, Math.min(100, fr)) / 100));
+    const x = f / Math.max(20, fc);
+    const dr = 1 - x * x;
+    const di = k * x;
+    const den = dr * dr + di * di;
+    const nr = tipo === 1 ? 1 : tipo === 2 ? -x * x : 0;
+    const ni = tipo === 3 ? x : 0;
+    return [(nr * dr + ni * di) / den, (ni * dr - nr * di) / den];
+  };
+  // Los dos filtros juntos (dB en cada una de `FRECS`): el 1 y, si lo hay, el 2 en serie o en paralelo.
+  const respuestaTotal = () => {
+    const ft = Math.round(leer('ft'));
+    const f2t = Math.round(leer('f2t'));
+    if (!f2t) return respuesta();
+    const fc = leer('fc');
+    const fr = leer('fr');
+    const H1 =
+      ft === 4
+        ? N.complejoZ(Math.round(leer('zcu')), leer('zmo') / 100, leer('ztr') / 100, fc / 2000, Math.pow(2, (Math.max(0, Math.min(100, fr)) - 10) / 45), 48000, FRECS)
+        : FRECS.map((f) => svfC(ft, fc, fr, f));
+    const b = Math.max(0, Math.min(1, leer('f2b') / 100));
+    const ser = leer('f2m') < 0.5;
+    return FRECS.map((f, i) => {
+      const [ar, ai] = H1[i];
+      const [br, bi] = svfC(f2t, leer('f2c'), leer('f2r'), f);
+      let r;
+      let m;
+      if (ser) {
+        // H1 · ((1 − b) + b · H2)
+        const cr = 1 - b + b * br;
+        const ci = b * bi;
+        r = ar * cr - ai * ci;
+        m = ar * ci + ai * cr;
+      } else {
+        r = (1 - b) * ar + b * br;
+        m = (1 - b) * ai + b * bi;
+      }
+      return 20 * Math.log10(Math.hypot(r, m) + 1e-12);
+    });
+  };
   // Cuánto deja pasar (dB) en cada una de `FRECS`, con los parámetros como están.
   const respuesta = (mo, tr) => {
     const ft = Math.round(leer('ft'));
@@ -260,7 +305,7 @@ export function crearMoldeado(nodo, N, colores) {
     if (!curvas.some((x) => x.c.isConnected || x === curvaHoja)) return;
     const C = colores();
     const ft = Math.round(leer('ft'));
-    const dbs = respuesta();
+    const dbs = respuestaTotal();
     const esquinas = ft === 4 ? [[0, 0], [1, 0], [0, 1], [1, 1]].map(([mo, tr]) => respuesta(mo, tr)) : [];
     for (const { g } of curvas) {
       g.fillStyle = C.pantalla;
@@ -315,7 +360,9 @@ export function crearMoldeado(nodo, N, colores) {
       g.textAlign = 'right';
       g.font = '10px system-ui, sans-serif';
       const nombre = t(N.TIPOS_FILTRO[ft] || '');
-      g.fillText(ft === 4 ? `${nombre} · ${t(N.CUBOS[Math.round(leer('zcu'))] || '')}` : nombre, W - 6, 13);
+      const f2t = Math.round(leer('f2t'));
+      const n2 = f2t ? ` + ${t(N.TIPOS_FILTRO[f2t])} (${t(leer('f2m') < 0.5 ? 'Serie' : 'Paralelo')})` : '';
+      g.fillText((ft === 4 ? `${nombre} · ${t(N.CUBOS[Math.round(leer('zcu'))] || '')}` : nombre) + n2, W - 6, 13);
     }
   }
 

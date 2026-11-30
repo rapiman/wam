@@ -194,6 +194,15 @@ export function osciladorWirwir() {
     // el doblado de la fase (2026-11-30, del Massive): la primera mitad del ciclo se aprieta o se
     // suelta y la segunda al revés; `beE` es el exponente (1: nada)
     if (cap.beE !== 1 && cap.beE) t = t < 0.5 ? 0.5 * Math.pow(2 * t, cap.beE) : 1 - 0.5 * Math.pow(2 - 2 * t, cap.beE);
+    // el formante (2026-11-30, del Massive): el ciclo se toca `foF` veces más rápido, con una ventana
+    // suave, y el resto del ciclo queda en silencio; la nota no cambia y el brillo se corre
+    if (cap.foF > 1) {
+      const u = t * cap.foF;
+      if (u >= 1) return 0;
+      const dd = dt * cap.foF;
+      const y = cap.sy > 1 ? onda(c, (u * cap.sy) % 1, dd * cap.sy) : onda(c, u, dd);
+      return y * (0.5 - 0.5 * Math.cos(2 * Math.PI * u)) * Math.min(2, Math.sqrt(cap.foF));
+    }
     if (!(cap.sy > 1)) return onda(c, t, dt);
     const x = t * cap.sy;
     return onda(c, x - Math.floor(x), dt * cap.sy) + 0.5 * cap.syJ * blep(t, dt);

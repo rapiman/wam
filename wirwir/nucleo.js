@@ -78,6 +78,10 @@
 // la FM de una capa por la anterior (lo que suena en la anterior con su envolvente, sin su nivel: con
 // el nivel abajo, modula sin oírse); y el doblado de la fase del oscilador.
 //
+// DOS FILTROS Y FORMANTE (2026-11-30, del Massive): cada capa tiene un filtro 2 de estado variable, en
+// serie o en paralelo con el 1, y el oscilador un «Formante» (el ciclo más rápido y el resto en silencio,
+// con una ventana suave: se corre el formante sin cambiar la nota).
+//
 // EL FILTRO MORPH (2026-11-30, a la manera de los Z-plane del E-mu UltraProteus): el quinto tipo de
 // filtro de la capa. Siete secciones que pasan de un filtro a otro con «Morph» y «Transformación»,
 // en el cubo elegido; el «Corte» corre todo el dibujo (2000 Hz lo deja como está) y lo mueven, como
@@ -100,7 +104,7 @@ export function nucleoWirwir(oscilador, filtroZ) {
   // perillas que no mueven nada solas; en la matriz son fuentes (de 0 a 1), de todo el instrumento.
   // Su nombre va en el instrumento (`inst.macros`), no en los parámetros.
   const MACROS = 4;
-  const DESTINOS_M = ['Altura', 'Volumen', 'Paneo', 'Corte', 'Resonancia', 'Sync', 'Posición de la onda', 'Apertura del unísono', 'Ancho de pulso', 'Velocidad del vaivén 1', 'Velocidad del vaivén 2', 'Morph del filtro', 'Transformación del filtro', 'Modulación entre capas', 'Doblado de la fase'];
+  const DESTINOS_M = ['Altura', 'Volumen', 'Paneo', 'Corte', 'Resonancia', 'Sync', 'Posición de la onda', 'Apertura del unísono', 'Ancho de pulso', 'Velocidad del vaivén 1', 'Velocidad del vaivén 2', 'Morph del filtro', 'Transformación del filtro', 'Modulación entre capas', 'Doblado de la fase', 'Corte del filtro 2', 'Formante'];
   const CAPAS_M = ['Todas', '1', '2', '3'];
   const RUTAS = 8;
   const POLARIDAD = ['+', 'x', '−'];
@@ -157,6 +161,7 @@ export function nucleoWirwir(oscilador, filtroZ) {
           { id: 'uan', nombre: 'Apertura estéreo del unísono', corto: 'Estéreo', sub: 'capa', min: 0, max: 100, defecto: 50, unidad: '%', paso: 1 },
           { id: 'ope', nombre: 'Posición de la onda por la envolvente de altura', corto: 'Posición por altura', sub: 'capa', min: -100, max: 100, defecto: 0, unidad: '%', paso: 0.1, dec: 1 },
           // (2026-11-30, del Massive) doblar la fase del oscilador, y el anillo o la FM por la capa anterior
+          { id: 'ofo', nombre: 'Formante', sub: 'capa', min: 0, max: 100, defecto: 0, unidad: '%', paso: 1 },
           { id: 'obe', nombre: 'Doblado de la fase', corto: 'Doblado', sub: 'capa', min: -100, max: 100, defecto: 0, unidad: '%', paso: 1 },
           { id: 'xmo', nombre: 'Modulación por la capa anterior', corto: 'Modulación', sub: 'capa', tipo: 'choice', opciones: ['Ninguna', 'Anillo', 'FM'], defecto: 0, min: 0, max: 2 },
           { id: 'xmi', nombre: 'Cantidad de modulación por la capa anterior', corto: 'Cantidad', sub: 'capa', min: 0, max: 100, defecto: 50, unidad: '%', paso: 1 },
@@ -181,9 +186,18 @@ export function nucleoWirwir(oscilador, filtroZ) {
           { id: 'fc', nombre: 'Corte', sub: 'capa', min: 20, max: 20000, defecto: 2000, unidad: 'Hz', paso: 1, log: true },
           { id: 'fr', nombre: 'Resonancia', sub: 'capa', min: 0, max: 100, defecto: 10, unidad: '%', paso: 1 },
           { id: 'fi', nombre: 'Intensidad del filtro', corto: 'Intensidad', sub: 'capa', min: -8, max: 8, defecto: 0, unidad: 'oct', paso: 0.05, dec: 2 },
-          { id: 'zcu', nombre: 'Cubo del filtro', corto: 'Cubo', sub: 'capa', tipo: 'choice', opciones: Z.NOMBRES, defecto: 0, min: 0, max: Z.NOMBRES.length - 1 },
-          { id: 'zmo', nombre: 'Morph del filtro', corto: 'Morph', sub: 'capa', min: 0, max: 100, defecto: 0, unidad: '%', paso: 0.1, dec: 1 },
-          { id: 'ztr', nombre: 'Transformación del filtro', corto: 'Transformación', sub: 'capa', min: 0, max: 100, defecto: 0, unidad: '%', paso: 0.1, dec: 1 },
+          { id: 'zcu', nombre: 'Cubo del filtro', corto: 'Cubo', sub: 'zp', tipo: 'choice', opciones: Z.NOMBRES, defecto: 0, min: 0, max: Z.NOMBRES.length - 1 },
+          { id: 'zmo', nombre: 'Morph del filtro', corto: 'Morph', sub: 'zp', min: 0, max: 100, defecto: 0, unidad: '%', paso: 0.1, dec: 1 },
+          // (2026-11-30, del Massive) el filtro 2: de estado variable, en serie (después del 1) o en
+          // paralelo (los dos sobre lo mismo); «Mezcla»: cuánto se oye de él (en paralelo, 50 % es mitad
+          // y mitad). Lo mueve la envolvente del filtro con su propia intensidad.
+          { id: 'f2t', nombre: 'Tipo del filtro 2', corto: 'Tipo', sub: 'f2', tipo: 'choice', opciones: TIPOS_FILTRO.slice(0, 4), defecto: 0, min: 0, max: 3 },
+          { id: 'f2m', nombre: 'Conexión del filtro 2', corto: 'Conexión', sub: 'f2', tipo: 'choice', opciones: ['Serie', 'Paralelo'], defecto: 0, min: 0, max: 1 },
+          { id: 'f2c', nombre: 'Corte del filtro 2', corto: 'Corte', sub: 'f2', min: 20, max: 20000, defecto: 5000, unidad: 'Hz', paso: 1, log: true },
+          { id: 'f2r', nombre: 'Resonancia del filtro 2', corto: 'Resonancia', sub: 'f2', min: 0, max: 100, defecto: 10, unidad: '%', paso: 1 },
+          { id: 'f2i', nombre: 'Intensidad del filtro 2', corto: 'Intensidad', sub: 'f2', min: -8, max: 8, defecto: 0, unidad: 'oct', paso: 0.05, dec: 2 },
+          { id: 'f2b', nombre: 'Mezcla del filtro 2', corto: 'Mezcla', sub: 'f2', min: 0, max: 100, defecto: 100, unidad: '%', paso: 1 },
+          { id: 'ztr', nombre: 'Transformación del filtro', corto: 'Transformación', sub: 'zp', min: 0, max: 100, defecto: 0, unidad: '%', paso: 0.1, dec: 1 },
           { id: 'fl0', nombre: 'Nivel inicial del filtro', corto: 'Inicio', sub: 'env', ...nivel(0, true) },
           { id: 'fat', nombre: 'Ataque del filtro', corto: 'Ataque', sub: 'env', ...tiempo(2) },
           { id: 'fal', nombre: 'Nivel de ataque del filtro', corto: 'Cima', sub: 'env', ...nivel(100, true) },
@@ -324,6 +338,19 @@ export function nucleoWirwir(oscilador, filtroZ) {
     const IDS_PA = Array.from({ length: 16 }, (_, i) => `pa${i + 1}`);
     const DUR_PASOS = [1, 0.5, 0.25, 0.125, 1 / 3, 1 / 6]; // en negras
     const frac = (x) => x - Math.floor(x);
+    // un filtro de estado variable (12 dB/oct), una oreja: memoria `s` desde `o`; tipo 1 pasa bajos,
+    // 2 pasa altos, 3 pasa banda (el mismo del filtro 1)
+    const svf = (s, o, x, gg, kk, tipo) => {
+      const a1 = 1 / (1 + gg * (gg + kk));
+      const a2 = gg * a1;
+      const a3 = gg * a2;
+      const v3 = x - s[o + 1];
+      const v1 = a1 * s[o] + a2 * v3;
+      const v2 = s[o + 1] + a2 * s[o] + a3 * v3;
+      s[o] = 2 * v1 - s[o];
+      s[o + 1] = 2 * v2 - s[o + 1];
+      return tipo === 1 ? v2 : tipo === 2 ? x - kk * v1 - v2 : v1;
+    };
     // el ruido rosa (filtro de Paul Kellet) y el café, por voz
     const colorear = (v, w, color) => {
       if (color === 1) {
@@ -590,6 +617,10 @@ export function nucleoWirwir(oscilador, filtroZ) {
           beE: 1,
           xm: 0,
           xK: 0,
+          // el formante (1: nada) y el filtro 2 (su memoria y su corte)
+          foF: 1,
+          f2s: [0, 0, 0, 0],
+          g2G: 0,
         });
       });
       if (!capas.length) return;
@@ -696,7 +727,7 @@ export function nucleoWirwir(oscilador, filtroZ) {
 
     // Lo de cada capa (1, 2, 3) que dicen los parámetros, leído una vez por bloque. Los nombres
     // (`c1vat`…) se arman una sola vez: armarlos en cada bloque costaba más que el sonido.
-    const CLAVES = ['osy', 'ose', 'opo', 'ope', 'uvo', 'uaf', 'uan', 'zcu', 'zmo', 'ztr', 'obe', 'xmo', 'xmi', 'mhm', 'mhi', 'mhz', 'mrm', 'mrf', 'mrz', 'mcm', 'mct', 'mcy', 'niv', 'afi', 'vat', 'val', 'vdt', 'vbp', 'vst', 'vsl', 'vrt', 'vvs', 'vvt', 'vkt', 'ft', 'fc', 'fr', 'fi', 'fl0', 'fat', 'fal', 'fdt', 'fbp', 'fst', 'fsl', 'frt', 'frl', 'fvi', 'fvt', 'fkc', 'fkt', 'pi', 'pl0', 'pat', 'pal', 'pdt', 'prt', 'prl', 'pvi', 'pvt'];
+    const CLAVES = ['osy', 'ose', 'opo', 'ope', 'uvo', 'uaf', 'uan', 'zcu', 'zmo', 'ztr', 'obe', 'xmo', 'xmi', 'ofo', 'f2t', 'f2m', 'f2c', 'f2r', 'f2i', 'f2b', 'mhm', 'mhi', 'mhz', 'mrm', 'mrf', 'mrz', 'mcm', 'mct', 'mcy', 'niv', 'afi', 'vat', 'val', 'vdt', 'vbp', 'vst', 'vsl', 'vrt', 'vvs', 'vvt', 'vkt', 'ft', 'fc', 'fr', 'fi', 'fl0', 'fat', 'fal', 'fdt', 'fbp', 'fst', 'fsl', 'frt', 'frl', 'fvi', 'fvt', 'fkc', 'fkt', 'pi', 'pl0', 'pat', 'pal', 'pdt', 'prt', 'prl', 'pvi', 'pvt'];
     for (const pre of ['vvp', 'vkp', 'fvp', 'fkp']) for (const L of 'ADSR') CLAVES.push(pre + L);
     const DEFECTO = {};
     for (const q of PARAMS) if (q.id.startsWith('c1')) DEFECTO[q.id.slice(2)] = q.defecto;
@@ -708,6 +739,8 @@ export function nucleoWirwir(oscilador, filtroZ) {
       o.ganBase = dB(o.niv);
       o.ftipo = Math.round(o.ft);
       o.fK = 1 / (0.5 * Math.pow(40, Math.max(0, Math.min(100, o.fr)) / 100));
+      o.f2tipo = Math.round(o.f2t);
+      o.f2K = 1 / (0.5 * Math.pow(40, Math.max(0, Math.min(100, o.f2r)) / 100));
       return o;
     };
 
@@ -969,6 +1002,8 @@ export function nucleoWirwir(oscilador, filtroZ) {
               let rTr = 0;
               let rXm = 0;
               let rBe = 0;
+              let rC2 = 0;
+              let rFo = 0;
               if (hayRutas) {
                 for (let w = 0; w < rutas.length; w++) {
                   const ru = rutas[w];
@@ -988,7 +1023,9 @@ export function nucleoWirwir(oscilador, filtroZ) {
                   else if (ru.d === 11) rMo += a;
                   else if (ru.d === 12) rTr += a;
                   else if (ru.d === 13) rXm += a;
-                  else rBe += a;
+                  else if (ru.d === 14) rBe += a;
+                  else if (ru.d === 15) rC2 += a * 6;
+                  else rFo += a;
                 }
               }
               if (rPan !== 0) {
@@ -1012,6 +1049,9 @@ export function nucleoWirwir(oscilador, filtroZ) {
                 if (rAnc !== 0 || c.ancho !== c.ancho0) c.ancho = Math.max(0.05, Math.min(0.95, c.ancho0 + rAnc));
                 const be = Math.max(-1, Math.min(1, d.g.obe / 100 + rBe));
                 cap.beE = be ? Math.pow(4, -be) : 1;
+                // el formante: el ciclo se toca hasta 8 veces más rápido y el resto queda en silencio
+                const fo = Math.max(0, Math.min(1, d.g.ofo / 100 + rFo));
+                cap.foF = fo ? Math.pow(2, fo * 3) : 1;
                 cap.fN = f * fm;
                 // el sync: cuántas veces más rápido va por dentro (con su vaivén y la envolvente de altura)
                 const sy = Math.max(1, Math.min(16, d.g.osy + d.g.ose * lp + mSyn[j] + rSyn));
@@ -1040,10 +1080,10 @@ export function nucleoWirwir(oscilador, filtroZ) {
                   const W = c.fila.length - 1;
                   const po = Math.max(0, Math.min(1, d.g.opo / 100 + (d.g.ope / 100) * lp + mOnd[j] + rPos)) * W;
                   const i0 = Math.min(W - 1, Math.floor(po));
-                  c.tab = tablaPara(c.fila[i0], f * alto * cap.sy);
-                  c.tab2 = tablaPara(c.fila[i0 + 1], f * alto * cap.sy);
+                  c.tab = tablaPara(c.fila[i0], f * alto * cap.sy * cap.foF);
+                  c.tab2 = tablaPara(c.fila[i0 + 1], f * alto * cap.sy * cap.foF);
                   c.mz = po - i0;
-                } else if (c.tablas) c.tab = tablaPara(c.tablas, f * alto * cap.sy);
+                } else if (c.tablas) c.tab = tablaPara(c.tablas, f * alto * cap.sy * cap.foF);
                 cap.syJ = cap.sy > 1 ? cruda(c, 0) - cruda(c, cap.sy - Math.floor(cap.sy)) : 0;
               } else {
                 const base = c.mu.fm / fm;
@@ -1051,6 +1091,10 @@ export function nucleoWirwir(oscilador, filtroZ) {
                 const sinNota = Math.pow(2, (c.afinar + st) / 12);
                 for (let w = 0; w < 3; w++) cap.r[w] = base * (c.alt[w] ? conNota : sinNota);
                 cap.fN = 440 * Math.pow(2, (v.nota - 69 + c.afinar + st) / 12);
+              }
+              if (d.g.f2tipo > 0) {
+                const f2 = Math.min(0.45 * fm, Math.max(20, d.g.f2c * Math.pow(2, d.g.f2i * lf + rC2)));
+                cap.g2G = Math.tan((Math.PI * f2) / fm);
               }
               if (d.ftipo === 4) {
                 // el filtro Morph: el cubo, dónde va en él y cuánto se corre (el corte, con todo lo
@@ -1164,7 +1208,9 @@ export function nucleoWirwir(oscilador, filtroZ) {
                 xR = xR * (1 - k) + cuerpo(m, xR, 1) * k;
               }
             }
-            // el filtro de la capa
+            // el filtro de la capa (y, si lo hay, el 2: en paralelo toma lo de antes del 1)
+            const x0L = xL;
+            const x0R = xR;
             if (d.ftipo === 4) {
               const z = cap.z;
               Z.pasar2(z, xL, xR);
@@ -1188,6 +1234,15 @@ export function nucleoWirwir(oscilador, filtroZ) {
                 if (o === 0) xL = y;
                 else xR = y;
               }
+            }
+            if (d.g.f2tipo > 0) {
+              const g2 = d.g;
+              const ser = g2.f2m < 0.5;
+              const b = Math.max(0, Math.min(1, g2.f2b / 100));
+              const yL = svf(cap.f2s, 0, ser ? xL : x0L, cap.g2G, g2.f2K, g2.f2tipo);
+              const yR = svf(cap.f2s, 2, ser ? xR : x0R, cap.g2G, g2.f2K, g2.f2tipo);
+              xL = xL * (1 - b) + yL * b;
+              xR = xR * (1 - b) + yR * b;
             }
             if (cap.mpOn) {
               xL *= cap.mpL;
@@ -1266,5 +1321,5 @@ export function nucleoWirwir(oscilador, filtroZ) {
     };
   }
 
-  return { PARAMS, TIPOS_FILTRO, CUBOS: Z.NOMBRES, respuestaZ: Z.respuesta, FORMAS, DESTINOS, FUENTES_M, DESTINOS_M, RUTAS, MACROS, POLARIDAD, crear, cicloDibujado, armonicosDeCiclo, armonicosDeOsc };
+  return { PARAMS, TIPOS_FILTRO, CUBOS: Z.NOMBRES, respuestaZ: Z.respuesta, complejoZ: Z.complejo, FORMAS, DESTINOS, FUENTES_M, DESTINOS_M, RUTAS, MACROS, POLARIDAD, crear, cicloDibujado, armonicosDeCiclo, armonicosDeOsc };
 }

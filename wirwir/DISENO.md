@@ -248,8 +248,19 @@ CAPA = { m, ini, lIni, lFin, fin, loop, alt: [a, l, r], gan, pan, afinar, cortes
    - 77 parámetros por capa; 309 en total. Presets nuevos: Órgano clásico, Digital brillante y Piano digital
      (de los samples del M1 medidos el 2026-11-29), Pasos de filtro, Campana FM, Anillo metálico, Solista
      ligado y Bajo deslizado.
-   - Sin tocar estos parámetros suena idéntico a antes. FALTA: oírlo. NO HECHO del Massive: dos filtros por
-     capa en serie o en paralelo; el modo formante del oscilador.
+   - Sin tocar estos parámetros suena idéntico a antes. FALTA: oírlo. Lo que faltaba del Massive, ver el paso 16.
+16. **Dos filtros por capa y formante** — HECHO (2026-11-30; JP: «dale sigue»):
+   - **Filtro 2** (`f2t`, `f2m`, `f2c`, `f2r`, `f2i`, `f2b`): de estado variable (pasa bajos, altos o banda),
+     en serie (después del 1) o en paralelo (los dos sobre lo mismo). «Mezcla»: cuánto se oye de él (en
+     serie, sobre lo que sale del 1; en paralelo, frente al 1: 50 % es mitad y mitad). Lo mueve la envolvente
+     del filtro con su propia intensidad. Destino nuevo de la matriz: «Corte del filtro 2». En la hoja Filtro
+     va en su fila (y el Morph en la suya); también en Fácil. La curva del filtro dibuja los dos juntos (con
+     la fase, para que el paralelo dé bien; para eso `complejoZ`).
+   - **Formante** (`ofo`, por capa): el ciclo del oscilador se toca hasta 8 veces más rápido, con una ventana
+     suave, y el resto queda en silencio: el brillo se corre sin cambiar la nota. Vale con el sync, la fila y
+     el unísono. Destino nuevo de la matriz: «Formante».
+   - 84 parámetros por capa; 330 en total. Presets: Doble filtro, Dos bandas y Formante que barre.
+   - Sin tocarlos suena idéntico a antes. FALTA: oírlo.
 
 ## Presets (2026-11-26)
 

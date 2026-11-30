@@ -1597,7 +1597,7 @@ function nucleoWirwir(oscilador, filtroZ) {
   const DESTINOS = ["Altura", "Volumen", "Filtro", "Distorsi\xF3n", "Paneo", "Sync", "Onda"];
   const FUENTES_M = ["Ninguna", "Vaiv\xE9n 1", "Vaiv\xE9n 2", "Envolvente de volumen", "Envolvente de filtro", "Envolvente de altura", "Intensidad", "Tecla", "Azar por nota", "Rueda de modulaci\xF3n", "Aftertouch", "Macro 1", "Macro 2", "Macro 3", "Macro 4", "Pasos"];
   const MACROS = 4;
-  const DESTINOS_M = ["Altura", "Volumen", "Paneo", "Corte", "Resonancia", "Sync", "Posici\xF3n de la onda", "Apertura del un\xEDsono", "Ancho de pulso", "Velocidad del vaiv\xE9n 1", "Velocidad del vaiv\xE9n 2", "Morph del filtro", "Transformaci\xF3n del filtro", "Modulaci\xF3n entre capas", "Doblado de la fase"];
+  const DESTINOS_M = ["Altura", "Volumen", "Paneo", "Corte", "Resonancia", "Sync", "Posici\xF3n de la onda", "Apertura del un\xEDsono", "Ancho de pulso", "Velocidad del vaiv\xE9n 1", "Velocidad del vaiv\xE9n 2", "Morph del filtro", "Transformaci\xF3n del filtro", "Modulaci\xF3n entre capas", "Doblado de la fase", "Corte del filtro 2", "Formante"];
   const CAPAS_M = ["Todas", "1", "2", "3"];
   const RUTAS = 8;
   const POLARIDAD = ["+", "x", "\u2212"];
@@ -1651,6 +1651,7 @@ function nucleoWirwir(oscilador, filtroZ) {
           { id: "uan", nombre: "Apertura est\xE9reo del un\xEDsono", corto: "Est\xE9reo", sub: "capa", min: 0, max: 100, defecto: 50, unidad: "%", paso: 1 },
           { id: "ope", nombre: "Posici\xF3n de la onda por la envolvente de altura", corto: "Posici\xF3n por altura", sub: "capa", min: -100, max: 100, defecto: 0, unidad: "%", paso: 0.1, dec: 1 },
           // (2026-11-30, del Massive) doblar la fase del oscilador, y el anillo o la FM por la capa anterior
+          { id: "ofo", nombre: "Formante", sub: "capa", min: 0, max: 100, defecto: 0, unidad: "%", paso: 1 },
           { id: "obe", nombre: "Doblado de la fase", corto: "Doblado", sub: "capa", min: -100, max: 100, defecto: 0, unidad: "%", paso: 1 },
           { id: "xmo", nombre: "Modulaci\xF3n por la capa anterior", corto: "Modulaci\xF3n", sub: "capa", tipo: "choice", opciones: ["Ninguna", "Anillo", "FM"], defecto: 0, min: 0, max: 2 },
           { id: "xmi", nombre: "Cantidad de modulaci\xF3n por la capa anterior", corto: "Cantidad", sub: "capa", min: 0, max: 100, defecto: 50, unidad: "%", paso: 1 },
@@ -1675,9 +1676,18 @@ function nucleoWirwir(oscilador, filtroZ) {
           { id: "fc", nombre: "Corte", sub: "capa", min: 20, max: 2e4, defecto: 2e3, unidad: "Hz", paso: 1, log: true },
           { id: "fr", nombre: "Resonancia", sub: "capa", min: 0, max: 100, defecto: 10, unidad: "%", paso: 1 },
           { id: "fi", nombre: "Intensidad del filtro", corto: "Intensidad", sub: "capa", min: -8, max: 8, defecto: 0, unidad: "oct", paso: 0.05, dec: 2 },
-          { id: "zcu", nombre: "Cubo del filtro", corto: "Cubo", sub: "capa", tipo: "choice", opciones: Z.NOMBRES, defecto: 0, min: 0, max: Z.NOMBRES.length - 1 },
-          { id: "zmo", nombre: "Morph del filtro", corto: "Morph", sub: "capa", min: 0, max: 100, defecto: 0, unidad: "%", paso: 0.1, dec: 1 },
-          { id: "ztr", nombre: "Transformaci\xF3n del filtro", corto: "Transformaci\xF3n", sub: "capa", min: 0, max: 100, defecto: 0, unidad: "%", paso: 0.1, dec: 1 },
+          { id: "zcu", nombre: "Cubo del filtro", corto: "Cubo", sub: "zp", tipo: "choice", opciones: Z.NOMBRES, defecto: 0, min: 0, max: Z.NOMBRES.length - 1 },
+          { id: "zmo", nombre: "Morph del filtro", corto: "Morph", sub: "zp", min: 0, max: 100, defecto: 0, unidad: "%", paso: 0.1, dec: 1 },
+          // (2026-11-30, del Massive) el filtro 2: de estado variable, en serie (después del 1) o en
+          // paralelo (los dos sobre lo mismo); «Mezcla»: cuánto se oye de él (en paralelo, 50 % es mitad
+          // y mitad). Lo mueve la envolvente del filtro con su propia intensidad.
+          { id: "f2t", nombre: "Tipo del filtro 2", corto: "Tipo", sub: "f2", tipo: "choice", opciones: TIPOS_FILTRO.slice(0, 4), defecto: 0, min: 0, max: 3 },
+          { id: "f2m", nombre: "Conexi\xF3n del filtro 2", corto: "Conexi\xF3n", sub: "f2", tipo: "choice", opciones: ["Serie", "Paralelo"], defecto: 0, min: 0, max: 1 },
+          { id: "f2c", nombre: "Corte del filtro 2", corto: "Corte", sub: "f2", min: 20, max: 2e4, defecto: 5e3, unidad: "Hz", paso: 1, log: true },
+          { id: "f2r", nombre: "Resonancia del filtro 2", corto: "Resonancia", sub: "f2", min: 0, max: 100, defecto: 10, unidad: "%", paso: 1 },
+          { id: "f2i", nombre: "Intensidad del filtro 2", corto: "Intensidad", sub: "f2", min: -8, max: 8, defecto: 0, unidad: "oct", paso: 0.05, dec: 2 },
+          { id: "f2b", nombre: "Mezcla del filtro 2", corto: "Mezcla", sub: "f2", min: 0, max: 100, defecto: 100, unidad: "%", paso: 1 },
+          { id: "ztr", nombre: "Transformaci\xF3n del filtro", corto: "Transformaci\xF3n", sub: "zp", min: 0, max: 100, defecto: 0, unidad: "%", paso: 0.1, dec: 1 },
           { id: "fl0", nombre: "Nivel inicial del filtro", corto: "Inicio", sub: "env", ...nivel(0, true) },
           { id: "fat", nombre: "Ataque del filtro", corto: "Ataque", sub: "env", ...tiempo(2) },
           { id: "fal", nombre: "Nivel de ataque del filtro", corto: "Cima", sub: "env", ...nivel(100, true) },
@@ -1806,6 +1816,17 @@ function nucleoWirwir(oscilador, filtroZ) {
     const IDS_PA = Array.from({ length: 16 }, (_, i) => `pa${i + 1}`);
     const DUR_PASOS = [1, 0.5, 0.25, 0.125, 1 / 3, 1 / 6];
     const frac = (x) => x - Math.floor(x);
+    const svf = (s, o, x, gg, kk, tipo) => {
+      const a1 = 1 / (1 + gg * (gg + kk));
+      const a2 = gg * a1;
+      const a3 = gg * a2;
+      const v3 = x - s[o + 1];
+      const v1 = a1 * s[o] + a2 * v3;
+      const v2 = s[o + 1] + a2 * s[o] + a3 * v3;
+      s[o] = 2 * v1 - s[o];
+      s[o + 1] = 2 * v2 - s[o + 1];
+      return tipo === 1 ? v2 : tipo === 2 ? x - kk * v1 - v2 : v1;
+    };
     const colorear = (v2, w, color) => {
       if (color === 1) {
         const b = v2.rosa || (v2.rosa = new Float64Array(3));
@@ -2050,7 +2071,11 @@ function nucleoWirwir(oscilador, filtroZ) {
           // el doblado de la fase (1: nada) y la modulación por la capa anterior (modo y cantidad)
           beE: 1,
           xm: 0,
-          xK: 0
+          xK: 0,
+          // el formante (1: nada) y el filtro 2 (su memoria y su corte)
+          foF: 1,
+          f2s: [0, 0, 0, 0],
+          g2G: 0
         });
       });
       if (!capas.length) return;
@@ -2143,7 +2168,7 @@ function nucleoWirwir(oscilador, filtroZ) {
       if (k === 3) return 2 * ph - 1;
       return l.azar;
     };
-    const CLAVES = ["osy", "ose", "opo", "ope", "uvo", "uaf", "uan", "zcu", "zmo", "ztr", "obe", "xmo", "xmi", "mhm", "mhi", "mhz", "mrm", "mrf", "mrz", "mcm", "mct", "mcy", "niv", "afi", "vat", "val", "vdt", "vbp", "vst", "vsl", "vrt", "vvs", "vvt", "vkt", "ft", "fc", "fr", "fi", "fl0", "fat", "fal", "fdt", "fbp", "fst", "fsl", "frt", "frl", "fvi", "fvt", "fkc", "fkt", "pi", "pl0", "pat", "pal", "pdt", "prt", "prl", "pvi", "pvt"];
+    const CLAVES = ["osy", "ose", "opo", "ope", "uvo", "uaf", "uan", "zcu", "zmo", "ztr", "obe", "xmo", "xmi", "ofo", "f2t", "f2m", "f2c", "f2r", "f2i", "f2b", "mhm", "mhi", "mhz", "mrm", "mrf", "mrz", "mcm", "mct", "mcy", "niv", "afi", "vat", "val", "vdt", "vbp", "vst", "vsl", "vrt", "vvs", "vvt", "vkt", "ft", "fc", "fr", "fi", "fl0", "fat", "fal", "fdt", "fbp", "fst", "fsl", "frt", "frl", "fvi", "fvt", "fkc", "fkt", "pi", "pl0", "pat", "pal", "pdt", "prt", "prl", "pvi", "pvt"];
     for (const pre of ["vvp", "vkp", "fvp", "fkp"]) for (const L of "ADSR") CLAVES.push(pre + L);
     const DEFECTO = {};
     for (const q of PARAMS) if (q.id.startsWith("c1")) DEFECTO[q.id.slice(2)] = q.defecto;
@@ -2155,6 +2180,8 @@ function nucleoWirwir(oscilador, filtroZ) {
       o.ganBase = dB(o.niv);
       o.ftipo = Math.round(o.ft);
       o.fK = 1 / (0.5 * Math.pow(40, Math.max(0, Math.min(100, o.fr)) / 100));
+      o.f2tipo = Math.round(o.f2t);
+      o.f2K = 1 / (0.5 * Math.pow(40, Math.max(0, Math.min(100, o.f2r)) / 100));
       return o;
     };
     const ms = (x) => Math.max(1, x / 1e3 * fm);
@@ -2394,6 +2421,8 @@ function nucleoWirwir(oscilador, filtroZ) {
               let rTr = 0;
               let rXm = 0;
               let rBe = 0;
+              let rC2 = 0;
+              let rFo = 0;
               if (hayRutas) {
                 for (let w = 0; w < rutas.length; w++) {
                   const ru = rutas[w];
@@ -2413,7 +2442,9 @@ function nucleoWirwir(oscilador, filtroZ) {
                   else if (ru.d === 11) rMo += a;
                   else if (ru.d === 12) rTr += a;
                   else if (ru.d === 13) rXm += a;
-                  else rBe += a;
+                  else if (ru.d === 14) rBe += a;
+                  else if (ru.d === 15) rC2 += a * 6;
+                  else rFo += a;
                 }
               }
               if (rPan !== 0) {
@@ -2434,6 +2465,8 @@ function nucleoWirwir(oscilador, filtroZ) {
                 if (rAnc !== 0 || c.ancho !== c.ancho0) c.ancho = Math.max(0.05, Math.min(0.95, c.ancho0 + rAnc));
                 const be = Math.max(-1, Math.min(1, d.g.obe / 100 + rBe));
                 cap.beE = be ? Math.pow(4, -be) : 1;
+                const fo = Math.max(0, Math.min(1, d.g.ofo / 100 + rFo));
+                cap.foF = fo ? Math.pow(2, fo * 3) : 1;
                 cap.fN = f * fm;
                 const sy = Math.max(1, Math.min(16, d.g.osy + d.g.ose * lp + mSyn[j] + rSyn));
                 cap.sy = sy > 1.0005 ? sy : 1;
@@ -2457,10 +2490,10 @@ function nucleoWirwir(oscilador, filtroZ) {
                   const W2 = c.fila.length - 1;
                   const po = Math.max(0, Math.min(1, d.g.opo / 100 + d.g.ope / 100 * lp + mOnd[j] + rPos)) * W2;
                   const i0 = Math.min(W2 - 1, Math.floor(po));
-                  c.tab = tablaPara(c.fila[i0], f * alto * cap.sy);
-                  c.tab2 = tablaPara(c.fila[i0 + 1], f * alto * cap.sy);
+                  c.tab = tablaPara(c.fila[i0], f * alto * cap.sy * cap.foF);
+                  c.tab2 = tablaPara(c.fila[i0 + 1], f * alto * cap.sy * cap.foF);
                   c.mz = po - i0;
-                } else if (c.tablas) c.tab = tablaPara(c.tablas, f * alto * cap.sy);
+                } else if (c.tablas) c.tab = tablaPara(c.tablas, f * alto * cap.sy * cap.foF);
                 cap.syJ = cap.sy > 1 ? cruda(c, 0) - cruda(c, cap.sy - Math.floor(cap.sy)) : 0;
               } else {
                 const base = c.mu.fm / fm;
@@ -2468,6 +2501,10 @@ function nucleoWirwir(oscilador, filtroZ) {
                 const sinNota = Math.pow(2, (c.afinar + st) / 12);
                 for (let w = 0; w < 3; w++) cap.r[w] = base * (c.alt[w] ? conNota : sinNota);
                 cap.fN = 440 * Math.pow(2, (v2.nota - 69 + c.afinar + st) / 12);
+              }
+              if (d.g.f2tipo > 0) {
+                const f2 = Math.min(0.45 * fm, Math.max(20, d.g.f2c * Math.pow(2, d.g.f2i * lf + rC2)));
+                cap.g2G = Math.tan(Math.PI * f2 / fm);
               }
               if (d.ftipo === 4) {
                 const sh = d.corte * Math.pow(2, d.fil.int * lf + mFil[j] + rCor) / Z.REF;
@@ -2575,6 +2612,8 @@ function nucleoWirwir(oscilador, filtroZ) {
                 xR = xR * (1 - k) + cuerpo(m, xR, 1) * k;
               }
             }
+            const x0L = xL;
+            const x0R = xR;
             if (d.ftipo === 4) {
               const z = cap.z;
               Z.pasar2(z, xL, xR);
@@ -2598,6 +2637,15 @@ function nucleoWirwir(oscilador, filtroZ) {
                 if (o === 0) xL = y;
                 else xR = y;
               }
+            }
+            if (d.g.f2tipo > 0) {
+              const g2 = d.g;
+              const ser = g2.f2m < 0.5;
+              const b = Math.max(0, Math.min(1, g2.f2b / 100));
+              const yL = svf(cap.f2s, 0, ser ? xL : x0L, cap.g2G, g2.f2K, g2.f2tipo);
+              const yR = svf(cap.f2s, 2, ser ? xR : x0R, cap.g2G, g2.f2K, g2.f2tipo);
+              xL = xL * (1 - b) + yL * b;
+              xR = xR * (1 - b) + yR * b;
             }
             if (cap.mpOn) {
               xL *= cap.mpL;
@@ -2672,7 +2720,7 @@ function nucleoWirwir(oscilador, filtroZ) {
       }
     };
   }
-  return { PARAMS, TIPOS_FILTRO, CUBOS: Z.NOMBRES, respuestaZ: Z.respuesta, FORMAS, DESTINOS, FUENTES_M, DESTINOS_M, RUTAS, MACROS, POLARIDAD, crear, cicloDibujado, armonicosDeCiclo, armonicosDeOsc };
+  return { PARAMS, TIPOS_FILTRO, CUBOS: Z.NOMBRES, respuestaZ: Z.respuesta, complejoZ: Z.complejo, FORMAS, DESTINOS, FUENTES_M, DESTINOS_M, RUTAS, MACROS, POLARIDAD, crear, cicloDibujado, armonicosDeCiclo, armonicosDeOsc };
 }
 
 // wirwir/oscilador.js
@@ -2808,6 +2856,13 @@ function osciladorWirwir() {
   const oscilar = (cap, t2, dt) => {
     const c = cap.c;
     if (cap.beE !== 1 && cap.beE) t2 = t2 < 0.5 ? 0.5 * Math.pow(2 * t2, cap.beE) : 1 - 0.5 * Math.pow(2 - 2 * t2, cap.beE);
+    if (cap.foF > 1) {
+      const u = t2 * cap.foF;
+      if (u >= 1) return 0;
+      const dd = dt * cap.foF;
+      const y = cap.sy > 1 ? onda(c, u * cap.sy % 1, dd * cap.sy) : onda(c, u, dd);
+      return y * (0.5 - 0.5 * Math.cos(2 * Math.PI * u)) * Math.min(2, Math.sqrt(cap.foF));
+    }
     if (!(cap.sy > 1)) return onda(c, t2, dt);
     const x = t2 * cap.sy;
     return onda(c, x - Math.floor(x), dt * cap.sy) + 0.5 * cap.syJ * blep(t2, dt);
@@ -3034,7 +3089,35 @@ function filtroZWirwir() {
       return 20 * Math.log10(mag * z.g + 1e-12);
     });
   }
-  return { NOMBRES: NOMBRES2, SECC, REF, nuevo, coefs, pasar, pasar2, respuesta };
+  function complejo(cu, mo, tr, sh, qm, fm, frecs) {
+    const z = nuevo();
+    coefs(z, cu, mo, tr, sh, qm, fm);
+    return frecs.map((f) => {
+      const w = 2 * Math.PI * f / fm;
+      const c1 = Math.cos(w);
+      const s1 = Math.sin(w);
+      const c2 = Math.cos(2 * w);
+      const s2 = Math.sin(2 * w);
+      let re = z.g;
+      let im = 0;
+      for (let i = 0; i < SECC; i++) {
+        if (z.pasa[i]) continue;
+        const k = i * 5;
+        const nr = z.c[k] + z.c[k + 1] * c1 + z.c[k + 2] * c2;
+        const ni = -(z.c[k + 1] * s1 + z.c[k + 2] * s2);
+        const dr = 1 + z.c[k + 3] * c1 + z.c[k + 4] * c2;
+        const di = -(z.c[k + 3] * s1 + z.c[k + 4] * s2);
+        const den = dr * dr + di * di;
+        const hr = (nr * dr + ni * di) / den;
+        const hi = (ni * dr - nr * di) / den;
+        const r2 = re * hr - im * hi;
+        im = re * hi + im * hr;
+        re = r2;
+      }
+      return [re, im];
+    });
+  }
+  return { NOMBRES: NOMBRES2, SECC, REF, nuevo, coefs, pasar, pasar2, respuesta, complejo };
 }
 
 // wirwir/procesador.js
@@ -3579,6 +3662,21 @@ var TEXTOS = {
   "Anillo met\xE1lico": ["Metallic ring", "Anel met\xE1lico", "Anneau m\xE9tallique", "Eraztun metalikoa", "\u041C\u0435\u0442\u0430\u043B\u043B\u0438\u0447\u0435\u0441\u043A\u043E\u0435 \u043A\u043E\u043B\u044C\u0446\u043E", "\u30E1\u30BF\u30EA\u30C3\u30AF\u30EA\u30F3\u30B0", "\uAE08\uC18D\uC131 \uB9C1", "\u91D1\u5C5E\u73AF", "\u0E23\u0E34\u0E07\u0E42\u0E25\u0E2B\u0E30"],
   "Solista ligado": ["Legato lead", "Solo legato", "Lead legato", "Bakarlari legatoa", "\u041B\u0435\u0433\u0430\u0442\u043E-\u043B\u0438\u0434", "\u30EC\u30AC\u30FC\u30C8\u30EA\u30FC\u30C9", "\uB808\uAC00\uD1A0 \uB9AC\uB4DC", "\u8FDE\u594F\u4E3B\u97F3", "\u0E25\u0E35\u0E14\u0E40\u0E25\u0E01\u0E32\u0E42\u0E15"],
   "Bajo deslizado": ["Gliding bass", "Baixo deslizante", "Basse glissante", "Baxu irristakorra", "\u0421\u043A\u043E\u043B\u044C\u0437\u044F\u0449\u0438\u0439 \u0431\u0430\u0441", "\u30B0\u30E9\u30A4\u30C9\u30D9\u30FC\u30B9", "\uAE00\uB77C\uC774\uB4DC \uBCA0\uC774\uC2A4", "\u6ED1\u97F3\u8D1D\u65AF", "\u0E40\u0E1A\u0E2A\u0E44\u0E16\u0E25"],
+  // --- dos filtros y formante en Wirwir (2026-11-30)
+  "Filtro 2": ["Filter 2", "Filtro 2", "Filtre 2", "2. iragazkia", "\u0424\u0438\u043B\u044C\u0442\u0440 2", "\u30D5\u30A3\u30EB\u30BF\u30FC2", "\uD544\uD130 2", "\u6EE4\u6CE2\u5668 2", "\u0E1F\u0E34\u0E25\u0E40\u0E15\u0E2D\u0E23\u0E4C 2"],
+  "Tipo del filtro 2": ["Filter 2 type", "Tipo do filtro 2", "Type du filtre 2", "2. iragazkiaren mota", "\u0422\u0438\u043F \u0444\u0438\u043B\u044C\u0442\u0440\u0430 2", "\u30D5\u30A3\u30EB\u30BF\u30FC2\u306E\u7A2E\u985E", "\uD544\uD130 2 \uC720\uD615", "\u6EE4\u6CE2\u5668 2 \u7C7B\u578B", "\u0E1B\u0E23\u0E30\u0E40\u0E20\u0E17\u0E1F\u0E34\u0E25\u0E40\u0E15\u0E2D\u0E23\u0E4C 2"],
+  "Conexi\xF3n del filtro 2": ["Filter 2 routing", "Liga\xE7\xE3o do filtro 2", "Branchement du filtre 2", "2. iragazkiaren konexioa", "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435 \u0444\u0438\u043B\u044C\u0442\u0440\u0430 2", "\u30D5\u30A3\u30EB\u30BF\u30FC2\u306E\u63A5\u7D9A", "\uD544\uD130 2 \uC5F0\uACB0", "\u6EE4\u6CE2\u5668 2 \u8FDE\u63A5", "\u0E01\u0E32\u0E23\u0E15\u0E48\u0E2D\u0E1F\u0E34\u0E25\u0E40\u0E15\u0E2D\u0E23\u0E4C 2"],
+  Conexi\u00F3n: ["Routing", "Liga\xE7\xE3o", "Branchement", "Konexioa", "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435", "\u63A5\u7D9A", "\uC5F0\uACB0", "\u8FDE\u63A5", "\u0E01\u0E32\u0E23\u0E15\u0E48\u0E2D"],
+  Serie: ["Series", "S\xE9rie", "S\xE9rie", "Seriean", "\u041F\u043E\u0441\u043B\u0435\u0434\u043E\u0432\u0430\u0442\u0435\u043B\u044C\u043D\u043E", "\u76F4\u5217", "\uC9C1\uB82C", "\u4E32\u8054", "\u0E2D\u0E19\u0E38\u0E01\u0E23\u0E21"],
+  Paralelo: ["Parallel", "Paralelo", "Parall\xE8le", "Paraleloan", "\u041F\u0430\u0440\u0430\u043B\u043B\u0435\u043B\u044C\u043D\u043E", "\u4E26\u5217", "\uBCD1\uB82C", "\u5E76\u8054", "\u0E02\u0E19\u0E32\u0E19"],
+  "Corte del filtro 2": ["Filter 2 cutoff", "Corte do filtro 2", "Coupure du filtre 2", "2. iragazkiaren ebakia", "\u0421\u0440\u0435\u0437 \u0444\u0438\u043B\u044C\u0442\u0440\u0430 2", "\u30D5\u30A3\u30EB\u30BF\u30FC2\u306E\u30AB\u30C3\u30C8\u30AA\u30D5", "\uD544\uD130 2 \uCEF7\uC624\uD504", "\u6EE4\u6CE2\u5668 2 \u622A\u6B62", "\u0E08\u0E38\u0E14\u0E15\u0E31\u0E14\u0E1F\u0E34\u0E25\u0E40\u0E15\u0E2D\u0E23\u0E4C 2"],
+  "Resonancia del filtro 2": ["Filter 2 resonance", "Resson\xE2ncia do filtro 2", "R\xE9sonance du filtre 2", "2. iragazkiaren erresonantzia", "\u0420\u0435\u0437\u043E\u043D\u0430\u043D\u0441 \u0444\u0438\u043B\u044C\u0442\u0440\u0430 2", "\u30D5\u30A3\u30EB\u30BF\u30FC2\u306E\u30EC\u30BE\u30CA\u30F3\u30B9", "\uD544\uD130 2 \uB808\uC870\uB10C\uC2A4", "\u6EE4\u6CE2\u5668 2 \u5171\u632F", "\u0E40\u0E23\u0E42\u0E0B\u0E41\u0E19\u0E19\u0E0B\u0E4C\u0E1F\u0E34\u0E25\u0E40\u0E15\u0E2D\u0E23\u0E4C 2"],
+  "Intensidad del filtro 2": ["Filter 2 amount", "Intensidade do filtro 2", "Intensit\xE9 du filtre 2", "2. iragazkiaren intentsitatea", "\u0413\u043B\u0443\u0431\u0438\u043D\u0430 \u0444\u0438\u043B\u044C\u0442\u0440\u0430 2", "\u30D5\u30A3\u30EB\u30BF\u30FC2\u306E\u5F37\u3055", "\uD544\uD130 2 \uAC15\uB3C4", "\u6EE4\u6CE2\u5668 2 \u5F3A\u5EA6", "\u0E04\u0E27\u0E32\u0E21\u0E41\u0E23\u0E07\u0E1F\u0E34\u0E25\u0E40\u0E15\u0E2D\u0E23\u0E4C 2"],
+  "Mezcla del filtro 2": ["Filter 2 mix", "Mistura do filtro 2", "M\xE9lange du filtre 2", "2. iragazkiaren nahasketa", "\u041C\u0438\u043A\u0441 \u0444\u0438\u043B\u044C\u0442\u0440\u0430 2", "\u30D5\u30A3\u30EB\u30BF\u30FC2\u306E\u30DF\u30C3\u30AF\u30B9", "\uD544\uD130 2 \uBBF9\uC2A4", "\u6EE4\u6CE2\u5668 2 \u6DF7\u5408", "\u0E21\u0E34\u0E01\u0E0B\u0E4C\u0E1F\u0E34\u0E25\u0E40\u0E15\u0E2D\u0E23\u0E4C 2"],
+  Formante: ["Formant", "Formante", "Formant", "Formantea", "\u0424\u043E\u0440\u043C\u0430\u043D\u0442", "\u30D5\u30A9\u30EB\u30DE\u30F3\u30C8", "\uD3EC\uBA3C\uD2B8", "\u5171\u632F\u5CF0", "\u0E1F\u0E2D\u0E23\u0E4C\u0E41\u0E21\u0E19\u0E15\u0E4C"],
+  "Doble filtro": ["Double filter", "Filtro duplo", "Double filtre", "Iragazki bikoitza", "\u0414\u0432\u043E\u0439\u043D\u043E\u0439 \u0444\u0438\u043B\u044C\u0442\u0440", "\u30C0\u30D6\u30EB\u30D5\u30A3\u30EB\u30BF\u30FC", "\uB354\uBE14 \uD544\uD130", "\u53CC\u6EE4\u6CE2\u5668", "\u0E1F\u0E34\u0E25\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E04\u0E39\u0E48"],
+  "Dos bandas": ["Two bands", "Duas bandas", "Deux bandes", "Bi banda", "\u0414\u0432\u0435 \u043F\u043E\u043B\u043E\u0441\u044B", "2\u3064\u306E\u30D0\u30F3\u30C9", "\uB450 \uBC34\uB4DC", "\u53CC\u9891\u5E26", "\u0E2A\u0E2D\u0E07\u0E41\u0E1A\u0E19\u0E14\u0E4C"],
+  "Formante que barre": ["Sweeping formant", "Formante que varre", "Formant qui balaie", "Ekortzen duen formantea", "\u0421\u043A\u043E\u043B\u044C\u0437\u044F\u0449\u0438\u0439 \u0444\u043E\u0440\u043C\u0430\u043D\u0442", "\u30B9\u30A4\u30FC\u30D7\u3059\u308B\u30D5\u30A9\u30EB\u30DE\u30F3\u30C8", "\uC2A4\uC715 \uD3EC\uBA3C\uD2B8", "\u626B\u52A8\u5171\u632F\u5CF0", "\u0E1F\u0E2D\u0E23\u0E4C\u0E41\u0E21\u0E19\u0E15\u0E4C\u0E17\u0E35\u0E48\u0E01\u0E27\u0E32\u0E14"],
   // --- el filtro Morph de Wirwir (2026-11-30)
   Morph: ["Morph", "Morph", "Morph", "Morph", "\u041C\u043E\u0440\u0444\u0438\u043D\u0433", "\u30E2\u30FC\u30D5", "\uBAA8\uD504", "\u53D8\u5F62", "\u0E21\u0E2D\u0E23\u0E4C\u0E1F"],
   "Cubo del filtro": ["Filter cube", "Cubo do filtro", "Cube du filtre", "Iragazkiaren kuboa", "\u041A\u0443\u0431 \u0444\u0438\u043B\u044C\u0442\u0440\u0430", "\u30D5\u30A3\u30EB\u30BF\u30FC\u306E\u30AD\u30E5\u30FC\u30D6", "\uD544\uD130 \uD050\uBE0C", "\u6EE4\u6CE2\u5668\u7ACB\u65B9", "\u0E04\u0E34\u0E27\u0E1A\u0E4C\u0E02\u0E2D\u0E07\u0E1F\u0E34\u0E25\u0E40\u0E15\u0E2D\u0E23\u0E4C"],
@@ -4009,6 +4107,8 @@ var BIPOLAR = { vol: false, fil: true, alt: true };
 var ROTULOS = { vat: "A", vdt: "D", vst: "S", vrt: "R", fat: "A", fdt: "D", fst: "S", frt: "R", pat: "A", pdt: "D", prt: "R" };
 var FILAS = [
   ["capa", ""],
+  ["zp", "Morph"],
+  ["f2", "Filtro 2"],
   ["env", ""],
   ["vel", "Intensidad de la nota"],
   ["tec", "Tecla"]
@@ -4177,6 +4277,43 @@ function crearMoldeado(nodo, N2, colores) {
     }
     pintarCurvas();
   };
+  const svfC = (tipo, fc, fr, f) => {
+    if (!tipo) return [1, 0];
+    const k = 1 / (0.5 * Math.pow(40, Math.max(0, Math.min(100, fr)) / 100));
+    const x = f / Math.max(20, fc);
+    const dr = 1 - x * x;
+    const di = k * x;
+    const den = dr * dr + di * di;
+    const nr = tipo === 1 ? 1 : tipo === 2 ? -x * x : 0;
+    const ni = tipo === 3 ? x : 0;
+    return [(nr * dr + ni * di) / den, (ni * dr - nr * di) / den];
+  };
+  const respuestaTotal = () => {
+    const ft = Math.round(leer("ft"));
+    const f2t = Math.round(leer("f2t"));
+    if (!f2t) return respuesta();
+    const fc = leer("fc");
+    const fr = leer("fr");
+    const H1 = ft === 4 ? N2.complejoZ(Math.round(leer("zcu")), leer("zmo") / 100, leer("ztr") / 100, fc / 2e3, Math.pow(2, (Math.max(0, Math.min(100, fr)) - 10) / 45), 48e3, FRECS) : FRECS.map((f) => svfC(ft, fc, fr, f));
+    const b = Math.max(0, Math.min(1, leer("f2b") / 100));
+    const ser = leer("f2m") < 0.5;
+    return FRECS.map((f, i) => {
+      const [ar, ai] = H1[i];
+      const [br, bi] = svfC(f2t, leer("f2c"), leer("f2r"), f);
+      let r;
+      let m;
+      if (ser) {
+        const cr = 1 - b + b * br;
+        const ci = b * bi;
+        r = ar * cr - ai * ci;
+        m = ar * ci + ai * cr;
+      } else {
+        r = (1 - b) * ar + b * br;
+        m = (1 - b) * ai + b * bi;
+      }
+      return 20 * Math.log10(Math.hypot(r, m) + 1e-12);
+    });
+  };
   const respuesta = (mo, tr) => {
     const ft = Math.round(leer("ft"));
     const fc = leer("fc");
@@ -4210,7 +4347,7 @@ function crearMoldeado(nodo, N2, colores) {
     if (!curvas.some((x) => x.c.isConnected || x === curvaHoja)) return;
     const C = colores();
     const ft = Math.round(leer("ft"));
-    const dbs = respuesta();
+    const dbs = respuestaTotal();
     const esquinas = ft === 4 ? [[0, 0], [1, 0], [0, 1], [1, 1]].map(([mo, tr]) => respuesta(mo, tr)) : [];
     for (const { g } of curvas) {
       g.fillStyle = C.pantalla;
@@ -4261,7 +4398,9 @@ function crearMoldeado(nodo, N2, colores) {
       g.textAlign = "right";
       g.font = "10px system-ui, sans-serif";
       const nombre = t(N2.TIPOS_FILTRO[ft] || "");
-      g.fillText(ft === 4 ? `${nombre} \xB7 ${t(N2.CUBOS[Math.round(leer("zcu"))] || "")}` : nombre, W - 6, 13);
+      const f2t = Math.round(leer("f2t"));
+      const n2 = f2t ? ` + ${t(N2.TIPOS_FILTRO[f2t])} (${t(leer("f2m") < 0.5 ? "Serie" : "Paralelo")})` : "";
+      g.fillText((ft === 4 ? `${nombre} \xB7 ${t(N2.CUBOS[Math.round(leer("zcu"))] || "")}` : nombre) + n2, W - 6, 13);
     }
   }
   const local = (ev) => {
@@ -4517,6 +4656,27 @@ var FABRICA = [
     inst: TODO([osc(SIERRA)]),
     capa1: { ft: 1, fc: 300, fr: 30, fi: 3, fat: 1, fal: 100, fdt: 200, fbp: 10, fsl: 0, vat: 1, vrt: 80 },
     general: { mono: 1, porta: 60, sub: 30, ruido: 8, ruidoColor: 1 }
+  },
+  {
+    // (2026-11-30) dos filtros en serie: un pasa bajos que abre la envolvente y un pasa altos fijo
+    nombre: "Doble filtro",
+    inst: TODO([osc(SIERRA), osc(SIERRA, { afinar: 0.12 })]),
+    capa1: { ft: 1, fc: 700, fr: 45, fi: 2.5, fat: 5, fal: 100, fdt: 400, fbp: 20, fsl: 0, f2t: 2, f2c: 250, f2r: 20, vat: 2, vrt: 250 },
+    capa2: { ft: 1, fc: 700, fr: 45, fi: 2.5, fat: 5, fal: 100, fdt: 400, fbp: 20, fsl: 0, f2t: 2, f2c: 250, f2r: 20, vat: 2, vrt: 250 }
+  },
+  {
+    // dos pasa banda en paralelo, como dos formantes de voz
+    nombre: "Dos bandas",
+    inst: TODO([osc(SIERRA)]),
+    capa1: { ft: 3, fc: 600, fr: 60, f2t: 3, f2m: 1, f2c: 1800, f2r: 60, f2b: 50, vat: 30, vrt: 300 },
+    general: { l1v: 0.4, l1p: 0, m1f: 1, m1d: 15, m1c: 20 }
+  },
+  {
+    // el formante: un seno cuyo brillo barre el vaivén 1, con tres voces de unísono
+    nombre: "Formante que barre",
+    inst: TODO([osc(SENO)]),
+    capa1: { ofo: 40, uvo: 3, uaf: 15, uan: 60, vat: 20, vrt: 400 },
+    general: { l1v: 0.25, l1p: 0, m1f: 1, m1d: 16, m1c: 40 }
   },
   {
     nombre: "Solista cuadrado",
@@ -5631,10 +5791,10 @@ function crearCaratula(nodo) {
     return m;
   };
   const filaCapaFuente = el("div", "padding:4px 10px 10px;");
-  filaCapaFuente.append(titulo(t("Capa")), moldeado.crearGrupo(["niv", "afi", "ret", "osy", "ose"]), titulo(`${t("Capa")}: ${t("Onda")}`), moldeado.crearGrupo(["opo", "ope", "obe"]), titulo(`${t("Capa")}: ${t("Modulaci\xF3n por la capa anterior")}`), moldeado.crearGrupo(["xmo", "xmi"]), titulo(`${t("Capa")}: ${t("Un\xEDsono")}`), moldeado.crearGrupo(["uvo", "uaf", "uan"]));
+  filaCapaFuente.append(titulo(t("Capa")), moldeado.crearGrupo(["niv", "afi", "ret", "osy", "ose"]), titulo(`${t("Capa")}: ${t("Onda")}`), moldeado.crearGrupo(["opo", "ope", "obe", "ofo"]), titulo(`${t("Capa")}: ${t("Modulaci\xF3n por la capa anterior")}`), moldeado.crearGrupo(["xmo", "xmi"]), titulo(`${t("Capa")}: ${t("Un\xEDsono")}`), moldeado.crearGrupo(["uvo", "uaf", "uan"]));
   const ayuda = el("div", `padding:6px 10px 0;color:${v("tinta2")};font-size:11px;`, t("Clic en el teclado: elegir la zona \xB7 arrastrar las marcas: d\xF3nde parte, el loop y el fin"));
   const CARPETAS = [
-    ["facil", "F\xE1cil", () => [marco(hojas.general, titulo(t("Filtro")), moldeado.crearCurva(), moldeado.crearGrupo(["ft", "fc", "fr", "fi"]), titulo(`${t("Filtro")}: ${t("Morph")}`), moldeado.crearGrupo(["zcu", "zmo", "ztr"]))]],
+    ["facil", "F\xE1cil", () => [marco(hojas.general, titulo(t("Filtro")), moldeado.crearCurva(), moldeado.crearGrupo(["ft", "fc", "fr", "fi"]), titulo(`${t("Filtro")}: ${t("Morph")}`), moldeado.crearGrupo(["zcu", "zmo", "ztr"]), titulo(t("Filtro 2")), moldeado.crearGrupo(["f2t", "f2m", "f2c", "f2r", "f2b"]))]],
     ["fuente", "Fuente", () => [ayuda, marcoTec, filaZona, filaCapas, filaDir, marcoOnda, marcoArm, filaTajadas, filaCapa, filaEstirar, filaCapaFuente]],
     ["filtro", "Filtro", () => (moldeado.ponerHoja("fil"), [moldeado.el])],
     ["volumen", "Volumen", () => (moldeado.ponerHoja("vol"), [moldeado.el])],

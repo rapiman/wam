@@ -1182,10 +1182,10 @@ export function crearCaratula(nodo) {
     return m;
   };
   const filaCapaFuente = el('div', 'padding:4px 10px 10px;');
-  filaCapaFuente.append(titulo(t('Capa')), moldeado.crearGrupo(['niv', 'afi', 'ret', 'osy', 'ose']), titulo(`${t('Capa')}: ${t('Onda')}`), moldeado.crearGrupo(['opo', 'ope', 'obe']), titulo(`${t('Capa')}: ${t('Modulación por la capa anterior')}`), moldeado.crearGrupo(['xmo', 'xmi']), titulo(`${t('Capa')}: ${t('Unísono')}`), moldeado.crearGrupo(['uvo', 'uaf', 'uan']));
+  filaCapaFuente.append(titulo(t('Capa')), moldeado.crearGrupo(['niv', 'afi', 'ret', 'osy', 'ose']), titulo(`${t('Capa')}: ${t('Onda')}`), moldeado.crearGrupo(['opo', 'ope', 'obe', 'ofo']), titulo(`${t('Capa')}: ${t('Modulación por la capa anterior')}`), moldeado.crearGrupo(['xmo', 'xmi']), titulo(`${t('Capa')}: ${t('Unísono')}`), moldeado.crearGrupo(['uvo', 'uaf', 'uan']));
   const ayuda = el('div', `padding:6px 10px 0;color:${v('tinta2')};font-size:11px;`, t('Clic en el teclado: elegir la zona · arrastrar las marcas: dónde parte, el loop y el fin'));
   const CARPETAS = [
-    ['facil', 'Fácil', () => [marco(hojas.general, titulo(t('Filtro')), moldeado.crearCurva(), moldeado.crearGrupo(['ft', 'fc', 'fr', 'fi']), titulo(`${t('Filtro')}: ${t('Morph')}`), moldeado.crearGrupo(['zcu', 'zmo', 'ztr']))]],
+    ['facil', 'Fácil', () => [marco(hojas.general, titulo(t('Filtro')), moldeado.crearCurva(), moldeado.crearGrupo(['ft', 'fc', 'fr', 'fi']), titulo(`${t('Filtro')}: ${t('Morph')}`), moldeado.crearGrupo(['zcu', 'zmo', 'ztr']), titulo(t('Filtro 2')), moldeado.crearGrupo(['f2t', 'f2m', 'f2c', 'f2r', 'f2b']))]],
     ['fuente', 'Fuente', () => [ayuda, marcoTec, filaZona, filaCapas, filaDir, marcoOnda, marcoArm, filaTajadas, filaCapa, filaEstirar, filaCapaFuente]],
     ['filtro', 'Filtro', () => (moldeado.ponerHoja('fil'), [moldeado.el])],
     ['volumen', 'Volumen', () => (moldeado.ponerHoja('vol'), [moldeado.el])],
