@@ -5,7 +5,7 @@ import { osciladorWirwir } from './oscilador.js';
 import { filtroZWirwir } from './filtroz.js';
 import { energias, golpes, parejos } from './tajadas.js';
 import { estirarTramos, segundosDe } from './estirar.js';
-import { FM, tono, porDefecto, anotador, pico } from '../comun/probar.mjs';
+import { FM, tono, porDefecto, anotador, pico, diferencia } from '../comun/probar.mjs';
 import * as PRESETS from './presets.js';
 import { FABRICA, estadoDeFabrica, empaquetar, desempaquetar, empaquetarOnda, desempaquetarOnda } from './presets.js';
 
@@ -552,8 +552,13 @@ function dB24() {
   // en una capa de audio el unísono no hace nada
   const conAudio = (cambios) => correr(nuevo([{ baja: 0, alta: 127, raiz: 69, capas: [{ m: 'la' }] }], [['la', la, FM]]), 0.3, [[0, 'on', 69]], porDefecto(N, { c1vvs: 0, ...cambios })).L;
   const sinU = conAudio({});
-  const conU = conAudio({ c1uvo: 8, c1uaf: 80 });
-  a.ver('en una capa de audio el unísono no hace nada', sinU.every((y, i) => y === conU[i]) ? 1 : 0, 1, 0);
+  // (2026-11-30) en una capa de audio el unísono también suena: con una voz, igual; con tres, otra cosa en la misma nota
+  const unaU = conAudio({ c1uvo: 1, c1uaf: 80 });
+  a.ver('en una capa de audio, unísono de una voz: igual que sin unísono', sinU.every((y, i) => y === unaU[i]) ? 1 : 0, 1, 0);
+  const conU = correr(nuevo([{ baja: 0, alta: 127, raiz: 69, capas: [{ m: 'la' }] }], [['la', la, FM]]), 0.5, [[0, 'on', 69]], porDefecto(N, { c1vvs: 0, c1uvo: 3, c1uaf: 30, c1uan: 100 }));
+  a.mayorQue('… con tres voces cambia', diferencia(conU.L, correr(nuevo([{ baja: 0, alta: 127, raiz: 69, capas: [{ m: 'la' }] }], [['la', la, FM]]), 0.5, [[0, 'on', 69]], porDefecto(N, { c1vvs: 0 })).L), 0.05);
+  a.ver('… en la misma nota (Hz)', frecuencia(conU.L, ...tramo(0.1, 0.5)), 440, 4);
+  a.mayorQue('… y abierto: las dos orejas distintas', diferencia(conU.L, conU.R), 0.05);
 }
 
 // 2026-11-30: LA MATRIZ DE MODULACIÓN: ocho rutas, cada una con fuente, destino, capa y cantidad
@@ -883,6 +888,23 @@ function dB24() {
   const rz = N.respuestaZ(0, 0.3, 0.6, 1.2, 1, FM, fr);
   const cz = N.complejoZ(0, 0.3, 0.6, 1.2, 1, FM, fr).map(([r, m]) => 20 * Math.log10(Math.hypot(r, m) + 1e-12));
   a.menorQue('la respuesta compleja del Morph coincide con la de siempre (dB de diferencia)', Math.max(...rz.map((x, i) => Math.abs(x - cz[i]))), 0.01);
+}
+
+// 2026-11-30: EN VIVO: lo que suena (filtro y lugar en la fila), para la carátula
+{
+  const fila = [{ n: 16, arm: [1] }, { n: 16, arm: [0, 1] }, { n: 16, arm: [0, 0, 1] }];
+  const s = nuevo([{ baja: 0, alta: 127, raiz: 60, capas: [{ osc: { forma: 4, n: 16, arm: [1], fila, cual: 0 } }] }], []);
+  const p = porDefecto(N, { c1vvs: 0, c1ft: 1, c1fc: 1000, c1fi: 2, c1fat: 1, c1fal: 100, c1fdt: 300, c1opo: 50 });
+  a.ver('sin nada sonando, en vivo no hay nada', s.vivo() === null ? 1 : 0, 1, 0);
+  s.pedirVivo(true);
+  s.notaOn(60, 100, p);
+  const L = new Float32Array(4800);
+  const R = new Float32Array(4800);
+  for (let i = 0; i < 4800; i += 128) s.procesar(L, R, i, Math.min(4800, i + 128), p);
+  const v = s.vivo();
+  a.ver('en vivo: la capa 1 dice en qué lugar de la fila va (la mitad)', v && v[0] ? v[0].po : -9, 0.5, 0.01);
+  a.mayorQue('… y su corte va abierto por la envolvente (Hz)', v && v[0] ? v[0].fc : 0, 1500);
+  a.ver('… y las otras capas, nada', v && v[1] === null && v[2] === null ? 1 : 0, 1, 0);
 }
 
 a.cerrar();

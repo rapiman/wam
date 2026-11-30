@@ -1816,6 +1816,22 @@ function nucleoWirwir(oscilador, filtroZ) {
     const IDS_PA = Array.from({ length: 16 }, (_, i) => `pa${i + 1}`);
     const DUR_PASOS = [1, 0.5, 0.25, 0.125, 1 / 3, 1 / 6];
     const frac = (x) => x - Math.floor(x);
+    const unisono = (cap, g, rUni) => {
+      const uN = Math.max(1, Math.min(UNI, Math.round(g.uvo)));
+      cap.uN = uN;
+      if (uN <= 1) return 0;
+      const ab = Math.max(0, g.uaf + rUni) / 2400;
+      const es = Math.max(0, Math.min(100, g.uan)) / 100;
+      for (let u = 0; u < uN; u++) {
+        const o = 2 * u / (uN - 1) - 1;
+        cap.uRa[u] = Math.pow(2, o * ab);
+        const a = (o * es + 1) * Math.PI / 4;
+        cap.uGL[u] = Math.cos(a) * Math.SQRT2;
+        cap.uGR[u] = Math.sin(a) * Math.SQRT2;
+      }
+      cap.uS = 1 / Math.sqrt(uN);
+      return Math.pow(2, ab);
+    };
     const svf = (s, o, x, gg, kk, tipo) => {
       const a1 = 1 / (1 + gg * (gg + kk));
       const a2 = gg * a1;
@@ -1841,6 +1857,7 @@ function nucleoWirwir(oscilador, filtroZ) {
     let pila = [];
     let vozMono = null;
     let ultimoP = null;
+    let vivoPedido = false;
     const mac = new Float64Array(MACROS);
     const prepararCapa = (c0, tajada = -1, nota = -1) => {
       const c = tajada < 0 && c0.var && c0.var[nota] ? { ...c0, ...c0.var[nota] } : c0;
@@ -2064,6 +2081,9 @@ function nucleoWirwir(oscilador, filtroZ) {
           uGL: new Float32Array(UNI),
           uGR: new Float32Array(UNI),
           uS: 1,
+          // (en una capa de audio) dónde va cada cabeza del unísono y si sigue sonando
+          uP: Float64Array.from({ length: UNI }, () => pc.osc ? 0 : pc.ini),
+          uV: new Uint8Array(UNI).fill(1),
           // el paneo que le da la matriz a la capa
           mpOn: false,
           mpL: 1,
@@ -2470,22 +2490,8 @@ function nucleoWirwir(oscilador, filtroZ) {
                 cap.fN = f * fm;
                 const sy = Math.max(1, Math.min(16, d.g.osy + d.g.ose * lp + mSyn[j] + rSyn));
                 cap.sy = sy > 1.0005 ? sy : 1;
-                const uN = Math.max(1, Math.min(UNI, Math.round(d.g.uvo)));
-                cap.uN = uN;
-                let alto = dB2;
-                if (uN > 1) {
-                  const ab = Math.max(0, d.g.uaf + rUni) / 2400;
-                  const es = Math.max(0, Math.min(100, d.g.uan)) / 100;
-                  for (let u = 0; u < uN; u++) {
-                    const o = 2 * u / (uN - 1) - 1;
-                    cap.uRa[u] = Math.pow(2, o * ab);
-                    const a = (o * es + 1) * Math.PI / 4;
-                    cap.uGL[u] = Math.cos(a) * Math.SQRT2;
-                    cap.uGR[u] = Math.sin(a) * Math.SQRT2;
-                  }
-                  cap.uS = 1 / Math.sqrt(uN);
-                  alto = Math.pow(2, ab);
-                }
+                const ua = unisono(cap, d.g, rUni);
+                const alto = ua > 0 ? ua : dB2;
                 if (c.fila) {
                   const W2 = c.fila.length - 1;
                   const po = Math.max(0, Math.min(1, d.g.opo / 100 + d.g.ope / 100 * lp + mOnd[j] + rPos)) * W2;
@@ -2493,6 +2499,7 @@ function nucleoWirwir(oscilador, filtroZ) {
                   c.tab = tablaPara(c.fila[i0], f * alto * cap.sy * cap.foF);
                   c.tab2 = tablaPara(c.fila[i0 + 1], f * alto * cap.sy * cap.foF);
                   c.mz = po - i0;
+                  cap.vPo = W2 > 0 ? po / W2 : 0;
                 } else if (c.tablas) c.tab = tablaPara(c.tablas, f * alto * cap.sy * cap.foF);
                 cap.syJ = cap.sy > 1 ? cruda(c, 0) - cruda(c, cap.sy - Math.floor(cap.sy)) : 0;
               } else {
@@ -2501,6 +2508,7 @@ function nucleoWirwir(oscilador, filtroZ) {
                 const sinNota = Math.pow(2, (c.afinar + st) / 12);
                 for (let w = 0; w < 3; w++) cap.r[w] = base * (c.alt[w] ? conNota : sinNota);
                 cap.fN = 440 * Math.pow(2, (v2.nota - 69 + c.afinar + st) / 12);
+                unisono(cap, d.g, rUni);
               }
               if (d.g.f2tipo > 0) {
                 const f2 = Math.min(0.45 * fm, Math.max(20, d.g.f2c * Math.pow(2, d.g.f2i * lf + rC2)));
@@ -2516,6 +2524,13 @@ function nucleoWirwir(oscilador, filtroZ) {
                 const f = Math.min(0.45 * fm, Math.max(20, d.corte * Math.pow(2, d.fil.int * lf + mFil[j] + rCor)));
                 cap.fG = Math.tan(Math.PI * f / fm);
                 cap.fK = rRes !== 0 ? 1 / (0.5 * Math.pow(40, Math.max(0, Math.min(100, d.g.fr + rRes)) / 100)) : d.fK;
+              }
+              if (vivoPedido) {
+                cap.vFc = d.corte * Math.pow(2, d.fil.int * lf + mFil[j] + rCor);
+                cap.vFr = d.g.fr + rRes;
+                cap.vMo = Math.max(0, Math.min(1, d.g.zmo / 100 + rMo));
+                cap.vTr = Math.max(0, Math.min(1, d.g.ztr / 100 + rTr));
+                cap.vF2 = d.g.f2c * Math.pow(2, d.g.f2i * lf + rC2);
               }
             }
             let xL = 0;
@@ -2541,6 +2556,26 @@ function nucleoWirwir(oscilador, filtroZ) {
               if (cap.pos >= 1) cap.pos -= 1;
               cap.pos2 += pb;
               if (cap.pos2 >= 1) cap.pos2 -= 1;
+            } else if (cap.uN > 1) {
+              const enLoop = c.loop && !v2.golpe && !v2.soltada;
+              const L = c.mu.c[0];
+              const R = c.mu.c[1] || L;
+              let cabezas = 0;
+              for (let u = 0; u < cap.uN; u++) {
+                if (!cap.uV[u]) continue;
+                let ps = cap.uP[u];
+                const x = (R === L ? cabeza(c, L, ps, enLoop) : 0.5 * (cabeza(c, L, ps, enLoop) + cabeza(c, R, ps, enLoop))) * cap.uS;
+                xL += x * cap.uGL[u];
+                xR += x * cap.uGR[u];
+                ps += cap.r[parteDe(c, ps)] * cap.uRa[u];
+                if (enLoop && ps >= c.lFin) ps -= c.lFin - c.lIni;
+                if (ps >= c.fin) cap.uV[u] = 0;
+                cap.uP[u] = ps;
+                cabezas++;
+              }
+              xL *= c.gL;
+              xR *= c.gR;
+              if (!cabezas) cap.muerta = true;
             } else {
               const enLoop = c.loop && !v2.golpe && !v2.soltada;
               const L = c.mu.c[0];
@@ -2704,6 +2739,20 @@ function nucleoWirwir(oscilador, filtroZ) {
       callar,
       procesar,
       cuantasVoces: () => voces.length,
+      // EN VIVO (2026-11-30): de la voz más nueva, por capa, el filtro como está ahora (corte,
+      // resonancia, morph, transformación y corte del 2) y en qué lugar de la fila de ondas va (−1: sin
+      // fila). Solo se anota mientras alguien lo pida.
+      pedirVivo(si) {
+        vivoPedido = !!si;
+      },
+      vivo() {
+        let v2 = null;
+        for (const x of voces) if (!x.ahogo && (!v2 || x.orden > v2.orden)) v2 = x;
+        if (!v2) return null;
+        const out = [null, null, null];
+        for (const cap of v2.capas) if (cap.vFc !== void 0 && !cap.muerta) out[cap.k - 1] = { fc: cap.vFc, fr: cap.vFr, mo: cap.vMo, tr: cap.vTr, f2: cap.vF2, po: cap.vPo === void 0 ? -1 : cap.vPo };
+        return out;
+      },
       // el tempo del anfitrión, para los pasos
       tempo(bpm) {
         if (Number(bpm) > 0) tempoBpm = Math.max(20, Math.min(400, Number(bpm)));
@@ -3156,6 +3205,10 @@ function procesadorWirwir(moduleId, nucleo, oscilador, filtroZ) {
         else if (d.pz === "quitar") this._s.quitarMuestra(d.m);
         else if (d.pz === "inst") this._s.ponerInstrumento(d.inst);
         else if (d.pz === "callar") this._s.callar();
+        else if (d.pz === "vivo") {
+          this._vivoSi = !!d.si;
+          this._s.pedirVivo(this._vivoSi);
+        }
         return;
       }
       return super._onMessage(message);
@@ -3190,6 +3243,15 @@ function procesadorWirwir(moduleId, nucleo, oscilador, filtroZ) {
       if (!sal[1]) this._tmpR.fill(0);
       this._s.procesar(L, R, desde, hasta, this._p);
       if (!sal[1]) for (let i = desde; i < hasta; i++) L[i] = 0.5 * (L[i] + R[i]);
+      if (this._vivoSi) {
+        this._cuentaVivo = (this._cuentaVivo || 0) + (hasta - desde);
+        if (this._cuentaVivo >= 2048) {
+          this._cuentaVivo = 0;
+          const v2 = this._s.vivo();
+          if (v2 || this._vivoAntes) this.port.postMessage({ pz: "vivo", v: v2 });
+          this._vivoAntes = !!v2;
+        }
+      }
     }
   }
   try {
@@ -4133,6 +4195,7 @@ function crearMoldeado(nodo, N2, colores) {
     return x;
   };
   const curvaHoja = nuevaCurva();
+  let vivoCapas = null;
   caja.append(curvaHoja.c, dibujo.c, cuerpo);
   const extras = [];
   const id = (corto) => `c${capa}${corto}`;
@@ -4288,18 +4351,19 @@ function crearMoldeado(nodo, N2, colores) {
     const ni = tipo === 3 ? x : 0;
     return [(nr * dr + ni * di) / den, (ni * dr - nr * di) / den];
   };
-  const respuestaTotal = () => {
+  const respuestaTotal = (ov) => {
+    const Lv = (k) => ov && ov[k] !== void 0 ? ov[k] : leer(k);
     const ft = Math.round(leer("ft"));
     const f2t = Math.round(leer("f2t"));
-    if (!f2t) return respuesta();
-    const fc = leer("fc");
-    const fr = leer("fr");
-    const H1 = ft === 4 ? N2.complejoZ(Math.round(leer("zcu")), leer("zmo") / 100, leer("ztr") / 100, fc / 2e3, Math.pow(2, (Math.max(0, Math.min(100, fr)) - 10) / 45), 48e3, FRECS) : FRECS.map((f) => svfC(ft, fc, fr, f));
+    if (!f2t) return respuesta(void 0, void 0, ov);
+    const fc = Lv("fc");
+    const fr = Lv("fr");
+    const H1 = ft === 4 ? N2.complejoZ(Math.round(leer("zcu")), Lv("zmo") / 100, Lv("ztr") / 100, fc / 2e3, Math.pow(2, (Math.max(0, Math.min(100, fr)) - 10) / 45), 48e3, FRECS) : FRECS.map((f) => svfC(ft, fc, fr, f));
     const b = Math.max(0, Math.min(1, leer("f2b") / 100));
     const ser = leer("f2m") < 0.5;
     return FRECS.map((f, i) => {
       const [ar, ai] = H1[i];
-      const [br, bi] = svfC(f2t, leer("f2c"), leer("f2r"), f);
+      const [br, bi] = svfC(f2t, Lv("f2c"), leer("f2r"), f);
       let r;
       let m;
       if (ser) {
@@ -4314,13 +4378,14 @@ function crearMoldeado(nodo, N2, colores) {
       return 20 * Math.log10(Math.hypot(r, m) + 1e-12);
     });
   };
-  const respuesta = (mo, tr) => {
+  const respuesta = (mo, tr, ov) => {
+    const Lv = (k2) => ov && ov[k2] !== void 0 ? ov[k2] : leer(k2);
     const ft = Math.round(leer("ft"));
-    const fc = leer("fc");
-    const fr = leer("fr");
+    const fc = Lv("fc");
+    const fr = Lv("fr");
     if (ft === 4) {
       const qm = Math.pow(2, (Math.max(0, Math.min(100, fr)) - 10) / 45);
-      return N2.respuestaZ(Math.round(leer("zcu")), mo === void 0 ? leer("zmo") / 100 : mo, tr === void 0 ? leer("ztr") / 100 : tr, fc / 2e3, qm, 48e3, FRECS);
+      return N2.respuestaZ(Math.round(leer("zcu")), mo === void 0 ? Lv("zmo") / 100 : mo, tr === void 0 ? Lv("ztr") / 100 : tr, fc / 2e3, qm, 48e3, FRECS);
     }
     const k = 1 / (0.5 * Math.pow(40, Math.max(0, Math.min(100, fr)) / 100));
     return FRECS.map((f) => {
@@ -4348,6 +4413,8 @@ function crearMoldeado(nodo, N2, colores) {
     const C = colores();
     const ft = Math.round(leer("ft"));
     const dbs = respuestaTotal();
+    const vv = vivoCapas && vivoCapas[capa - 1];
+    const dbsVivo = vv ? respuestaTotal({ fc: vv.fc, fr: vv.fr, zmo: vv.mo * 100, ztr: vv.tr * 100, f2c: vv.f2 }) : null;
     const esquinas = ft === 4 ? [[0, 0], [1, 0], [0, 1], [1, 1]].map(([mo, tr]) => respuesta(mo, tr)) : [];
     for (const { g } of curvas) {
       g.fillStyle = C.pantalla;
@@ -4385,6 +4452,12 @@ function crearMoldeado(nodo, N2, colores) {
       g.lineWidth = 2;
       trazar(g, dbs);
       g.lineWidth = 1;
+      if (dbsVivo) {
+        g.strokeStyle = C.tinta;
+        g.lineWidth = 1.5;
+        trazar(g, dbsVivo);
+        g.lineWidth = 1;
+      }
       g.fillStyle = C.acento;
       g.globalAlpha = 0.12;
       g.beginPath();
@@ -4484,6 +4557,11 @@ function crearMoldeado(nodo, N2, colores) {
       if (tomado < 0) refrescar();
     },
     pintar,
+    // Lo que suena en vivo (por capa): la curva lo dibuja encima, en el color de la tinta.
+    ponerVivo(v2) {
+      vivoCapas = v2 || null;
+      pintarCurvas();
+    },
     // La curva del filtro de la capa elegida, para otra carpeta (Fácil).
     crearCurva() {
       const x = nuevaCurva();
@@ -5904,6 +5982,26 @@ function crearCaratula(nodo) {
         else g.lineTo(x, yy);
       }
       g.stroke();
+      const vv = vivo && vivo[cSel];
+      const fl = forma === 4 && !trazo ? filaDe(c) : null;
+      if (fl && vv && vv.po >= 0) {
+        const Wf = fl.length - 1;
+        const pp = vv.po * Wf;
+        const i0 = Math.min(Wf - 1, Math.floor(pp));
+        const m = pp - i0;
+        const cicloDe = (i) => N.cicloDibujado(i === cualDe(c) ? c.osc : { forma: 4, ...fl[i] }, 268);
+        const a0 = cicloDe(i0);
+        const a1 = cicloDe(i0 + 1);
+        g.strokeStyle = C.acento;
+        g.beginPath();
+        for (let x = 0; x <= 536; x++) {
+          const k = Math.min(267, Math.floor((x / 268 % 1 + 1) % 1 * 268));
+          const yy = 55 - (a0[k] + (a1[k] - a0[k]) * m) * 40;
+          if (x === 0) g.moveTo(x, yy);
+          else g.lineTo(x, yy);
+        }
+        g.stroke();
+      }
       g.lineWidth = 1;
       return;
     }
@@ -6073,6 +6171,13 @@ function crearCaratula(nodo) {
     pintarMacros();
   };
   pintarTodo();
+  let vivo = null;
+  const quitarVivo = typeof nodo.alVivo === "function" ? nodo.alVivo((x) => {
+    vivo = x || null;
+    moldeado.ponerVivo(vivo);
+    if (carpeta === "fuente" && esDibujada()) pintarOnda();
+  }) : () => {
+  };
   const quitar = nodo.alCambiar(() => {
     if (!tomada) {
       inst = copia(nodo.inst);
@@ -6110,6 +6215,7 @@ function crearCaratula(nodo) {
     vigente = false;
     clearInterval(reloj);
     quitar();
+    quitarVivo();
   };
   caja._pzSoltar = soltar;
   return caja;
@@ -6294,6 +6400,7 @@ var NodoWirwir = class extends WamNode {
     this.inst = { zonas: [] };
     this.muestras = {};
     this._oyentes = /* @__PURE__ */ new Set();
+    this._oyentesVivo = /* @__PURE__ */ new Set();
     this._audios = {};
     this.bpm = 120;
     this._estirados = /* @__PURE__ */ new Map();
@@ -6305,6 +6412,16 @@ var NodoWirwir = class extends WamNode {
   // Lo que manda el hilo de audio: el tempo del anfitrión.
   _onMessage(message) {
     const d = message && message.data;
+    if (d && d.pz === "vivo") {
+      this.vivo = d.v;
+      for (const f of this._oyentesVivo) {
+        try {
+          f(d.v);
+        } catch (e) {
+        }
+      }
+      return;
+    }
     if (d && d.pz === "tempo") {
       this.bpm = Number(d.bpm) || 120;
       this._mandarInst();
@@ -6317,6 +6434,16 @@ var NodoWirwir = class extends WamNode {
   alCambiar(f) {
     this._oyentes.add(f);
     return () => this._oyentes.delete(f);
+  }
+  // Lo que suena en vivo (2026-11-30): la carátula se anota y el hilo de audio empieza a mandarlo;
+  // cuando no queda nadie anotado, deja de mandarlo.
+  alVivo(f) {
+    this._oyentesVivo.add(f);
+    if (this._oyentesVivo.size === 1) this.port.postMessage({ pz: "vivo", si: true });
+    return () => {
+      if (!this._oyentesVivo.delete(f)) return;
+      if (!this._oyentesVivo.size) this.port.postMessage({ pz: "vivo", si: false });
+    };
   }
   _avisar() {
     for (const f of this._oyentes) {

@@ -1303,6 +1303,27 @@ export function crearCaratula(nodo) {
         else g.lineTo(x, yy);
       }
       g.stroke();
+      // en vivo: la onda que está sonando, mezclada entre dos de la fila
+      const vv = vivo && vivo[cSel];
+      const fl = forma === 4 && !trazo ? filaDe(c) : null;
+      if (fl && vv && vv.po >= 0) {
+        const Wf = fl.length - 1;
+        const pp = vv.po * Wf;
+        const i0 = Math.min(Wf - 1, Math.floor(pp));
+        const m = pp - i0;
+        const cicloDe = (i) => N.cicloDibujado(i === cualDe(c) ? c.osc : { forma: 4, ...fl[i] }, 268);
+        const a0 = cicloDe(i0);
+        const a1 = cicloDe(i0 + 1);
+        g.strokeStyle = C.acento;
+        g.beginPath();
+        for (let x = 0; x <= 536; x++) {
+          const k = Math.min(267, Math.floor((((x / 268) % 1) + 1) % 1 * 268));
+          const yy = 55 - (a0[k] + (a1[k] - a0[k]) * m) * 40;
+          if (x === 0) g.moveTo(x, yy);
+          else g.lineTo(x, yy);
+        }
+        g.stroke();
+      }
       g.lineWidth = 1;
       return;
     }
@@ -1481,6 +1502,18 @@ export function crearCaratula(nodo) {
   };
   pintarTodo();
 
+  // Lo que suena en vivo (2026-11-30): la curva del filtro y, con una fila de ondas, la onda mezclada
+  // que está sonando se mueven con la nota.
+  let vivo = null;
+  const quitarVivo =
+    typeof nodo.alVivo === 'function'
+      ? nodo.alVivo((x) => {
+          vivo = x || null;
+          moldeado.ponerVivo(vivo);
+          if (carpeta === 'fuente' && esDibujada()) pintarOnda();
+        })
+      : () => {};
+
   // Lo que cambia por otro lado: el instrumento (otra ventana, un estado nuevo) y los parámetros.
   const quitar = nodo.alCambiar(() => {
     if (!tomada) {
@@ -1520,6 +1553,7 @@ export function crearCaratula(nodo) {
     vigente = false;
     clearInterval(reloj);
     quitar();
+    quitarVivo();
   };
   caja._pzSoltar = soltar;
   return caja;

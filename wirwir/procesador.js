@@ -42,6 +42,10 @@ export function procesadorWirwir(moduleId, nucleo, oscilador, filtroZ) {
         else if (d.pz === 'quitar') this._s.quitarMuestra(d.m);
         else if (d.pz === 'inst') this._s.ponerInstrumento(d.inst);
         else if (d.pz === 'callar') this._s.callar();
+        else if (d.pz === 'vivo') {
+          this._vivoSi = !!d.si;
+          this._s.pedirVivo(this._vivoSi);
+        }
         return;
       }
       return super._onMessage(message);
@@ -81,6 +85,16 @@ export function procesadorWirwir(moduleId, nucleo, oscilador, filtroZ) {
       if (!sal[1]) this._tmpR.fill(0);
       this._s.procesar(L, R, desde, hasta, this._p);
       if (!sal[1]) for (let i = desde; i < hasta; i++) L[i] = 0.5 * (L[i] + R[i]);
+      // en vivo (2026-11-30): cada ~43 ms, lo que suena, si la carátula lo pidió
+      if (this._vivoSi) {
+        this._cuentaVivo = (this._cuentaVivo || 0) + (hasta - desde);
+        if (this._cuentaVivo >= 2048) {
+          this._cuentaVivo = 0;
+          const v = this._s.vivo();
+          if (v || this._vivoAntes) this.port.postMessage({ pz: 'vivo', v });
+          this._vivoAntes = !!v;
+        }
+      }
     }
   }
 

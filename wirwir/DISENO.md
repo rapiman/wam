@@ -261,6 +261,16 @@ CAPA = { m, ini, lIni, lFin, fin, loop, alt: [a, l, r], gan, pan, afinar, cortes
      el unísono. Destino nuevo de la matriz: «Formante».
    - 84 parámetros por capa; 330 en total. Presets: Doble filtro, Dos bandas y Formante que barre.
    - Sin tocarlos suena idéntico a antes. FALTA: oírlo.
+17. **Los detalles** — HECHO (2026-11-30; JP: «dale termina con los detalles»):
+   - **Unísono en capas de audio**: varias cabezas de lectura, cada una con su afinación y su lado (cada una
+     lee las dos orejas juntas). Parten todas en el mismo lugar y se separan al andar. Con una voz, igual que
+     antes.
+   - **En vivo**: el hilo de audio manda cada ~43 ms, solo mientras haya una carátula abierta que lo pida
+     (`alVivo` del nodo, `pedirVivo` / `vivo` del corazón), cómo está sonando la voz más nueva: por capa, el
+     filtro (corte, resonancia, morph, transformación, corte del 2, con la envolvente, los vaivenes y la
+     matriz) y el lugar en la fila de ondas. La curva del filtro lo dibuja encima en el color de la tinta, y
+     en la carpeta Fuente, con una fila de ondas, se ve en el color de acento la onda mezclada que suena.
+   - FALTA: oírlo y verlo con sonido de verdad (en el espacio de Claude solo se prueba con Node y la vista).
 
 ## Presets (2026-11-26)
 

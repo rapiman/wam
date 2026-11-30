@@ -338,6 +338,25 @@ export function nucleoWirwir(oscilador, filtroZ) {
     const IDS_PA = Array.from({ length: 16 }, (_, i) => `pa${i + 1}`);
     const DUR_PASOS = [1, 0.5, 0.25, 0.125, 1 / 3, 1 / 6]; // en negras
     const frac = (x) => x - Math.floor(x);
+    // EL UNÍSONO de una capa (osciladores y, desde el 2026-11-30, audio): cuántas voces, la razón de
+    // afinación y el paso por cada oreja de cada una, repartidas parejas de un lado al otro (la del
+    // medio, si la hay, queda al centro y afinada). Devuelve la razón de la más aguda, o 0 si es una.
+    const unisono = (cap, g, rUni) => {
+      const uN = Math.max(1, Math.min(UNI, Math.round(g.uvo)));
+      cap.uN = uN;
+      if (uN <= 1) return 0;
+      const ab = Math.max(0, g.uaf + rUni) / 2400;
+      const es = Math.max(0, Math.min(100, g.uan)) / 100;
+      for (let u = 0; u < uN; u++) {
+        const o = (2 * u) / (uN - 1) - 1;
+        cap.uRa[u] = Math.pow(2, o * ab);
+        const a = ((o * es + 1) * Math.PI) / 4;
+        cap.uGL[u] = Math.cos(a) * Math.SQRT2;
+        cap.uGR[u] = Math.sin(a) * Math.SQRT2;
+      }
+      cap.uS = 1 / Math.sqrt(uN);
+      return Math.pow(2, ab);
+    };
     // un filtro de estado variable (12 dB/oct), una oreja: memoria `s` desde `o`; tipo 1 pasa bajos,
     // 2 pasa altos, 3 pasa banda (el mismo del filtro 1)
     const svf = (s, o, x, gg, kk, tipo) => {
@@ -368,6 +387,8 @@ export function nucleoWirwir(oscilador, filtroZ) {
     let pila = [];
     let vozMono = null;
     let ultimoP = null;
+    // lo que suena, para la carátula (solo se anota si alguien lo pide)
+    let vivoPedido = false;
     const mac = new Float64Array(MACROS);
 
     // `tajada`: el número de tajada que toca (en una zona de tajadas), o −1. `nota`: con una
@@ -609,6 +630,9 @@ export function nucleoWirwir(oscilador, filtroZ) {
           uGL: new Float32Array(UNI),
           uGR: new Float32Array(UNI),
           uS: 1,
+          // (en una capa de audio) dónde va cada cabeza del unísono y si sigue sonando
+          uP: Float64Array.from({ length: UNI }, () => (pc.osc ? 0 : pc.ini)),
+          uV: new Uint8Array(UNI).fill(1),
           // el paneo que le da la matriz a la capa
           mpOn: false,
           mpL: 1,
@@ -1056,24 +1080,9 @@ export function nucleoWirwir(oscilador, filtroZ) {
                 // el sync: cuántas veces más rápido va por dentro (con su vaivén y la envolvente de altura)
                 const sy = Math.max(1, Math.min(16, d.g.osy + d.g.ose * lp + mSyn[j] + rSyn));
                 cap.sy = sy > 1.0005 ? sy : 1;
-                // el unísono: la razón de afinación y el paso por cada oreja de cada voz, repartidas
-                // parejas de un lado al otro (la del medio, si la hay, queda al centro y afinada)
-                const uN = Math.max(1, Math.min(UNI, Math.round(d.g.uvo)));
-                cap.uN = uN;
-                let alto = dB2;
-                if (uN > 1) {
-                  const ab = Math.max(0, d.g.uaf + rUni) / 2400;
-                  const es = Math.max(0, Math.min(100, d.g.uan)) / 100;
-                  for (let u = 0; u < uN; u++) {
-                    const o = (2 * u) / (uN - 1) - 1;
-                    cap.uRa[u] = Math.pow(2, o * ab);
-                    const a = ((o * es + 1) * Math.PI) / 4;
-                    cap.uGL[u] = Math.cos(a) * Math.SQRT2;
-                    cap.uGR[u] = Math.sin(a) * Math.SQRT2;
-                  }
-                  cap.uS = 1 / Math.sqrt(uN);
-                  alto = Math.pow(2, ab);
-                }
+                // el unísono (ver `unisono`): lo más agudo que suena, para elegir la tabla
+                const ua = unisono(cap, d.g, rUni);
+                const alto = ua > 0 ? ua : dB2;
                 if (c.fila) {
                   // la fila de ondas: entre cuáles dos va la posición (su perilla, la envolvente
                   // de altura y el vaivén) y cuánto hay de la segunda
@@ -1083,6 +1092,7 @@ export function nucleoWirwir(oscilador, filtroZ) {
                   c.tab = tablaPara(c.fila[i0], f * alto * cap.sy * cap.foF);
                   c.tab2 = tablaPara(c.fila[i0 + 1], f * alto * cap.sy * cap.foF);
                   c.mz = po - i0;
+                  cap.vPo = W > 0 ? po / W : 0;
                 } else if (c.tablas) c.tab = tablaPara(c.tablas, f * alto * cap.sy * cap.foF);
                 cap.syJ = cap.sy > 1 ? cruda(c, 0) - cruda(c, cap.sy - Math.floor(cap.sy)) : 0;
               } else {
@@ -1091,6 +1101,7 @@ export function nucleoWirwir(oscilador, filtroZ) {
                 const sinNota = Math.pow(2, (c.afinar + st) / 12);
                 for (let w = 0; w < 3; w++) cap.r[w] = base * (c.alt[w] ? conNota : sinNota);
                 cap.fN = 440 * Math.pow(2, (v.nota - 69 + c.afinar + st) / 12);
+                unisono(cap, d.g, rUni);
               }
               if (d.g.f2tipo > 0) {
                 const f2 = Math.min(0.45 * fm, Math.max(20, d.g.f2c * Math.pow(2, d.g.f2i * lf + rC2)));
@@ -1108,6 +1119,14 @@ export function nucleoWirwir(oscilador, filtroZ) {
                 const f = Math.min(0.45 * fm, Math.max(20, d.corte * Math.pow(2, d.fil.int * lf + mFil[j] + rCor)));
                 cap.fG = Math.tan((Math.PI * f) / fm);
                 cap.fK = rRes !== 0 ? 1 / (0.5 * Math.pow(40, Math.max(0, Math.min(100, d.g.fr + rRes)) / 100)) : d.fK;
+              }
+              // en vivo: cómo está el filtro de esta capa ahora, con todo lo que lo mueve
+              if (vivoPedido) {
+                cap.vFc = d.corte * Math.pow(2, d.fil.int * lf + mFil[j] + rCor);
+                cap.vFr = d.g.fr + rRes;
+                cap.vMo = Math.max(0, Math.min(1, d.g.zmo / 100 + rMo));
+                cap.vTr = Math.max(0, Math.min(1, d.g.ztr / 100 + rTr));
+                cap.vF2 = d.g.f2c * Math.pow(2, d.g.f2i * lf + rC2);
               }
             }
             let xL = 0;
@@ -1135,6 +1154,28 @@ export function nucleoWirwir(oscilador, filtroZ) {
               if (cap.pos >= 1) cap.pos -= 1;
               cap.pos2 += pb;
               if (cap.pos2 >= 1) cap.pos2 -= 1;
+            } else if (cap.uN > 1) {
+              // el unísono en una capa de audio: varias cabezas, cada una con su afinación y su lado
+              // (cada una lee las dos orejas juntas)
+              const enLoop = c.loop && !v.golpe && !v.soltada;
+              const L = c.mu.c[0];
+              const R = c.mu.c[1] || L;
+              let cabezas = 0;
+              for (let u = 0; u < cap.uN; u++) {
+                if (!cap.uV[u]) continue;
+                let ps = cap.uP[u];
+                const x = (R === L ? cabeza(c, L, ps, enLoop) : 0.5 * (cabeza(c, L, ps, enLoop) + cabeza(c, R, ps, enLoop))) * cap.uS;
+                xL += x * cap.uGL[u];
+                xR += x * cap.uGR[u];
+                ps += cap.r[parteDe(c, ps)] * cap.uRa[u];
+                if (enLoop && ps >= c.lFin) ps -= c.lFin - c.lIni;
+                if (ps >= c.fin) cap.uV[u] = 0;
+                cap.uP[u] = ps;
+                cabezas++;
+              }
+              xL *= c.gL;
+              xR *= c.gR;
+              if (!cabezas) cap.muerta = true;
             } else {
               const enLoop = c.loop && !v.golpe && !v.soltada;
               const L = c.mu.c[0];
@@ -1304,6 +1345,20 @@ export function nucleoWirwir(oscilador, filtroZ) {
       callar,
       procesar,
       cuantasVoces: () => voces.length,
+      // EN VIVO (2026-11-30): de la voz más nueva, por capa, el filtro como está ahora (corte,
+      // resonancia, morph, transformación y corte del 2) y en qué lugar de la fila de ondas va (−1: sin
+      // fila). Solo se anota mientras alguien lo pida.
+      pedirVivo(si) {
+        vivoPedido = !!si;
+      },
+      vivo() {
+        let v = null;
+        for (const x of voces) if (!x.ahogo && (!v || x.orden > v.orden)) v = x;
+        if (!v) return null;
+        const out = [null, null, null];
+        for (const cap of v.capas) if (cap.vFc !== undefined && !cap.muerta) out[cap.k - 1] = { fc: cap.vFc, fr: cap.vFr, mo: cap.vMo, tr: cap.vTr, f2: cap.vF2, po: cap.vPo === undefined ? -1 : cap.vPo };
+        return out;
+      },
       // el tempo del anfitrión, para los pasos
       tempo(bpm) {
         if (Number(bpm) > 0) tempoBpm = Math.max(20, Math.min(400, Number(bpm)));

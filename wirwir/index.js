@@ -52,6 +52,7 @@ export class NodoWirwir extends WamNode {
     // m → { url, nombre, estado: 'bajando' | 'lista' | 'error', dur, picos }
     this.muestras = {};
     this._oyentes = new Set();
+    this._oyentesVivo = new Set();
     // Para estirar al tempo: el audio de cada muestra (también queda acá), el tempo que avisa el
     // anfitrión y lo ya estirado (llave → id de la muestra estirada que tiene el hilo de audio).
     this._audios = {};
@@ -66,6 +67,17 @@ export class NodoWirwir extends WamNode {
   // Lo que manda el hilo de audio: el tempo del anfitrión.
   _onMessage(message) {
     const d = message && message.data;
+    if (d && d.pz === 'vivo') {
+      this.vivo = d.v;
+      for (const f of this._oyentesVivo) {
+        try {
+          f(d.v);
+        } catch (e) {
+          // (quien escucha no rompe al resto)
+        }
+      }
+      return;
+    }
     if (d && d.pz === 'tempo') {
       this.bpm = Number(d.bpm) || 120;
       this._mandarInst();
@@ -79,6 +91,16 @@ export class NodoWirwir extends WamNode {
   alCambiar(f) {
     this._oyentes.add(f);
     return () => this._oyentes.delete(f);
+  }
+  // Lo que suena en vivo (2026-11-30): la carátula se anota y el hilo de audio empieza a mandarlo;
+  // cuando no queda nadie anotado, deja de mandarlo.
+  alVivo(f) {
+    this._oyentesVivo.add(f);
+    if (this._oyentesVivo.size === 1) this.port.postMessage({ pz: 'vivo', si: true });
+    return () => {
+      if (!this._oyentesVivo.delete(f)) return;
+      if (!this._oyentesVivo.size) this.port.postMessage({ pz: 'vivo', si: false });
+    };
   }
   _avisar() {
     for (const f of this._oyentes) {

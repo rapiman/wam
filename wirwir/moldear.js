@@ -10,7 +10,9 @@
 // envolvente, y en la carpeta Fácil (`crearCurva`), cuánto deja pasar el filtro de la capa en cada
 // frecuencia, con el corte, la resonancia y, en el Morph, el cubo, el morph y la transformación tal
 // como están las perillas (sin lo que les suman la envolvente, los vaivenes o la matriz). En el Morph
-// se ven además, tenues, los cuatro filtros de las esquinas del cubo.
+// se ven además, tenues, los cuatro filtros de las esquinas del cubo. Mientras suena una nota, una
+// segunda línea (en el color de la tinta) muestra el filtro como está sonando, con la envolvente, los
+// vaivenes y la matriz (lo manda el hilo de audio cada ~43 ms).
 import { v, numero, el, lienzo, perilla, elegidor } from '../comun/controles.js';
 import { t } from '../comun/idiomas.js';
 
@@ -67,6 +69,7 @@ export function crearMoldeado(nodo, N, colores) {
     return x;
   };
   const curvaHoja = nuevaCurva();
+  let vivoCapas = null;
   caja.append(curvaHoja.c, dibujo.c, cuerpo);
   // grupos de controles de la capa puestos en otras carpetas (Fácil, Fuente): `crearGrupo`
   const extras = [];
@@ -240,21 +243,23 @@ export function crearMoldeado(nodo, N, colores) {
     return [(nr * dr + ni * di) / den, (ni * dr - nr * di) / den];
   };
   // Los dos filtros juntos (dB en cada una de `FRECS`): el 1 y, si lo hay, el 2 en serie o en paralelo.
-  const respuestaTotal = () => {
+  // (`ov`: valores que reemplazan a las perillas, como los de lo que suena en vivo)
+  const respuestaTotal = (ov) => {
+    const Lv = (k) => (ov && ov[k] !== undefined ? ov[k] : leer(k));
     const ft = Math.round(leer('ft'));
     const f2t = Math.round(leer('f2t'));
-    if (!f2t) return respuesta();
-    const fc = leer('fc');
-    const fr = leer('fr');
+    if (!f2t) return respuesta(undefined, undefined, ov);
+    const fc = Lv('fc');
+    const fr = Lv('fr');
     const H1 =
       ft === 4
-        ? N.complejoZ(Math.round(leer('zcu')), leer('zmo') / 100, leer('ztr') / 100, fc / 2000, Math.pow(2, (Math.max(0, Math.min(100, fr)) - 10) / 45), 48000, FRECS)
+        ? N.complejoZ(Math.round(leer('zcu')), Lv('zmo') / 100, Lv('ztr') / 100, fc / 2000, Math.pow(2, (Math.max(0, Math.min(100, fr)) - 10) / 45), 48000, FRECS)
         : FRECS.map((f) => svfC(ft, fc, fr, f));
     const b = Math.max(0, Math.min(1, leer('f2b') / 100));
     const ser = leer('f2m') < 0.5;
     return FRECS.map((f, i) => {
       const [ar, ai] = H1[i];
-      const [br, bi] = svfC(f2t, leer('f2c'), leer('f2r'), f);
+      const [br, bi] = svfC(f2t, Lv('f2c'), leer('f2r'), f);
       let r;
       let m;
       if (ser) {
@@ -271,13 +276,14 @@ export function crearMoldeado(nodo, N, colores) {
     });
   };
   // Cuánto deja pasar (dB) en cada una de `FRECS`, con los parámetros como están.
-  const respuesta = (mo, tr) => {
+  const respuesta = (mo, tr, ov) => {
+    const Lv = (k) => (ov && ov[k] !== undefined ? ov[k] : leer(k));
     const ft = Math.round(leer('ft'));
-    const fc = leer('fc');
-    const fr = leer('fr');
+    const fc = Lv('fc');
+    const fr = Lv('fr');
     if (ft === 4) {
       const qm = Math.pow(2, (Math.max(0, Math.min(100, fr)) - 10) / 45);
-      return N.respuestaZ(Math.round(leer('zcu')), mo === undefined ? leer('zmo') / 100 : mo, tr === undefined ? leer('ztr') / 100 : tr, fc / 2000, qm, 48000, FRECS);
+      return N.respuestaZ(Math.round(leer('zcu')), mo === undefined ? Lv('zmo') / 100 : mo, tr === undefined ? Lv('ztr') / 100 : tr, fc / 2000, qm, 48000, FRECS);
     }
     // los de siempre (variable de estado de 12 dB/oct): pasa bajos, altos o banda
     const k = 1 / (0.5 * Math.pow(40, Math.max(0, Math.min(100, fr)) / 100));
@@ -306,6 +312,9 @@ export function crearMoldeado(nodo, N, colores) {
     const C = colores();
     const ft = Math.round(leer('ft'));
     const dbs = respuestaTotal();
+    // en vivo: el filtro como está sonando ahora, si suena algo en esta capa
+    const vv = vivoCapas && vivoCapas[capa - 1];
+    const dbsVivo = vv ? respuestaTotal({ fc: vv.fc, fr: vv.fr, zmo: vv.mo * 100, ztr: vv.tr * 100, f2c: vv.f2 }) : null;
     const esquinas = ft === 4 ? [[0, 0], [1, 0], [0, 1], [1, 1]].map(([mo, tr]) => respuesta(mo, tr)) : [];
     for (const { g } of curvas) {
       g.fillStyle = C.pantalla;
@@ -346,6 +355,12 @@ export function crearMoldeado(nodo, N, colores) {
       g.lineWidth = 2;
       trazar(g, dbs);
       g.lineWidth = 1;
+      if (dbsVivo) {
+        g.strokeStyle = C.tinta;
+        g.lineWidth = 1.5;
+        trazar(g, dbsVivo);
+        g.lineWidth = 1;
+      }
       g.fillStyle = C.acento;
       g.globalAlpha = 0.12;
       g.beginPath();
@@ -451,6 +466,11 @@ export function crearMoldeado(nodo, N, colores) {
       if (tomado < 0) refrescar();
     },
     pintar,
+    // Lo que suena en vivo (por capa): la curva lo dibuja encima, en el color de la tinta.
+    ponerVivo(v) {
+      vivoCapas = v || null;
+      pintarCurvas();
+    },
     // La curva del filtro de la capa elegida, para otra carpeta (Fácil).
     crearCurva() {
       const x = nuevaCurva();
