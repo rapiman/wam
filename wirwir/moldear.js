@@ -5,6 +5,12 @@
 // que hace la intensidad de la nota y lo que hace la tecla (+ alarga, x nada, − acorta cada tiempo).
 //
 // Todo son parámetros del plugin (`c1…`, `c2…`, `c3…`): se automatizan y se guardan con él.
+//
+// LA CURVA DEL FILTRO (2026-11-30, JP: «dale a ver la curva»): en la hoja Filtro, arriba de la
+// envolvente, y en la carpeta Fácil (`crearCurva`), cuánto deja pasar el filtro de la capa en cada
+// frecuencia, con el corte, la resonancia y, en el Morph, el cubo, el morph y la transformación tal
+// como están las perillas (sin lo que les suman la envolvente, los vaivenes o la matriz). En el Morph
+// se ven además, tenues, los cuatro filtros de las esquinas del cubo.
 import { v, numero, el, lienzo, perilla, elegidor } from '../comun/controles.js';
 import { t } from '../comun/idiomas.js';
 
@@ -13,6 +19,11 @@ const H = 130;
 const MESETA = 64; // el ancho del sostenido en el dibujo
 const X0 = 8;
 // El ancho de un tramo en el dibujo según su tiempo (escala logarítmica, de 0,5 ms a 10 s).
+// la curva del filtro: su alto, sus frecuencias (de 20 Hz a 20 kHz, en escala logarítmica) y sus dB
+const HC = 110;
+const FRECS = Array.from({ length: 180 }, (_, i) => 20 * Math.pow(1000, i / 179));
+const DB_ARRIBA = 18;
+const DB_ABAJO = -36;
 const anchoDe = (ms) => 4 + (106 * Math.log10(1 + Math.max(0, ms))) / 4;
 const tiempoDe = (ancho) => Math.max(0.5, Math.min(10000, Math.pow(10, ((Math.max(4, ancho) - 4) * 4) / 106) - 1));
 
@@ -44,7 +55,17 @@ export function crearMoldeado(nodo, N, colores) {
   const dibujo = lienzo(W, H);
   dibujo.c.style.cursor = 'grab';
   const cuerpo = el('div', '');
-  caja.append(dibujo.c, cuerpo);
+  // la curva del filtro: una en la hoja Filtro y las que pidan otras carpetas
+  const curvas = [];
+  const nuevaCurva = () => {
+    const x = lienzo(W, HC);
+    x.c.style.display = 'block';
+    x.c.style.marginBottom = '6px';
+    curvas.push(x);
+    return x;
+  };
+  const curvaHoja = nuevaCurva();
+  caja.append(curvaHoja.c, dibujo.c, cuerpo);
   // grupos de controles de la capa puestos en otras carpetas (Fácil, Fuente): `crearGrupo`
   const extras = [];
 
@@ -62,7 +83,14 @@ export function crearMoldeado(nodo, N, colores) {
     const corto = p.id.slice(2);
     const nombre = t(p.corto || p.nombre.replace(/^Capa \d+: /, ''));
     if (p.tipo === 'choice') {
-      const c = elegidor({ nombre, opciones: p.opciones.map((x) => t(x)), alCambiar: (i) => mandar(corto, i) });
+      const c = elegidor({
+        nombre,
+        opciones: p.opciones.map((x) => t(x)),
+        alCambiar: (i) => {
+          mandar(corto, i);
+          pintarCurvas();
+        },
+      });
       const celda = el('div', `display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;${p.angosto ? '' : 'grid-column:span 2;'}`);
       celda.append(el('div', `color:${v('tinta2')};font-size:11px;white-space:nowrap;`, nombre), c.el);
       mapa[corto] = { ...c, poner: (x) => c.poner(Math.round(x)) };
@@ -193,7 +221,103 @@ export function crearMoldeado(nodo, N, colores) {
       g.fillStyle = C.tinta2;
       g.fillText(t('Sostenido'), ps[im - 1].x + MESETA / 2, 12);
     }
+    pintarCurvas();
   };
+
+  // --- la curva del filtro de la capa elegida
+  // Cuánto deja pasar (dB) en cada una de `FRECS`, con los parámetros como están.
+  const respuesta = (mo, tr) => {
+    const ft = Math.round(leer('ft'));
+    const fc = leer('fc');
+    const fr = leer('fr');
+    if (ft === 4) {
+      const qm = Math.pow(2, (Math.max(0, Math.min(100, fr)) - 10) / 45);
+      return N.respuestaZ(Math.round(leer('zcu')), mo === undefined ? leer('zmo') / 100 : mo, tr === undefined ? leer('ztr') / 100 : tr, fc / 2000, qm, 48000, FRECS);
+    }
+    // los de siempre (variable de estado de 12 dB/oct): pasa bajos, altos o banda
+    const k = 1 / (0.5 * Math.pow(40, Math.max(0, Math.min(100, fr)) / 100));
+    return FRECS.map((f) => {
+      if (!ft) return 0;
+      const x = f / Math.max(20, fc);
+      const den = Math.sqrt((1 - x * x) ** 2 + (k * x) ** 2);
+      const m = ft === 1 ? 1 / den : ft === 2 ? (x * x) / den : x / den;
+      return 20 * Math.log10(m + 1e-12);
+    });
+  };
+  const xDeF = (f) => (Math.log(f / 20) / Math.log(1000)) * (W - 2) + 1;
+  const yDeDb = (db) => 6 + ((DB_ARRIBA - Math.max(DB_ABAJO, Math.min(DB_ARRIBA, db))) / (DB_ARRIBA - DB_ABAJO)) * (HC - 18);
+  const trazar = (g, dbs) => {
+    g.beginPath();
+    dbs.forEach((db, i) => {
+      const x = xDeF(FRECS[i]);
+      const y = yDeDb(db);
+      if (i === 0) g.moveTo(x, y);
+      else g.lineTo(x, y);
+    });
+    g.stroke();
+  };
+  function pintarCurvas() {
+    if (!curvas.some((x) => x.c.isConnected || x === curvaHoja)) return;
+    const C = colores();
+    const ft = Math.round(leer('ft'));
+    const dbs = respuesta();
+    const esquinas = ft === 4 ? [[0, 0], [1, 0], [0, 1], [1, 1]].map(([mo, tr]) => respuesta(mo, tr)) : [];
+    for (const { g } of curvas) {
+      g.fillStyle = C.pantalla;
+      g.fillRect(0, 0, W, HC);
+      g.strokeStyle = C.borde;
+      g.strokeRect(0.5, 0.5, W - 1, HC - 1);
+      // la grilla: 100 Hz, 1 kHz y 10 kHz; +12, 0, −12 y −24 dB
+      g.font = '9px system-ui, sans-serif';
+      g.fillStyle = C.tinta2;
+      g.textAlign = 'left';
+      for (const [f, r] of [[100, '100'], [1000, '1k'], [10000, '10k']]) {
+        const x = Math.round(xDeF(f)) + 0.5;
+        g.strokeStyle = C.borde;
+        g.beginPath();
+        g.moveTo(x, 1);
+        g.lineTo(x, HC - 12);
+        g.stroke();
+        g.fillText(r, x + 2, HC - 3);
+      }
+      for (const db of [12, 0, -12, -24]) {
+        const y = Math.round(yDeDb(db)) + 0.5;
+        g.strokeStyle = C.borde;
+        g.setLineDash(db === 0 ? [] : [2, 3]);
+        g.beginPath();
+        g.moveTo(1, y);
+        g.lineTo(W - 1, y);
+        g.stroke();
+        g.setLineDash([]);
+        g.fillText(db > 0 ? `+${db}` : db < 0 ? `\u2212${-db}` : '0 dB', 3, y - 2);
+      }
+      // las esquinas del cubo, tenues
+      g.strokeStyle = C.tinta2;
+      g.globalAlpha = 0.35;
+      for (const e of esquinas) trazar(g, e);
+      g.globalAlpha = 1;
+      // la curva, con su sombra hacia abajo
+      g.strokeStyle = C.acento;
+      g.lineWidth = 2;
+      trazar(g, dbs);
+      g.lineWidth = 1;
+      g.fillStyle = C.acento;
+      g.globalAlpha = 0.12;
+      g.beginPath();
+      g.moveTo(xDeF(FRECS[0]), HC - 1);
+      dbs.forEach((db, i) => g.lineTo(xDeF(FRECS[i]), yDeDb(db)));
+      g.lineTo(xDeF(FRECS[FRECS.length - 1]), HC - 1);
+      g.closePath();
+      g.fill();
+      g.globalAlpha = 1;
+      // qué filtro es
+      g.fillStyle = C.tinta;
+      g.textAlign = 'right';
+      g.font = '10px system-ui, sans-serif';
+      const nombre = t(N.TIPOS_FILTRO[ft] || '');
+      g.fillText(ft === 4 ? `${nombre} · ${t(N.CUBOS[Math.round(leer('zcu'))] || '')}` : nombre, W - 6, 13);
+    }
+  }
 
   // --- arrastrar los puntos
   const local = (ev) => {
@@ -248,6 +372,7 @@ export function crearMoldeado(nodo, N, colores) {
 
   const ponerHoja = (h) => {
     hoja = h;
+    curvaHoja.c.style.display = h === 'fil' ? 'block' : 'none';
     armar();
   };
   ponerHoja('vol');
@@ -279,6 +404,12 @@ export function crearMoldeado(nodo, N, colores) {
       if (tomado < 0) refrescar();
     },
     pintar,
+    // La curva del filtro de la capa elegida, para otra carpeta (Fácil).
+    crearCurva() {
+      const x = nuevaCurva();
+      pintarCurvas();
+      return x.c;
+    },
     iniciar() {
       refrescar();
     },

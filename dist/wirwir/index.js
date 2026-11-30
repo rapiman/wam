@@ -3806,6 +3806,10 @@ var W = 536;
 var H = 130;
 var MESETA = 64;
 var X0 = 8;
+var HC = 110;
+var FRECS = Array.from({ length: 180 }, (_, i) => 20 * Math.pow(1e3, i / 179));
+var DB_ARRIBA = 18;
+var DB_ABAJO = -36;
 var anchoDe = (ms) => 4 + 106 * Math.log10(1 + Math.max(0, ms)) / 4;
 var tiempoDe = (ancho) => Math.max(0.5, Math.min(1e4, Math.pow(10, (Math.max(4, ancho) - 4) * 4 / 106) - 1));
 var PUNTOS = {
@@ -3832,7 +3836,16 @@ function crearMoldeado(nodo, N2, colores) {
   const dibujo = lienzo(W, H);
   dibujo.c.style.cursor = "grab";
   const cuerpo = el("div", "");
-  caja.append(dibujo.c, cuerpo);
+  const curvas = [];
+  const nuevaCurva = () => {
+    const x = lienzo(W, HC);
+    x.c.style.display = "block";
+    x.c.style.marginBottom = "6px";
+    curvas.push(x);
+    return x;
+  };
+  const curvaHoja = nuevaCurva();
+  caja.append(curvaHoja.c, dibujo.c, cuerpo);
   const extras = [];
   const id = (corto) => `c${capa}${corto}`;
   const leer = (corto) => Number(valores[id(corto)]);
@@ -3846,7 +3859,14 @@ function crearMoldeado(nodo, N2, colores) {
     const corto = p.id.slice(2);
     const nombre = t(p.corto || p.nombre.replace(/^Capa \d+: /, ""));
     if (p.tipo === "choice") {
-      const c2 = elegidor({ nombre, opciones: p.opciones.map((x) => t(x)), alCambiar: (i) => mandar(corto, i) });
+      const c2 = elegidor({
+        nombre,
+        opciones: p.opciones.map((x) => t(x)),
+        alCambiar: (i) => {
+          mandar(corto, i);
+          pintarCurvas();
+        }
+      });
       const celda = el("div", `display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;${p.angosto ? "" : "grid-column:span 2;"}`);
       celda.append(el("div", `color:${v("tinta2")};font-size:11px;white-space:nowrap;`, nombre), c2.el);
       mapa[corto] = { ...c2, poner: (x) => c2.poner(Math.round(x)) };
@@ -3967,7 +3987,95 @@ function crearMoldeado(nodo, N2, colores) {
       g.fillStyle = C.tinta2;
       g.fillText(t("Sostenido"), ps[im - 1].x + MESETA / 2, 12);
     }
+    pintarCurvas();
   };
+  const respuesta = (mo, tr) => {
+    const ft = Math.round(leer("ft"));
+    const fc = leer("fc");
+    const fr = leer("fr");
+    if (ft === 4) {
+      const qm = Math.pow(2, (Math.max(0, Math.min(100, fr)) - 10) / 45);
+      return N2.respuestaZ(Math.round(leer("zcu")), mo === void 0 ? leer("zmo") / 100 : mo, tr === void 0 ? leer("ztr") / 100 : tr, fc / 2e3, qm, 48e3, FRECS);
+    }
+    const k = 1 / (0.5 * Math.pow(40, Math.max(0, Math.min(100, fr)) / 100));
+    return FRECS.map((f) => {
+      if (!ft) return 0;
+      const x = f / Math.max(20, fc);
+      const den = Math.sqrt((1 - x * x) ** 2 + (k * x) ** 2);
+      const m = ft === 1 ? 1 / den : ft === 2 ? x * x / den : x / den;
+      return 20 * Math.log10(m + 1e-12);
+    });
+  };
+  const xDeF = (f) => Math.log(f / 20) / Math.log(1e3) * (W - 2) + 1;
+  const yDeDb = (db) => 6 + (DB_ARRIBA - Math.max(DB_ABAJO, Math.min(DB_ARRIBA, db))) / (DB_ARRIBA - DB_ABAJO) * (HC - 18);
+  const trazar = (g, dbs) => {
+    g.beginPath();
+    dbs.forEach((db, i) => {
+      const x = xDeF(FRECS[i]);
+      const y = yDeDb(db);
+      if (i === 0) g.moveTo(x, y);
+      else g.lineTo(x, y);
+    });
+    g.stroke();
+  };
+  function pintarCurvas() {
+    if (!curvas.some((x) => x.c.isConnected || x === curvaHoja)) return;
+    const C = colores();
+    const ft = Math.round(leer("ft"));
+    const dbs = respuesta();
+    const esquinas = ft === 4 ? [[0, 0], [1, 0], [0, 1], [1, 1]].map(([mo, tr]) => respuesta(mo, tr)) : [];
+    for (const { g } of curvas) {
+      g.fillStyle = C.pantalla;
+      g.fillRect(0, 0, W, HC);
+      g.strokeStyle = C.borde;
+      g.strokeRect(0.5, 0.5, W - 1, HC - 1);
+      g.font = "9px system-ui, sans-serif";
+      g.fillStyle = C.tinta2;
+      g.textAlign = "left";
+      for (const [f, r] of [[100, "100"], [1e3, "1k"], [1e4, "10k"]]) {
+        const x = Math.round(xDeF(f)) + 0.5;
+        g.strokeStyle = C.borde;
+        g.beginPath();
+        g.moveTo(x, 1);
+        g.lineTo(x, HC - 12);
+        g.stroke();
+        g.fillText(r, x + 2, HC - 3);
+      }
+      for (const db of [12, 0, -12, -24]) {
+        const y = Math.round(yDeDb(db)) + 0.5;
+        g.strokeStyle = C.borde;
+        g.setLineDash(db === 0 ? [] : [2, 3]);
+        g.beginPath();
+        g.moveTo(1, y);
+        g.lineTo(W - 1, y);
+        g.stroke();
+        g.setLineDash([]);
+        g.fillText(db > 0 ? `+${db}` : db < 0 ? `\u2212${-db}` : "0 dB", 3, y - 2);
+      }
+      g.strokeStyle = C.tinta2;
+      g.globalAlpha = 0.35;
+      for (const e of esquinas) trazar(g, e);
+      g.globalAlpha = 1;
+      g.strokeStyle = C.acento;
+      g.lineWidth = 2;
+      trazar(g, dbs);
+      g.lineWidth = 1;
+      g.fillStyle = C.acento;
+      g.globalAlpha = 0.12;
+      g.beginPath();
+      g.moveTo(xDeF(FRECS[0]), HC - 1);
+      dbs.forEach((db, i) => g.lineTo(xDeF(FRECS[i]), yDeDb(db)));
+      g.lineTo(xDeF(FRECS[FRECS.length - 1]), HC - 1);
+      g.closePath();
+      g.fill();
+      g.globalAlpha = 1;
+      g.fillStyle = C.tinta;
+      g.textAlign = "right";
+      g.font = "10px system-ui, sans-serif";
+      const nombre = t(N2.TIPOS_FILTRO[ft] || "");
+      g.fillText(ft === 4 ? `${nombre} \xB7 ${t(N2.CUBOS[Math.round(leer("zcu"))] || "")}` : nombre, W - 6, 13);
+    }
+  }
   const local = (ev) => {
     const r = dibujo.c.getBoundingClientRect();
     return { x: (ev.clientX - r.left) * W / r.width, y: (ev.clientY - r.top) * H / r.height };
@@ -4018,6 +4126,7 @@ function crearMoldeado(nodo, N2, colores) {
   dibujo.c.addEventListener("pointercancel", soltarPunto);
   const ponerHoja = (h) => {
     hoja = h;
+    curvaHoja.c.style.display = h === "fil" ? "block" : "none";
     armar();
   };
   ponerHoja("vol");
@@ -4048,6 +4157,12 @@ function crearMoldeado(nodo, N2, colores) {
       if (tomado < 0) refrescar();
     },
     pintar,
+    // La curva del filtro de la capa elegida, para otra carpeta (Fácil).
+    crearCurva() {
+      const x = nuevaCurva();
+      pintarCurvas();
+      return x.c;
+    },
     iniciar() {
       refrescar();
     }
@@ -5194,7 +5309,7 @@ function crearCaratula(nodo) {
   filaCapaFuente.append(titulo(t("Capa")), moldeado.crearGrupo(["niv", "afi", "ret", "osy", "ose"]), titulo(`${t("Capa")}: ${t("Onda")}`), moldeado.crearGrupo(["opo", "ope"]), titulo(`${t("Capa")}: ${t("Un\xEDsono")}`), moldeado.crearGrupo(["uvo", "uaf", "uan"]));
   const ayuda = el("div", `padding:6px 10px 0;color:${v("tinta2")};font-size:11px;`, t("Clic en el teclado: elegir la zona \xB7 arrastrar las marcas: d\xF3nde parte, el loop y el fin"));
   const CARPETAS = [
-    ["facil", "F\xE1cil", () => [marco(hojas.general, titulo(t("Filtro")), moldeado.crearGrupo(["ft", "fc", "fr", "fi"]), titulo(`${t("Filtro")}: ${t("Morph")}`), moldeado.crearGrupo(["zcu", "zmo", "ztr"]))]],
+    ["facil", "F\xE1cil", () => [marco(hojas.general, titulo(t("Filtro")), moldeado.crearCurva(), moldeado.crearGrupo(["ft", "fc", "fr", "fi"]), titulo(`${t("Filtro")}: ${t("Morph")}`), moldeado.crearGrupo(["zcu", "zmo", "ztr"]))]],
     ["fuente", "Fuente", () => [ayuda, marcoTec, filaZona, filaCapas, filaDir, marcoOnda, marcoArm, filaTajadas, filaCapa, filaEstirar, filaCapaFuente]],
     ["filtro", "Filtro", () => (moldeado.ponerHoja("fil"), [moldeado.el])],
     ["volumen", "Volumen", () => (moldeado.ponerHoja("vol"), [moldeado.el])],

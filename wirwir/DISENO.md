@@ -220,8 +220,10 @@ CAPA = { m, ini, lIni, lFin, fin, loop, alt: [a, l, r], gan, pan, afinar, cortes
    filtro». Los coeficientes se recalculan cada 16 muestras y solo si algo cambió. En la carátula: carpeta
    Filtro y «Filtro: Morph» en Fácil. 3 parámetros más por capa (74), 278 en total. Preset de fábrica:
    «Sierra que habla» (el vaivén 1 mueve la vocal; la macro «Vocal» la transformación). Con los otros
-   tipos suena idéntico. NO HECHO: el dibujo de la respuesta en la carátula (la cuenta ya está:
-   `respuestaZ`).
+   tipos suena idéntico. La curva (2026-11-30, JP: «dale a ver la curva»): en la carpeta Filtro, arriba de la
+   envolvente, y en Fácil, cuánto deja pasar el filtro de la capa elegida de 20 Hz a 20 kHz (+18 a −36 dB),
+   con las perillas como están (sin la envolvente, los vaivenes ni la matriz); en el Morph, tenues, las
+   cuatro esquinas del cubo. Vale también para los tres tipos de siempre.
    COSTO (wedwed, Node): 16 notas × 3 capas de sierra, 49 % del tiempo real con el filtro de siempre y
    93–108 % con el Morph en las tres capas (las siete secciones por oreja pesan; recalcular se nota
    poco). Con el Morph en una o dos capas, o con menos notas, da. FALTA: oírlo; ver si aguanta en la caja.
