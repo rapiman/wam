@@ -62,8 +62,8 @@ for (const a of archivos) {
   const { nucleoWirwir } = await import('../wirwir/nucleo.js');
   const { osciladorWirwir } = await import('../wirwir/oscilador.js');
   for (const p of nucleoWirwir(osciladorWirwir).PARAMS) {
-    const partes = p.nombre.replace(/^(Banda|Capa) \d+: /, '').split(': ');
-    if (/^(Banda|Capa) \d+: /.test(p.nombre)) mirar(p.nombre.split(' ')[0]);
+    const partes = p.nombre.replace(/^(Banda|Capa|Ruta) \d+: /, '').split(': ');
+    if (/^(Banda|Capa|Ruta) \d+: /.test(p.nombre)) mirar(p.nombre.split(' ')[0]);
     for (const x of partes) if (!/ \d$/.test(x) || !(x in _TEXTOS)) mirar(x);
     if (p.corto) mirar(p.corto);
     for (const o of p.opciones || []) mirar(o);

@@ -1,7 +1,7 @@
 // EL PROCESADOR DE WIRWIR (hilo de audio). Va como texto con `mandarConFunciones` junto con
 // `nucleoWirwir` y `osciladorWirwir`: tiene que bastarse solo.
 //
-// Recibe: las notas por MIDI (`wam-midi`: 0x90 encender, 0x80 apagar, CC 120/123 callar todo) y,
+// Recibe: las notas por MIDI (`wam-midi`: 0x90 encender, 0x80 apagar, CC 120/123 callar todo, CC 1 la rueda, 0xD0 y 0xA0 el aftertouch) y,
 // por el puerto, lo que manda el nodo: { pz: 'muestra', m, canales, fm } (los canales ya
 // decodificados), { pz: 'quitar', m }, { pz: 'inst', inst } (las zonas) y { pz: 'callar' }.
 export function procesadorWirwir(moduleId, nucleo, oscilador) {
@@ -63,6 +63,10 @@ export function procesadorWirwir(moduleId, nucleo, oscilador) {
       if (tipo === 0x90 && b[2] > 0) this._s.notaOn(b[1], b[2], this._p);
       else if (tipo === 0x80 || (tipo === 0x90 && b[2] === 0)) this._s.notaOff(b[1]);
       else if (tipo === 0xb0 && (b[1] === 120 || b[1] === 123)) this._s.callar();
+      // (2026-11-30, para la matriz) la rueda de modulación y el aftertouch del canal y de cada nota
+      else if (tipo === 0xb0) this._s.control(b[1], b[2]);
+      else if (tipo === 0xd0) this._s.presion(b[1]);
+      else if (tipo === 0xa0) this._s.presion(b[2], b[1]);
     }
 
     _process(desde, hasta, inputs, outputs) {

@@ -1016,6 +1016,8 @@ export function crearCaratula(nodo) {
     ['v1', 'Vaivén 1'],
     ['v2', 'Vaivén 2'],
   ];
+  // (las rutas de la matriz, una hoja cada una)
+  for (let r = 1; r <= N.RUTAS; r++) GRUPOS.push([`m${r}`, 'Ruta']);
   const textoDe = (p, x) => `${numero(x, p.dec !== undefined ? p.dec : 0)}${p.unidad ? ` ${p.unidad}` : ''}`;
   const mandar = (id, x) => void nodo.setParameterValues({ [id]: { id, value: x, normalized: false } });
   const generales = {};
@@ -1069,6 +1071,15 @@ export function crearCaratula(nodo) {
     ['volumen', 'Volumen', () => (moldeado.ponerHoja('vol'), [moldeado.el])],
     ['altura', 'Altura', () => (moldeado.ponerHoja('alt'), [moldeado.el])],
     ['control', 'Control', () => [marco(titulo(t('Vaivén 1')), hojas.v1, titulo(t('Vaivén 2')), hojas.v2)]],
+    [
+      'matriz',
+      'Matriz',
+      () => [
+        el('div', `padding:6px 10px 0;color:${v('tinta2')};font-size:11px;`, t('Cada ruta lleva una fuente a un destino, en una capa o en las tres; la cantidad puede ser negativa')),
+        el('div', `padding:2px 10px 0;color:${v('tinta2')};font-size:11px;`, t('La velocidad de los vaivenes solo la mueven el otro vaivén, la rueda y el aftertouch del canal')),
+        marco(...Array.from({ length: N.RUTAS }, (_, i) => [titulo(`${t('Ruta')} ${i + 1}`), hojas[`m${i + 1}`]]).flat()),
+      ],
+    ],
     ['efectos', 'Efectos', () => [marco(hojas.color, titulo(`${t('Capa')}: ${t('Realce de armónicos')}`), moldeado.crearGrupo(['mhm', 'mhi', 'mhz']), titulo(`${t('Capa')}: ${t('Resonador')}`), moldeado.crearGrupo(['mrm', 'mrf', 'mrz']), titulo(`${t('Capa')}: ${t('Cuerpo')}`), moldeado.crearGrupo(['mcm', 'mct', 'mcy']))]],
   ];
   // (las de Fácil se arman una sola vez: crearGrupo anota sus controles)

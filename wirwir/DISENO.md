@@ -185,6 +185,21 @@ CAPA = { m, ini, lIni, lFin, fin, loop, alt: [a, l, r], gan, pan, afinar, cortes
    COSTO (wedwed, Node): 16 notas × 3 capas de sierra, 43 % del tiempo real sin unísono y 122 % con
    ocho voces en las tres capas: no da. Con ocho voces en una sola capa, o con pocas notas, sí.
    FALTA: oírlo; ver si en la caja aguanta.
+13. **La matriz de modulación** — HECHO (2026-11-30; JP: «8» rutas, «matriz» en tabla, «sí, tengamos
+   todo eso» de fuentes, y si la caja no manda la rueda o el aftertouch «hay que crearla»). Ocho rutas,
+   cada una con cuatro parámetros automatizables: fuente (`m1f`), destino (`m1d`), capa (`m1k`: todas, 1,
+   2 o 3) y cantidad (`m1c`, −100…100 %). Fuentes: vaivén 1 y 2 (aunque su profundidad esté en 0),
+   envolventes de volumen, filtro y altura de la capa, intensidad, tecla (−1 a 1, Do 4 al centro),
+   azar por nota (semilla propia), rueda de modulación (CC 1) y aftertouch (del canal o de la nota, el
+   mayor). Destinos, con lo que hace el 100 %: altura ±12 st, volumen (×0 a ×2), paneo, corte ±6 oct,
+   resonancia ±100, sync ±8, posición de la onda (la fila entera), apertura del unísono ±100 ct, ancho
+   de pulso ±45 %, y la velocidad de cada vaivén (hasta tres octavas; solo la mueven el otro vaivén, la
+   rueda y el aftertouch del canal, porque los vaivenes son de todo el instrumento). Se recalcula cada
+   16 muestras, como el filtro. Los vaivenes conservan su destino propio. Carpeta «Matriz» de la
+   carátula. 32 parámetros más; 265 en total. Preset de fábrica: «Pulso vivo». Sin rutas suena idéntico.
+   NO HECHO: las macros (JP pidió que se las describan antes de decidir).
+   PENDIENTE EN PIZARRITA: revisar si la caja de ritmos manda la rueda (CC 1) y el aftertouch a sus
+   instrumentos y, si no, crearlo (JP). FALTA: oírla.
 
 ## Presets (2026-11-26)
 

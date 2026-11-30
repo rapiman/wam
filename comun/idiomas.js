@@ -67,6 +67,47 @@ const TEXTOS = {
   'Apertura estéreo del unísono': ['Unison stereo spread', 'Abertura estéreo do uníssono', 'Largeur stéréo de l’unisson', 'Unisonoaren estereo-zabalera', 'Стереоширина унисона', 'ユニゾンのステレオ幅', '유니즌 스테레오 폭', '齐奏立体声宽度', 'ความกว้างสเตอริโอของยูนิซัน'],
   Estéreo: ['Stereo', 'Estéreo', 'Stéréo', 'Estereoa', 'Стерео', 'ステレオ', '스테레오', '立体声', 'สเตอริโอ'],
   'Sierra ancha': ['Wide saw', 'Serra larga', 'Scie large', 'Zerra zabala', 'Широкая пила', 'ワイドソウ', '와이드 톱니파', '宽锯齿波', 'คลื่นฟันเลื่อยกว้าง'],
+  // --- la matriz de Wirwir (2026-11-30)
+  Matriz: ['Matrix', 'Matriz', 'Matrice', 'Matrizea', 'Матрица', 'マトリクス', '매트릭스', '矩阵', 'เมทริกซ์'],
+  Ruta: ['Route', 'Rota', 'Route', 'Bidea', 'Маршрут', 'ルート', '경로', '路由', 'เส้นทาง'],
+  fuente: ['source', 'fonte', 'source', 'iturria', 'источник', 'ソース', '소스', '源', 'แหล่ง'],
+  destino: ['destination', 'destino', 'destination', 'helmuga', 'назначение', '行き先', '대상', '目标', 'ปลายทาง'],
+  capa: ['layer', 'camada', 'couche', 'geruza', 'слой', 'レイヤー', '레이어', '层', 'เลเยอร์'],
+  cantidad: ['amount', 'quantidade', 'quantité', 'kopurua', 'величина', '量', '양', '量', 'ปริมาณ'],
+  Cantidad: ['Amount', 'Quantidade', 'Quantité', 'Kopurua', 'Величина', '量', '양', '量', 'ปริมาณ'],
+  Todas: ['All', 'Todas', 'Toutes', 'Guztiak', 'Все', 'すべて', '모두', '全部', 'ทั้งหมด'],
+  Ninguna: ['None', 'Nenhuma', 'Aucune', 'Bat ere ez', 'Нет', 'なし', '없음', '无', 'ไม่มี'],
+  'Envolvente de volumen': ['Volume envelope', 'Envolvente de volume', 'Enveloppe de volume', 'Bolumen-inguratzailea', 'Огибающая громкости', '音量エンベロープ', '볼륨 엔벨로프', '音量包络', 'เอนเวโลประดับเสียง'],
+  'Envolvente de filtro': ['Filter envelope', 'Envolvente do filtro', 'Enveloppe du filtre', 'Iragazki-inguratzailea', 'Огибающая фильтра', 'フィルターエンベロープ', '필터 엔벨로프', '滤波器包络', 'เอนเวโลปฟิลเตอร์'],
+  'Envolvente de altura': ['Pitch envelope', 'Envolvente de altura', 'Enveloppe de hauteur', 'Tonu-inguratzailea', 'Огибающая высоты', 'ピッチエンベロープ', '피치 엔벨로프', '音高包络', 'เอนเวโลปของระดับเสียง'],
+  'Azar por nota': ['Random per note', 'Aleatório por nota', 'Aléatoire par note', 'Ausazkoa notako', 'Случайное на ноту', 'ノートごとのランダム', '노트별 랜덤', '每音符随机', 'สุ่มต่อโน้ต'],
+  'Rueda de modulación': ['Mod wheel', 'Roda de modulação', 'Molette de modulation', 'Modulazio-gurpila', 'Колесо модуляции', 'モジュレーションホイール', '모듈레이션 휠', '调制轮', 'วงล้อมอดูเลชัน'],
+  Aftertouch: ['Aftertouch', 'Aftertouch', 'Aftertouch', 'Aftertouch-a', 'Афтертач', 'アフタータッチ', '애프터터치', '触后', 'อาฟเตอร์ทัช'],
+  'Apertura del unísono': ['Unison spread', 'Abertura do uníssono', 'Écart de l’unisson', 'Unisonoaren zabalera', 'Разброс унисона', 'ユニゾンの幅', '유니즌 폭', '齐奏宽度', 'ช่วงยูนิซัน'],
+  'Ancho de pulso': ['Pulse width', 'Largura de pulso', 'Largeur d’impulsion', 'Pultsu-zabalera', 'Ширина импульса', 'パルス幅', '펄스 폭', '脉冲宽度', 'ความกว้างพัลส์'],
+  'Cada ruta lleva una fuente a un destino, en una capa o en las tres; la cantidad puede ser negativa': [
+    'Each route sends a source to a destination, on one layer or all three; the amount can be negative',
+    'Cada rota leva uma fonte a um destino, numa camada ou nas três; a quantidade pode ser negativa',
+    'Chaque route envoie une source vers une destination, sur une couche ou les trois ; la quantité peut être négative',
+    'Bide bakoitzak iturri bat helmuga batera eramaten du, geruza batean edo hiruretan; kopurua negatiboa izan daiteke',
+    'Каждый маршрут направляет источник к назначению, на один слой или на все три; величина может быть отрицательной',
+    '各ルートはソースを行き先へ送ります（1つのレイヤーか3つ全部）。量はマイナスにもできます',
+    '각 경로는 소스를 대상으로 보냅니다(레이어 하나 또는 세 개 모두). 양은 음수도 됩니다',
+    '每条路由把一个源送到一个目标，作用于一层或全部三层；量可以为负',
+    'แต่ละเส้นทางส่งแหล่งไปยังปลายทาง ในเลเยอร์เดียวหรือทั้งสาม ปริมาณติดลบได้',
+  ],
+  'La velocidad de los vaivenes solo la mueven el otro vaivén, la rueda y el aftertouch del canal': [
+    'LFO speed is only moved by the other LFO, the mod wheel and channel aftertouch',
+    'A velocidade dos LFOs só é movida pelo outro LFO, pela roda e pelo aftertouch do canal',
+    'La vitesse des LFO n’est modulée que par l’autre LFO, la molette et l’aftertouch du canal',
+    'LFOen abiadura beste LFOak, gurpilak eta kanaleko aftertouch-ak bakarrik mugitzen dute',
+    'Скорость LFO меняют только другой LFO, колесо и афтертач канала',
+    'LFOの速さを動かせるのは、もう一方のLFO、ホイール、チャンネルのアフタータッチだけです',
+    'LFO 속도는 다른 LFO, 휠, 채널 애프터터치만 움직입니다',
+    'LFO 速度只受另一个 LFO、调制轮和通道触后控制',
+    'ความเร็วของ LFO ปรับได้เฉพาะจาก LFO อีกตัว วงล้อ และอาฟเตอร์ทัชของแชนเนล',
+  ],
+  'Pulso vivo': ['Living pulse', 'Pulso vivo', 'Pouls vivant', 'Pultsu bizia', 'Живой импульс', 'リビングパルス', '살아있는 펄스', '活脉冲', 'พัลส์มีชีวิต'],
   'Paseo de ondas': ['Wave walk', 'Passeio de ondas', 'Balade d’ondes', 'Uhin-ibilaldia', 'Прогулка по волнам', 'ウェーブウォーク', '웨이브 워크', '波形漫步', 'เดินคลื่น'],
   Guata: ['Belly', 'Barriga', 'Bedaine', 'Sabela', 'Пузо', 'おなか', '배', '肚子', 'พุง'],
   'Arrastrar las barras: cuánto suena cada armónico · dibujar sobre la onda: su forma': [
@@ -382,7 +423,7 @@ export function t(texto, cual = idioma()) {
 export function tEtiqueta(texto, cual = idioma()) {
   if (TEXTOS[texto]) return t(texto, cual);
   // «Banda 3: Q», «Capa 2: Corte», «Capa 1: Tecla en los tiempos del volumen: Ataque»: cada parte
-  const m = /^(Banda|Capa) (\d+)(?:: (.+))?$/.exec(String(texto));
+  const m = /^(Banda|Capa|Ruta) (\d+)(?:: (.+))?$/.exec(String(texto));
   if (!m) return texto;
   const resto = m[3] ? m[3].split(': ').map((x) => t(x, cual)).join(': ') : '';
   return `${t(m[1], cual)} ${m[2]}${resto ? `: ${resto}` : ''}`;

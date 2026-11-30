@@ -110,6 +110,14 @@ export const FABRICA = [
     capa1: { uvo: 7, uaf: 30, uan: 90, vat: 15, vrt: 400, ft: 1, fc: 4500, fr: 10 },
   },
   {
+    // (2026-11-30) la matriz: el vaivén 2 mueve el ancho del pulso, la intensidad abre el filtro y la
+    // rueda lo abre más
+    nombre: 'Pulso vivo',
+    inst: TODO([osc(CUADRADA)]),
+    capa1: { vat: 5, vrt: 250, ft: 1, fc: 900, fr: 20 },
+    general: { l2v: 0.6, l2p: 0, m1f: 2, m1d: 8, m1c: 70, m2f: 6, m2d: 3, m2c: 40, m3f: 9, m3d: 3, m3c: 60 },
+  },
+  {
     nombre: 'Solista cuadrado',
     inst: TODO([osc(CUADRADA)]),
     capa1: { vat: 8, vrt: 150, ft: 1, fc: 3000, fr: 20 },

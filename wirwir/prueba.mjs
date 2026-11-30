@@ -555,4 +555,102 @@ function dB24() {
   a.ver('en una capa de audio el unísono no hace nada', sinU.every((y, i) => y === conU[i]) ? 1 : 0, 1, 0);
 }
 
+// 2026-11-30: LA MATRIZ DE MODULACIÓN: ocho rutas, cada una con fuente, destino, capa y cantidad
+{
+  const zs = (capas) => [{ baja: 0, alta: 127, raiz: 60, capas }];
+  const seno = { osc: { forma: 0, ancho: 50 } };
+  const P0 = (c) => porDefecto(N, { c1vvs: 0, c2vvs: 0, c1vat: 0.5, c2vat: 0.5, ...c });
+  // un sonido nuevo; `antes` le hace algo (la rueda, el aftertouch) antes de tocar
+  const tocaM = (capas, c, nota = 69, seg = 0.5, antes) => {
+    const s = nuevo(zs(capas), []);
+    if (antes) antes(s);
+    return correr(s, seg, [[0, 'on', nota]], P0(c));
+  };
+  const render = (s, seg, p) => {
+    const L = new Float32Array(Math.round(seg * FM));
+    const R = new Float32Array(L.length);
+    for (let i = 0; i < L.length; i += 128) s.procesar(L, R, i, Math.min(L.length, i + 128), p);
+    return { L, R };
+  };
+  const cuanto = (x, hz, s0, s1) => {
+    let re = 0, im = 0;
+    const [i0, i1] = tramo(s0, s1);
+    for (let i = i0; i < i1; i++) {
+      const w = (2 * Math.PI * hz * i) / FM;
+      re += x[i] * Math.cos(w);
+      im += x[i] * Math.sin(w);
+    }
+    return (2 * Math.hypot(re, im)) / (i1 - i0);
+  };
+  const igual = (a, b) => a.L.every((y, i) => y === b.L[i]) && a.R.every((y, i) => y === b.R[i]);
+  const sin = tocaM([seno], {});
+  a.ver('rutas sin cantidad o sin fuente: suena igual que sin matriz', igual(sin, tocaM([seno], { m1f: 7, m1d: 0, m1c: 0, m2f: 0, m2d: 0, m2c: 100 })) ? 1 : 0, 1, 0);
+  a.ver('la tecla a la altura: el La 4 sube 1,8 semitonos (Hz)', frecuencia(tocaM([seno], { m1f: 7, m1d: 0, m1c: 100 }).L, ...tramo(0.1, 0.5)), 440 * Math.pow(2, 1.8 / 12), 3);
+  a.ver('el aftertouch del canal a la altura: una octava (Hz)', frecuencia(tocaM([seno], { m1f: 10, m1d: 0, m1c: 100 }, 69, 0.5, (s) => s.presion(127)).L, ...tramo(0.1, 0.5)), 880, 5);
+  {
+    const p = P0({ m1f: 10, m1d: 0, m1c: 100 });
+    const s1 = nuevo(zs([seno]), []);
+    s1.notaOn(69, 127, p);
+    s1.presion(127, 70);
+    const s2 = nuevo(zs([seno]), []);
+    s2.notaOn(69, 127, p);
+    s2.presion(127, 69);
+    a.ver('el aftertouch de otra nota no la mueve (Hz)', frecuencia(render(s1, 0.5, p).L, ...tramo(0.1, 0.5)), 440, 3);
+    a.ver('… y el de la misma nota sí (Hz)', frecuencia(render(s2, 0.5, p).L, ...tramo(0.1, 0.5)), 880, 5);
+  }
+  const ruedaVol = (x) => tocaM([seno], { m1f: 9, m1d: 1, m1c: -100 }, 69, 0.4, (s) => s.control(1, x)).L;
+  a.menorQue('la rueda al volumen −100 %: arriba, silencio', pico(ruedaVol(127)), 0.002);
+  a.mayorQue('… y abajo suena', pico(ruedaVol(0)), 0.1);
+  // solo la capa elegida: la rueda sube una octava la capa 2
+  const dos = (c, x) => tocaM([seno, seno], c, 57, 0.5, (s) => s.control(1, x)).L;
+  const conCapa2 = dos({ m1f: 9, m1d: 0, m1c: 100, m1k: 2 }, 127);
+  a.mayorQue('ruta a la capa 2: la capa 1 sigue en la nota', cuanto(conCapa2, 220, 0.1, 0.5), 0.05);
+  a.mayorQue('… y la capa 2 sube una octava', cuanto(conCapa2, 440, 0.1, 0.5), 0.05);
+  a.menorQue('… sin la rueda, nada en la octava', cuanto(dos({ m1f: 9, m1d: 0, m1c: 100, m1k: 2 }, 0), 440, 0.1, 0.5), 0.005);
+  // un vaivén con profundidad 0 puede igual mover la matriz: la posición de la onda va y viene
+  const fila = [{ n: 16, arm: [1] }, { n: 16, arm: [0, 1] }];
+  const pas = tocaM([{ osc: { forma: 4, ancho: 50, n: 16, arm: [1], fila, cual: 0 } }], { c1opo: 50, l1p: 0, l1v: 5, m1f: 1, m1d: 6, m1c: 100 }, 57, 0.8).L;
+  const q1 = [0.2, 0.22, 0.24, 0.26, 0.28, 0.3, 0.32, 0.34, 0.36, 0.38].map((t0) => cuanto(pas, 220, t0, t0 + 0.02));
+  a.mayorQue('el vaivén 1 (sin profundidad) a la posición de la onda: la primera onda aparece y desaparece', Math.max(...q1) / (Math.min(...q1) + 1e-6), 3);
+  // el azar por nota: dos veces la misma nota, dos alturas distintas
+  const az = correr(nuevo(zs([seno]), []), 0.8, [[0, 'on', 69], [0.3, 'off', 69], [0.4, 'on', 69]], P0({ c1vrt: 5, m1f: 8, m1d: 0, m1c: 100 })).L;
+  a.mayorQue('el azar por nota a la altura: la misma nota suena distinta dos veces (Hz de diferencia)', Math.abs(frecuencia(az, ...tramo(0.05, 0.28)) - frecuencia(az, ...tramo(0.45, 0.78))), 5);
+  // el ancho del pulso, por la rueda: con la cuadrada al 50 % no hay 2.º armónico; al 95 %, sí
+  const pulso = (x) => tocaM([{ osc: { forma: 3, ancho: 50 } }], { m1f: 9, m1d: 8, m1c: 100 }, 57, 0.5, (s) => s.control(1, x)).L;
+  const p0 = pulso(0);
+  const p1 = pulso(127);
+  a.menorQue('la rueda al ancho del pulso: abajo, casi nada del 2.º armónico', cuanto(p0, 440, 0.1, 0.5) / cuanto(p0, 220, 0.1, 0.5), 0.05);
+  a.mayorQue('… y arriba, el 2.º armónico aparece', cuanto(p1, 440, 0.1, 0.5) / cuanto(p1, 220, 0.1, 0.5), 0.1);
+  // el paneo por la tecla: lo más agudo, a la derecha
+  const pan = tocaM([seno], { m1f: 7, m1d: 2, m1c: 100 }, 120, 0.3);
+  a.menorQue('la tecla al paneo: la nota más aguda queda a la derecha', pico(pan.L) / pico(pan.R), 0.05);
+  // el corte por la rueda: una sierra en un pasa bajos de 300 Hz se abre
+  const corte = (x) => tocaM([{ osc: { forma: 2, ancho: 50 } }], { c1ft: 1, c1fc: 300, c1fr: 0, m1f: 9, m1d: 3, m1c: 100 }, 57, 0.5, (s) => s.control(1, x)).L;
+  a.mayorQue('la rueda al corte: se abre el filtro (el 8.º armónico, arriba contra abajo)', cuanto(corte(127), 1760, 0.1, 0.5) / (cuanto(corte(0), 1760, 0.1, 0.5) + 1e-6), 5);
+  // la velocidad del vaivén 1, por la rueda: con la rueda abajo, igual que sin ruta; arriba, ocho veces más rápido
+  const vel = (c, x) => tocaM([seno], { l1d: 1, l1p: 100, l1v: 1, l1f: 0, ...c }, 57, 1.2, (s) => s.control(1, x)).L;
+  const vueltas = (x) => {
+    const win = 480;
+    const rms = [];
+    for (let i = Math.round(0.1 * FM); i + win < x.length; i += win) {
+      let e = 0;
+      for (let k = 0; k < win; k++) e += x[i + k] * x[i + k];
+      rms.push(Math.sqrt(e / win));
+    }
+    const m = rms.reduce((s, y) => s + y, 0) / rms.length;
+    let c = 0;
+    for (let k = 1; k < rms.length; k++) if (rms[k - 1] < m !== rms[k] < m) c++;
+    return c / 2;
+  };
+  const velSin = vel({}, 0);
+  a.ver('la rueda abajo a la velocidad del vaivén: igual que sin ruta', vel({ m1f: 9, m1d: 9, m1c: 100 }, 0).every((y, i) => y === velSin[i]) ? 1 : 0, 1, 0);
+  a.menorQue('… el vaivén a 1 Hz da una vuelta en un segundo', vueltas(vel({ m1f: 9, m1d: 9, m1c: 100 }, 0)), 2.5);
+  a.mayorQue('… y con la rueda arriba, unas ocho', vueltas(vel({ m1f: 9, m1d: 9, m1c: 100 }, 127)), 6);
+  // todo junto: ocho rutas a la vez, sin caerse
+  const todas = {};
+  for (let r = 1; r <= 8; r++) Object.assign(todas, { [`m${r}f`]: r + 2, [`m${r}d`]: r - 1, [`m${r}c`]: r % 2 ? 80 : -60 });
+  const junto = tocaM([{ osc: { forma: 4, n: 16, arm: [1], fila, cual: 0 } }, { osc: { forma: 3, ancho: 30 } }], { ...todas, c1ft: 1, c1fc: 2000, c2uvo: 4, c1osy: 2 }, 60, 0.6, (s) => { s.control(1, 90); s.presion(70); });
+  a.ver('ocho rutas a la vez: suena sin caerse ni dispararse', [...junto.L, ...junto.R].every((y) => Number.isFinite(y) && Math.abs(y) < 1.5) && pico(junto.L) > 0.02 ? 1 : 0, 1, 0);
+}
+
 a.cerrar();

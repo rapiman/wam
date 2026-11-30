@@ -76,6 +76,16 @@ export function nucleoWirwir(oscilador) {
   const TIPOS_FILTRO = ['Apagado', 'Pasa bajos', 'Pasa altos', 'Pasa banda'];
   const FORMAS = ['Seno', 'Triángulo', 'Cuadrada', 'Sierra', 'Azar'];
   const DESTINOS = ['Altura', 'Volumen', 'Filtro', 'Distorsión', 'Paneo', 'Sync', 'Onda'];
+  // LA MATRIZ DE MODULACIÓN (2026-11-30, JP: «8», «matriz», con rueda y aftertouch): ocho rutas,
+  // cada una lleva una fuente a un destino, en una capa o en las tres, con una cantidad de −100 a
+  // 100 %. Las fuentes de una nota (envolventes, intensidad, tecla, azar, aftertouch de la nota) se
+  // leen por voz y por capa; los vaivenes, la rueda y el aftertouch del canal son de todo el
+  // instrumento. La velocidad de los vaivenes, que es de todo el instrumento, solo la mueven estos
+  // últimos. Los vaivenes siguen teniendo su destino propio: la matriz se suma.
+  const FUENTES_M = ['Ninguna', 'Vaivén 1', 'Vaivén 2', 'Envolvente de volumen', 'Envolvente de filtro', 'Envolvente de altura', 'Intensidad', 'Tecla', 'Azar por nota', 'Rueda de modulación', 'Aftertouch'];
+  const DESTINOS_M = ['Altura', 'Volumen', 'Paneo', 'Corte', 'Resonancia', 'Sync', 'Posición de la onda', 'Apertura del unísono', 'Ancho de pulso', 'Velocidad del vaivén 1', 'Velocidad del vaivén 2'];
+  const CAPAS_M = ['Todas', '1', '2', '3'];
+  const RUTAS = 8;
   const POLARIDAD = ['+', 'x', '−'];
   const CUERPOS = ['Madera', 'Campana', 'Caja'];
   const TRAMOS = [
@@ -91,6 +101,12 @@ export function nucleoWirwir(oscilador) {
     { id: `l${k}v`, nombre: `Velocidad del vaivén ${k}`, corto: 'Velocidad', grupo: `v${k}`, min: 0.05, max: 30, defecto: 2, unidad: 'Hz', paso: 0.01, dec: 2, log: true },
     { id: `l${k}p`, nombre: `Profundidad del vaivén ${k}`, corto: 'Profundidad', grupo: `v${k}`, min: 0, max: 100, defecto: 0, unidad: '%', paso: 1 },
     { id: `l${k}d`, nombre: `Destino del vaivén ${k}`, corto: 'Destino', grupo: `v${k}`, tipo: 'choice', opciones: DESTINOS, defecto: k === 1 ? 0 : 2, min: 0, max: DESTINOS.length - 1 },
+  ];
+  const ruta = (r) => [
+    { id: `m${r}f`, nombre: `Ruta ${r}: fuente`, corto: 'Fuente', grupo: `m${r}`, tipo: 'choice', opciones: FUENTES_M, defecto: 0, min: 0, max: FUENTES_M.length - 1 },
+    { id: `m${r}d`, nombre: `Ruta ${r}: destino`, corto: 'Destino', grupo: `m${r}`, tipo: 'choice', opciones: DESTINOS_M, defecto: 0, min: 0, max: DESTINOS_M.length - 1 },
+    { id: `m${r}k`, nombre: `Ruta ${r}: capa`, corto: 'Capa', grupo: `m${r}`, tipo: 'choice', opciones: CAPAS_M, defecto: 0, min: 0, max: CAPAS_M.length - 1 },
+    { id: `m${r}c`, nombre: `Ruta ${r}: cantidad`, corto: 'Cantidad', grupo: `m${r}`, min: -100, max: 100, defecto: 0, unidad: '%', paso: 1 },
   ];
   const tiempo = (defecto) => ({ min: 0.5, max: 10000, defecto, unidad: 'ms', paso: 0.1, dec: 1, log: true });
   const nivel = (defecto, bipolar) => ({ min: bipolar ? -100 : 0, max: 100, defecto, unidad: '%', paso: 1 });
@@ -206,6 +222,7 @@ export function nucleoWirwir(oscilador) {
     { id: 'subForma', nombre: 'Forma del sub', corto: 'Forma', grupo: 'color', tipo: 'choice', opciones: ['Seno', 'Cuadrada'], defecto: 0, min: 0, max: 1 },
     ...vaiven(1),
     ...vaiven(2),
+    ...Array.from({ length: RUTAS }, (_, i) => ruta(i + 1)).flat(),
     ...capa(1),
     ...capa(2),
     ...capa(3),
@@ -248,6 +265,19 @@ export function nucleoWirwir(oscilador) {
     let mPan = new Float32Array(128);
     let mSyn = new Float32Array(128);
     let mOnd = new Float32Array(128);
+    // la matriz: lo que dice cada vaivén en cada muestra (si una ruta lo usa), la rueda, el
+    // aftertouch del canal y el azar de cada nota (con su propia semilla, para no correr la del
+    // ruido y la del vaivén al azar)
+    let mV1 = new Float32Array(128);
+    let mV2 = new Float32Array(128);
+    let rueda = 0;
+    let presionCanal = 0;
+    let semillaN = 33333;
+    const azarN = () => {
+      semillaN = (semillaN * 1664525 + 1013904223) >>> 0;
+      return semillaN / 2147483648 - 1;
+    };
+    const IDS_M = Array.from({ length: RUTAS }, (_, i) => ['f', 'd', 'k', 'c'].map((x) => `m${i + 1}${x}`));
 
     // `tajada`: el número de tajada que toca (en una zona de tajadas), o −1. `nota`: con una
     // versión propia de esa nota (`var[nota]`, la que estira el nodo para que el largo no cambie
@@ -269,6 +299,8 @@ export function nucleoWirwir(oscilador) {
           tab2: null,
           mz: 0,
           ancho: Math.max(0.05, Math.min(0.95, (Number(c.osc.ancho) || 50) / 100)),
+          // (el ancho elegido; el de cada momento lo puede mover la matriz)
+          ancho0: Math.max(0.05, Math.min(0.95, (Number(c.osc.ancho) || 50) / 100)),
           gL: 0.5 * dB(Number(c.gan) || 0) * Math.cos(ang),
           gR: 0.5 * dB(Number(c.gan) || 0) * Math.sin(ang),
           afinar: Number(c.afinar) || 0,
@@ -486,6 +518,10 @@ export function nucleoWirwir(oscilador) {
           uGL: new Float32Array(UNI),
           uGR: new Float32Array(UNI),
           uS: 1,
+          // el paneo que le da la matriz a la capa
+          mpOn: false,
+          mpL: 1,
+          mpR: 1,
         });
       });
       if (!capas.length) return;
@@ -511,6 +547,11 @@ export function nucleoWirwir(oscilador) {
         ahogoN: 1,
         orden: orden++,
         subFase: 0,
+        // para la matriz: la tecla de −1 a 1 (Do 4 al centro, cinco octavas a cada lado), el azar de la
+        // nota y su aftertouch
+        tecM: Math.max(-1, Math.min(1, (nota - 60) / 60)),
+        azar: azarN(),
+        presion: 0,
       });
     }
 
@@ -636,6 +677,8 @@ export function nucleoWirwir(oscilador) {
         mPan = new Float32Array(n);
         mSyn = new Float32Array(n);
         mOnd = new Float32Array(n);
+        mV1 = new Float32Array(n);
+        mV2 = new Float32Array(n);
       }
       const vol = dB(val(p, 'vol', 0));
       const afinar = val(p, 'afinar', 0);
@@ -645,6 +688,28 @@ export function nucleoWirwir(oscilador) {
       const sub = (Math.max(0, val(p, 'sub', 0)) / 100) * 0.6;
       const subOct = Math.round(val(p, 'subOct', 0)) === 1 ? 2 : 1;
       const subCuadrada = Math.round(val(p, 'subForma', 0)) === 1;
+
+      // --- la matriz: las rutas que suenan (con fuente y cantidad), leídas una vez por bloque
+      const rutas = [];
+      const lfoUsado = [false, false];
+      for (const [iF, iD, iK, iC] of IDS_M) {
+        const f = Math.round(val(p, iF, 0));
+        const cant = val(p, iC, 0) / 100;
+        const de = Math.round(val(p, iD, 0));
+        if (f <= 0 || f >= FUENTES_M.length || !cant || de < 0 || de >= DESTINOS_M.length) continue;
+        rutas.push({ f, d: de, k: Math.round(val(p, iK, 0)), c: cant });
+        if (f === 1) lfoUsado[0] = true;
+        if (f === 2) lfoUsado[1] = true;
+      }
+      const hayRutas = rutas.length > 0;
+      // la velocidad de los vaivenes: la mueven el otro vaivén, la rueda y el aftertouch del canal,
+      // con lo que valen al comenzar el bloque (hasta tres octavas más rápido o más lento)
+      const porRitmo = [1, 1];
+      for (const ru of rutas) {
+        if (ru.d < 9) continue;
+        const x = ru.f === 1 || ru.f === 2 ? forma(Math.round(val(p, `l${ru.f}f`, 0)), lfo[ru.f - 1].fase, lfo[ru.f - 1]) : ru.f === 9 ? rueda : ru.f === 10 ? presionCanal : null;
+        if (x !== null) porRitmo[ru.d - 9] *= Math.pow(2, ru.c * x * 3);
+      }
 
       // --- los vaivenes: la altura vale para todo el bloque; lo demás, muestra por muestra
       let altSt = 0;
@@ -659,17 +724,19 @@ export function nucleoWirwir(oscilador) {
         const pre = `l${k + 1}`;
         const prof = Math.max(0, Math.min(100, val(p, `${pre}p`, 0))) / 100;
         const l = lfo[k];
-        const ritmo = Math.max(0, val(p, `${pre}v`, 2)) / fm;
-        if (prof <= 0) {
+        const ritmo = (Math.max(0, val(p, `${pre}v`, 2)) * porRitmo[k]) / fm;
+        if (prof <= 0 && !lfoUsado[k]) {
           l.fase = (l.fase + ritmo * n) % 1;
           continue;
         }
         const fo = Math.round(val(p, `${pre}f`, 0));
         const de = Math.round(val(p, `${pre}d`, 0));
         if (de === 0) altSt += forma(fo, l.fase, l) * 12 * prof * prof;
-        if (de === 4) hayPan = true;
+        if (de === 4 && prof > 0) hayPan = true;
+        const mV = lfoUsado[k] ? (k === 0 ? mV1 : mV2) : null;
         for (let i = 0; i < n; i++) {
           const x = forma(fo, l.fase, l);
+          if (mV) mV[i] = x;
           if (de === 1) mVol[i] *= 1 - (prof * (1 - x)) / 2;
           else if (de === 2) mFil[i] += x * prof * 4;
           else if (de === 3) mDis[i] += x * prof * 24;
@@ -730,21 +797,56 @@ export function nucleoWirwir(oscilador) {
               cap.cuenta = CADA - 1;
               // las envolventes, de a CADA muestras; el volumen llega a lo nuevo en línea recta
               const meta = paso(cap.eV, d.vol, CADA);
-              cap.dlv = (meta - cap.lv) / CADA;
               const lf = paso(cap.eF, d.fil, CADA);
               const lp = paso(cap.eP, d.alt, CADA);
+              // la matriz: lo que le suman a esta capa las rutas que le tocan
+              let rAlt = 0;
+              let rGan = 1;
+              let rPan = 0;
+              let rCor = 0;
+              let rRes = 0;
+              let rSyn = 0;
+              let rPos = 0;
+              let rUni = 0;
+              let rAnc = 0;
+              if (hayRutas) {
+                for (let w = 0; w < rutas.length; w++) {
+                  const ru = rutas[w];
+                  if (ru.d >= 9 || (ru.k && ru.k !== cap.k)) continue;
+                  const f = ru.f;
+                  const x = f === 1 ? mV1[j] : f === 2 ? mV2[j] : f === 3 ? meta : f === 4 ? lf : f === 5 ? lp : f === 6 ? v.vel / 127 : f === 7 ? v.tecM : f === 8 ? v.azar : f === 9 ? rueda : Math.max(presionCanal, v.presion);
+                  const a = ru.c * x;
+                  if (ru.d === 0) rAlt += a * 12;
+                  else if (ru.d === 1) rGan += a;
+                  else if (ru.d === 2) rPan += a;
+                  else if (ru.d === 3) rCor += a * 6;
+                  else if (ru.d === 4) rRes += a * 100;
+                  else if (ru.d === 5) rSyn += a * 8;
+                  else if (ru.d === 6) rPos += a;
+                  else if (ru.d === 7) rUni += a * 100;
+                  else rAnc += a * 0.45;
+                }
+              }
+              if (rPan !== 0) {
+                const a = ((Math.max(-1, Math.min(1, rPan)) + 1) * Math.PI) / 4;
+                cap.mpL = Math.cos(a) * Math.SQRT2;
+                cap.mpR = Math.sin(a) * Math.SQRT2;
+                cap.mpOn = true;
+              } else cap.mpOn = false;
+              cap.dlv = ((hayRutas ? meta * Math.max(0, rGan) : meta) - cap.lv) / CADA;
               // la envolvente de volumen llegó al final (o a un sostenido en cero): la capa calla
               // cuando el volumen termina de llegar
               if (cap.eV.fase === 5 || (cap.eV.fase === 3 && d.vol.L[3] <= 0)) cap.fin = true;
               else if (cap.fin) cap.fin = false;
               // la altura: la de la nota, la afinación, el vaivén y la envolvente de altura
-              const st = afinar + altSt + d.afi + d.alt.int * lp;
+              const st = afinar + altSt + d.afi + d.alt.int * lp + rAlt;
               if (c.osc) {
                 const f = (440 * Math.pow(2, (v.nota - 69 + c.afinar + st) / 12)) / fm;
                 cap.r[0] = cap.r[1] = cap.r[2] = f;
+                if (rAnc !== 0 || c.ancho !== c.ancho0) c.ancho = Math.max(0.05, Math.min(0.95, c.ancho0 + rAnc));
                 cap.fN = f * fm;
                 // el sync: cuántas veces más rápido va por dentro (con su vaivén y la envolvente de altura)
-                const sy = Math.max(1, Math.min(16, d.g.osy + d.g.ose * lp + mSyn[j]));
+                const sy = Math.max(1, Math.min(16, d.g.osy + d.g.ose * lp + mSyn[j] + rSyn));
                 cap.sy = sy > 1.0005 ? sy : 1;
                 // el unísono: la razón de afinación y el paso por cada oreja de cada voz, repartidas
                 // parejas de un lado al otro (la del medio, si la hay, queda al centro y afinada)
@@ -752,7 +854,7 @@ export function nucleoWirwir(oscilador) {
                 cap.uN = uN;
                 let alto = dB2;
                 if (uN > 1) {
-                  const ab = Math.max(0, d.g.uaf) / 2400;
+                  const ab = Math.max(0, d.g.uaf + rUni) / 2400;
                   const es = Math.max(0, Math.min(100, d.g.uan)) / 100;
                   for (let u = 0; u < uN; u++) {
                     const o = (2 * u) / (uN - 1) - 1;
@@ -768,7 +870,7 @@ export function nucleoWirwir(oscilador) {
                   // la fila de ondas: entre cuáles dos va la posición (su perilla, la envolvente
                   // de altura y el vaivén) y cuánto hay de la segunda
                   const W = c.fila.length - 1;
-                  const po = Math.max(0, Math.min(1, d.g.opo / 100 + (d.g.ope / 100) * lp + mOnd[j])) * W;
+                  const po = Math.max(0, Math.min(1, d.g.opo / 100 + (d.g.ope / 100) * lp + mOnd[j] + rPos)) * W;
                   const i0 = Math.min(W - 1, Math.floor(po));
                   c.tab = tablaPara(c.fila[i0], f * alto * cap.sy);
                   c.tab2 = tablaPara(c.fila[i0 + 1], f * alto * cap.sy);
@@ -783,9 +885,9 @@ export function nucleoWirwir(oscilador) {
                 cap.fN = 440 * Math.pow(2, (v.nota - 69 + c.afinar + st) / 12);
               }
               if (d.ftipo > 0) {
-                const f = Math.min(0.45 * fm, Math.max(20, d.corte * Math.pow(2, d.fil.int * lf + mFil[j])));
+                const f = Math.min(0.45 * fm, Math.max(20, d.corte * Math.pow(2, d.fil.int * lf + mFil[j] + rCor)));
                 cap.fG = Math.tan((Math.PI * f) / fm);
-                cap.fK = d.fK;
+                cap.fK = rRes !== 0 ? 1 / (0.5 * Math.pow(40, Math.max(0, Math.min(100, d.g.fr + rRes)) / 100)) : d.fK;
               }
             }
             let xL = 0;
@@ -896,6 +998,10 @@ export function nucleoWirwir(oscilador) {
                 else xR = y;
               }
             }
+            if (cap.mpOn) {
+              xL *= cap.mpL;
+              xR *= cap.mpR;
+            }
             cap.lv += cap.dlv;
             const gc = cap.lv * d.gan;
             oL += xL * gc;
@@ -950,8 +1056,18 @@ export function nucleoWirwir(oscilador) {
       callar,
       procesar,
       cuantasVoces: () => voces.length,
+      // la rueda de modulación (CC 1), para la matriz
+      control(cc, valor) {
+        if (cc === 1) rueda = Math.max(0, Math.min(1, (Number(valor) || 0) / 127));
+      },
+      // el aftertouch: sin nota, el del canal; con nota, el de las voces de esa nota
+      presion(valor, nota) {
+        const x = Math.max(0, Math.min(1, (Number(valor) || 0) / 127));
+        if (nota === undefined || nota === null) presionCanal = x;
+        else for (const v of voces) if (v.nota === nota) v.presion = x;
+      },
     };
   }
 
-  return { PARAMS, TIPOS_FILTRO, FORMAS, DESTINOS, POLARIDAD, crear, cicloDibujado, armonicosDeCiclo, armonicosDeOsc };
+  return { PARAMS, TIPOS_FILTRO, FORMAS, DESTINOS, FUENTES_M, DESTINOS_M, RUTAS, POLARIDAD, crear, cicloDibujado, armonicosDeCiclo, armonicosDeOsc };
 }
