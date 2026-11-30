@@ -10,11 +10,12 @@ import { v, coloresDe, numero, el, lienzo, perilla, casilla, interruptor, elegid
 import { t } from '../comun/idiomas.js';
 import { nucleoWirwir } from './nucleo.js';
 import { osciladorWirwir } from './oscilador.js';
+import { filtroZWirwir } from './filtroz.js';
 import { parejos } from './tajadas.js';
 import { crearMoldeado } from './moldear.js';
 import { FABRICA, estadoDeFabrica, empaquetar, desempaquetar, sinDireccion, empaquetarOnda, desempaquetarOnda, EN_CAJA_ONDA } from './presets.js';
 
-const N = nucleoWirwir(osciladorWirwir);
+const N = nucleoWirwir(osciladorWirwir, filtroZWirwir);
 const NOTA_BAJA = 24; // C1
 const NOTA_ALTA = 108; // C8
 const NOMBRES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -1104,7 +1105,7 @@ export function crearCaratula(nodo) {
   filaCapaFuente.append(titulo(t('Capa')), moldeado.crearGrupo(['niv', 'afi', 'ret', 'osy', 'ose']), titulo(`${t('Capa')}: ${t('Onda')}`), moldeado.crearGrupo(['opo', 'ope']), titulo(`${t('Capa')}: ${t('Unísono')}`), moldeado.crearGrupo(['uvo', 'uaf', 'uan']));
   const ayuda = el('div', `padding:6px 10px 0;color:${v('tinta2')};font-size:11px;`, t('Clic en el teclado: elegir la zona · arrastrar las marcas: dónde parte, el loop y el fin'));
   const CARPETAS = [
-    ['facil', 'Fácil', () => [marco(hojas.general, titulo(t('Filtro')), moldeado.crearGrupo(['ft', 'fc', 'fr', 'fi']))]],
+    ['facil', 'Fácil', () => [marco(hojas.general, titulo(t('Filtro')), moldeado.crearGrupo(['ft', 'fc', 'fr', 'fi']), titulo(`${t('Filtro')}: ${t('Morph')}`), moldeado.crearGrupo(['zcu', 'zmo', 'ztr']))]],
     ['fuente', 'Fuente', () => [ayuda, marcoTec, filaZona, filaCapas, filaDir, marcoOnda, marcoArm, filaTajadas, filaCapa, filaEstirar, filaCapaFuente]],
     ['filtro', 'Filtro', () => (moldeado.ponerHoja('fil'), [moldeado.el])],
     ['volumen', 'Volumen', () => (moldeado.ponerHoja('vol'), [moldeado.el])],

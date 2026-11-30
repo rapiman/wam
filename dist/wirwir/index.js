@@ -1590,13 +1590,14 @@ function mandarConFunciones(audioWorklet, fn, moduleId, ...cosas) {
 }
 
 // wirwir/nucleo.js
-function nucleoWirwir(oscilador) {
-  const TIPOS_FILTRO = ["Apagado", "Pasa bajos", "Pasa altos", "Pasa banda"];
+function nucleoWirwir(oscilador, filtroZ) {
+  const TIPOS_FILTRO = ["Apagado", "Pasa bajos", "Pasa altos", "Pasa banda", "Morph"];
+  const Z = filtroZ();
   const FORMAS = ["Seno", "Tri\xE1ngulo", "Cuadrada", "Sierra", "Azar"];
   const DESTINOS = ["Altura", "Volumen", "Filtro", "Distorsi\xF3n", "Paneo", "Sync", "Onda"];
   const FUENTES_M = ["Ninguna", "Vaiv\xE9n 1", "Vaiv\xE9n 2", "Envolvente de volumen", "Envolvente de filtro", "Envolvente de altura", "Intensidad", "Tecla", "Azar por nota", "Rueda de modulaci\xF3n", "Aftertouch", "Macro 1", "Macro 2", "Macro 3", "Macro 4"];
   const MACROS = 4;
-  const DESTINOS_M = ["Altura", "Volumen", "Paneo", "Corte", "Resonancia", "Sync", "Posici\xF3n de la onda", "Apertura del un\xEDsono", "Ancho de pulso", "Velocidad del vaiv\xE9n 1", "Velocidad del vaiv\xE9n 2"];
+  const DESTINOS_M = ["Altura", "Volumen", "Paneo", "Corte", "Resonancia", "Sync", "Posici\xF3n de la onda", "Apertura del un\xEDsono", "Ancho de pulso", "Velocidad del vaiv\xE9n 1", "Velocidad del vaiv\xE9n 2", "Morph del filtro", "Transformaci\xF3n del filtro"];
   const CAPAS_M = ["Todas", "1", "2", "3"];
   const RUTAS = 8;
   const POLARIDAD = ["+", "x", "\u2212"];
@@ -1666,10 +1667,13 @@ function nucleoWirwir(oscilador) {
       ),
       ...P(
         [
-          { id: "ft", nombre: "Tipo de filtro", corto: "Tipo", sub: "capa", tipo: "choice", opciones: TIPOS_FILTRO, defecto: 0, min: 0, max: 3 },
+          { id: "ft", nombre: "Tipo de filtro", corto: "Tipo", sub: "capa", tipo: "choice", opciones: TIPOS_FILTRO, defecto: 0, min: 0, max: TIPOS_FILTRO.length - 1 },
           { id: "fc", nombre: "Corte", sub: "capa", min: 20, max: 2e4, defecto: 2e3, unidad: "Hz", paso: 1, log: true },
           { id: "fr", nombre: "Resonancia", sub: "capa", min: 0, max: 100, defecto: 10, unidad: "%", paso: 1 },
           { id: "fi", nombre: "Intensidad del filtro", corto: "Intensidad", sub: "capa", min: -8, max: 8, defecto: 0, unidad: "oct", paso: 0.05, dec: 2 },
+          { id: "zcu", nombre: "Cubo del filtro", corto: "Cubo", sub: "capa", tipo: "choice", opciones: Z.NOMBRES, defecto: 0, min: 0, max: Z.NOMBRES.length - 1 },
+          { id: "zmo", nombre: "Morph del filtro", corto: "Morph", sub: "capa", min: 0, max: 100, defecto: 0, unidad: "%", paso: 0.1, dec: 1 },
+          { id: "ztr", nombre: "Transformaci\xF3n del filtro", corto: "Transformaci\xF3n", sub: "capa", min: 0, max: 100, defecto: 0, unidad: "%", paso: 0.1, dec: 1 },
           { id: "fl0", nombre: "Nivel inicial del filtro", corto: "Inicio", sub: "env", ...nivel(0, true) },
           { id: "fat", nombre: "Ataque del filtro", corto: "Ataque", sub: "env", ...tiempo(2) },
           { id: "fal", nombre: "Nivel de ataque del filtro", corto: "Cima", sub: "env", ...nivel(100, true) },
@@ -2052,7 +2056,7 @@ function nucleoWirwir(oscilador) {
       if (k === 3) return 2 * ph - 1;
       return l.azar;
     };
-    const CLAVES = ["osy", "ose", "opo", "ope", "uvo", "uaf", "uan", "mhm", "mhi", "mhz", "mrm", "mrf", "mrz", "mcm", "mct", "mcy", "niv", "afi", "vat", "val", "vdt", "vbp", "vst", "vsl", "vrt", "vvs", "vvt", "vkt", "ft", "fc", "fr", "fi", "fl0", "fat", "fal", "fdt", "fbp", "fst", "fsl", "frt", "frl", "fvi", "fvt", "fkc", "fkt", "pi", "pl0", "pat", "pal", "pdt", "prt", "prl", "pvi", "pvt"];
+    const CLAVES = ["osy", "ose", "opo", "ope", "uvo", "uaf", "uan", "zcu", "zmo", "ztr", "mhm", "mhi", "mhz", "mrm", "mrf", "mrz", "mcm", "mct", "mcy", "niv", "afi", "vat", "val", "vdt", "vbp", "vst", "vsl", "vrt", "vvs", "vvt", "vkt", "ft", "fc", "fr", "fi", "fl0", "fat", "fal", "fdt", "fbp", "fst", "fsl", "frt", "frl", "fvi", "fvt", "fkc", "fkt", "pi", "pl0", "pat", "pal", "pdt", "prt", "prl", "pvi", "pvt"];
     for (const pre of ["vvp", "vkp", "fvp", "fkp"]) for (const L of "ADSR") CLAVES.push(pre + L);
     const DEFECTO = {};
     for (const q of PARAMS) if (q.id.startsWith("c1")) DEFECTO[q.id.slice(2)] = q.defecto;
@@ -2172,7 +2176,7 @@ function nucleoWirwir(oscilador) {
       if (hayRutas) for (let k = 0; k < MACROS; k++) mac[k] = Math.max(0, Math.min(100, val(p, IDS_MAC[k], 0))) / 100;
       const porRitmo = [1, 1];
       for (const ru of rutas) {
-        if (ru.d < 9) continue;
+        if (ru.d !== 9 && ru.d !== 10) continue;
         const x = ru.f === 1 || ru.f === 2 ? forma(Math.round(val(p, `l${ru.f}f`, 0)), lfo[ru.f - 1].fase, lfo[ru.f - 1]) : ru.f === 9 ? rueda : ru.f === 10 ? presionCanal : ru.f >= 11 ? mac[ru.f - 11] : null;
         if (x !== null) porRitmo[ru.d - 9] *= Math.pow(2, ru.c * x * 3);
       }
@@ -2269,10 +2273,12 @@ function nucleoWirwir(oscilador) {
               let rPos = 0;
               let rUni = 0;
               let rAnc = 0;
+              let rMo = 0;
+              let rTr = 0;
               if (hayRutas) {
                 for (let w = 0; w < rutas.length; w++) {
                   const ru = rutas[w];
-                  if (ru.d >= 9 || ru.k && ru.k !== cap.k) continue;
+                  if (ru.d === 9 || ru.d === 10 || ru.k && ru.k !== cap.k) continue;
                   const f = ru.f;
                   const x = f === 1 ? mV1[j] : f === 2 ? mV2[j] : f === 3 ? meta : f === 4 ? lf : f === 5 ? lp : f === 6 ? v2.vel / 127 : f === 7 ? v2.tecM : f === 8 ? v2.azar : f === 9 ? rueda : f === 10 ? Math.max(presionCanal, v2.presion) : mac[f - 11];
                   const a = ru.c * x;
@@ -2284,7 +2290,9 @@ function nucleoWirwir(oscilador) {
                   else if (ru.d === 5) rSyn += a * 8;
                   else if (ru.d === 6) rPos += a;
                   else if (ru.d === 7) rUni += a * 100;
-                  else rAnc += a * 0.45;
+                  else if (ru.d === 8) rAnc += a * 0.45;
+                  else if (ru.d === 11) rMo += a;
+                  else rTr += a;
                 }
               }
               if (rPan !== 0) {
@@ -2336,7 +2344,13 @@ function nucleoWirwir(oscilador) {
                 for (let w = 0; w < 3; w++) cap.r[w] = base * (c.alt[w] ? conNota : sinNota);
                 cap.fN = 440 * Math.pow(2, (v2.nota - 69 + c.afinar + st) / 12);
               }
-              if (d.ftipo > 0) {
+              if (d.ftipo === 4) {
+                const sh = d.corte * Math.pow(2, d.fil.int * lf + mFil[j] + rCor) / Z.REF;
+                const qm = Math.pow(2, (Math.max(0, Math.min(100, d.g.fr + rRes)) - 10) / 45);
+                const mo = Math.max(0, Math.min(1, d.g.zmo / 100 + rMo));
+                const tr = Math.max(0, Math.min(1, d.g.ztr / 100 + rTr));
+                Z.coefs(cap.z || (cap.z = Z.nuevo()), Math.round(d.g.zcu), mo, tr, sh, qm, fm);
+              } else if (d.ftipo > 0) {
                 const f = Math.min(0.45 * fm, Math.max(20, d.corte * Math.pow(2, d.fil.int * lf + mFil[j] + rCor)));
                 cap.fG = Math.tan(Math.PI * f / fm);
                 cap.fK = rRes !== 0 ? 1 / (0.5 * Math.pow(40, Math.max(0, Math.min(100, d.g.fr + rRes)) / 100)) : d.fK;
@@ -2428,7 +2442,12 @@ function nucleoWirwir(oscilador) {
                 xR = xR * (1 - k) + cuerpo(m, xR, 1) * k;
               }
             }
-            if (d.ftipo > 0) {
+            if (d.ftipo === 4) {
+              const z = cap.z;
+              Z.pasar2(z, xL, xR);
+              xL = z.oL;
+              xR = z.oR;
+            } else if (d.ftipo > 0) {
               const gg = cap.fG;
               const kk = cap.fK;
               const a1 = 1 / (1 + gg * (gg + kk));
@@ -2514,7 +2533,7 @@ function nucleoWirwir(oscilador) {
       }
     };
   }
-  return { PARAMS, TIPOS_FILTRO, FORMAS, DESTINOS, FUENTES_M, DESTINOS_M, RUTAS, MACROS, POLARIDAD, crear, cicloDibujado, armonicosDeCiclo, armonicosDeOsc };
+  return { PARAMS, TIPOS_FILTRO, CUBOS: Z.NOMBRES, respuestaZ: Z.respuesta, FORMAS, DESTINOS, FUENTES_M, DESTINOS_M, RUTAS, MACROS, POLARIDAD, crear, cicloDibujado, armonicosDeCiclo, armonicosDeOsc };
 }
 
 // wirwir/oscilador.js
@@ -2656,11 +2675,233 @@ function osciladorWirwir() {
   return { TABLA, CUANTOS, MAX_FILA, armonicosDeOsc, tablasDibujadas, filaDeOsc, tablasDeFila, tablaPara, cicloDibujado, armonicosDeCiclo, blep, onda, cruda, oscilar };
 }
 
+// wirwir/filtroz.js
+function filtroZWirwir() {
+  const SECC = 7;
+  const PK = 0;
+  const LP = 1;
+  const HP = 2;
+  const veces = (base, razones, g, q) => razones.map((r, i) => [base * r, Array.isArray(g) ? g[i] : g, q]);
+  const OCT = [1, 2, 4, 8, 16, 32, 64];
+  const CUBOS = [
+    {
+      // A → U con «Morph»; E → I con «Transformación»
+      nombre: "Vocales",
+      t: [HP, PK, PK, PK, PK, PK, LP],
+      gan: -9,
+      e: [
+        [[90, 0, 0.7], [730, 12, 6], [1090, 10, 8], [2440, 8, 10], [3300, 4, 10], [4500, 2, 8], [5500, 0, 0.7]],
+        [[90, 0, 0.7], [300, 12, 5], [870, 9, 8], [2240, 5, 10], [3300, 2, 10], [4500, 0.5, 8], [5500, 0, 0.7]],
+        [[90, 0, 0.7], [530, 12, 6], [1840, 10, 9], [2480, 8, 10], [3300, 4, 10], [4500, 2, 8], [5500, 0, 0.7]],
+        [[90, 0, 0.7], [270, 12, 5], [2290, 10, 10], [3010, 9, 10], [3600, 5, 10], [4500, 2, 8], [5500, 0, 0.7]]
+      ]
+    },
+    {
+      // un pasa bajos que con «Morph» se vuelve pasa banda (el ejemplo del manual del UltraProteus);
+      // «Transformación» le agrega un pico resonante en el corte
+      nombre: "Bajos a banda",
+      t: [HP, HP, LP, LP, PK, PK, PK],
+      gan: -1,
+      e: [
+        [[20, 0, 0.7], [20, 0, 0.7], [700, 0, 0.7], [700, 0, 0.7], [700, 0.5, 1], [2e3, 0.5, 1], [5e3, 0.5, 1]],
+        [[700, 0, 1], [700, 0, 1], [700, 0, 1], [700, 0, 1], [700, 0.5, 1], [2e3, 0.5, 1], [5e3, 0.5, 1]],
+        [[20, 0, 0.7], [20, 0, 0.7], [700, 0, 0.7], [700, 0, 0.7], [700, 12, 8], [2e3, 0.5, 1], [5e3, 0.5, 1]],
+        [[700, 0, 1], [700, 0, 1], [700, 0, 1], [700, 0, 1], [700, 12, 8], [2e3, 0.5, 1], [5e3, 0.5, 1]]
+      ]
+    },
+    {
+      // muescas en octavas que con «Morph» se vuelven picos; «Transformación» las corre media octava
+      nombre: "Peine",
+      t: [PK, PK, PK, PK, PK, PK, PK],
+      gan: -4,
+      e: [veces(110, OCT, -18, 6), veces(110, OCT, 9, 6), veces(110 * Math.SQRT2, OCT, -18, 6), veces(110 * Math.SQRT2, OCT, 9, 6)]
+    },
+    {
+      // siete muescas juntas que con «Morph» se abren en octavas (como un phaser); con
+      // «Transformación» se vuelven picos
+      nombre: "Fase",
+      t: [PK, PK, PK, PK, PK, PK, PK],
+      gan: -2,
+      e: [
+        veces(400, [1, 1.075, 1.15, 1.225, 1.3, 1.375, 1.45], -15, 4),
+        veces(150, OCT.map((x) => Math.min(x, 60)), -15, 3),
+        // (juntos, los siete picos se suman: por eso aquí son chicos)
+        veces(400, [1, 1.075, 1.15, 1.225, 1.3, 1.375, 1.45], 2.5, 4),
+        veces(150, OCT.map((x) => Math.min(x, 60)), 8, 3)
+      ]
+    },
+    {
+      // el cuerpo de un instrumento de madera, de chico a grande con «Morph»; de oscuro a brillante
+      // con «Transformación»
+      nombre: "Madera",
+      t: [PK, PK, PK, PK, PK, PK, LP],
+      gan: -5,
+      e: [
+        [[280, 8, 5], [460, 6, 6], [820, 7, 7], [1400, 5, 8], [2500, 4, 8], [3600, 3, 8], [4e3, 0, 0.7]],
+        [[110, 9, 5], [220, 7, 6], [350, 7, 6], [580, 6, 7], [900, 5, 8], [1600, 4, 8], [4e3, 0, 0.7]],
+        [[280, 8, 5], [460, 6, 6], [820, 7, 7], [1400, 5, 8], [2500, 4, 8], [3600, 3, 8], [12e3, 0, 0.7]],
+        [[110, 9, 5], [220, 7, 6], [350, 7, 6], [580, 6, 7], [900, 5, 8], [1600, 4, 8], [12e3, 0, 0.7]]
+      ]
+    },
+    {
+      // picos que no son armónicos (como los de una campana), de agudo a grave con «Morph»; con
+      // «Transformación» dejan de apagarse y suenan (Q de 4 a 30)
+      nombre: "Metal",
+      t: [PK, PK, PK, PK, PK, PK, PK],
+      gan: -8,
+      e: [
+        veces(400, [1, 2.76, 5.4, 8.93, 13.34, 18.64, 24.8], [10, 9, 8, 7, 6, 5, 4], 4),
+        veces(160, [1, 2.76, 5.4, 8.93, 13.34, 18.64, 24.8], [10, 9, 8, 7, 6, 5, 4], 4),
+        veces(400, [1, 2.76, 5.4, 8.93, 13.34, 18.64, 24.8], [10, 9, 8, 7, 6, 5, 4], 30),
+        veces(160, [1, 2.76, 5.4, 8.93, 13.34, 18.64, 24.8], [10, 9, 8, 7, 6, 5, 4], 30)
+      ]
+    },
+    {
+      // de una banda ancha a la de un teléfono con «Morph»; «Transformación» le agrega lo áspero
+      nombre: "Tel\xE9fono",
+      t: [HP, HP, LP, LP, PK, PK, PK],
+      gan: -4,
+      e: [
+        [[60, 0, 0.7], [60, 0, 0.7], [12e3, 0, 0.7], [12e3, 0, 0.7], [1500, 0.5, 1], [2500, 0.5, 4], [800, 0.5, 2]],
+        [[450, 0, 0.8], [450, 0, 0.8], [3200, 0, 0.8], [3200, 0, 0.8], [1500, 6, 1.2], [2500, 0.5, 4], [800, 0.5, 2]],
+        [[60, 0, 0.7], [60, 0, 0.7], [12e3, 0, 0.7], [12e3, 0, 0.7], [1500, 0.5, 1], [2500, 10, 4], [800, -6, 2]],
+        [[450, 0, 0.8], [450, 0, 0.8], [3200, 0, 0.8], [3200, 0, 0.8], [1500, 6, 1.2], [2500, 10, 4], [800, -6, 2]]
+      ]
+    }
+  ];
+  const NOMBRES2 = CUBOS.map((c) => c.nombre);
+  const ESQ = CUBOS.map((c) => c.e.map((esq) => esq.map(([f, g, q]) => [Math.log(f), g, Math.log(q)])));
+  const REF = 2e3;
+  const nuevo = () => ({ c: new Float64Array(SECC * 5), s: new Float64Array(SECC * 4), pasa: new Uint8Array(SECC), g: 1, oL: 0, oR: 0, cu: -1, mo: NaN, tr: NaN, sh: NaN, qm: NaN });
+  function coefs(z, cu, mo, tr, sh, qm, fm) {
+    cu = Math.max(0, Math.min(CUBOS.length - 1, cu | 0));
+    if (z.cu === cu && z.mo === mo && z.tr === tr && z.sh === sh && z.qm === qm) return;
+    if (z.cu !== cu) z.s.fill(0);
+    z.cu = cu;
+    z.mo = mo;
+    z.tr = tr;
+    z.sh = sh;
+    z.qm = qm;
+    const C = CUBOS[cu];
+    const [E0, E1, E2, E3] = ESQ[cu];
+    const w0 = (1 - mo) * (1 - tr);
+    const w1 = mo * (1 - tr);
+    const w2 = (1 - mo) * tr;
+    const w3 = mo * tr;
+    for (let i = 0; i < SECC; i++) {
+      const lf = w0 * E0[i][0] + w1 * E1[i][0] + w2 * E2[i][0] + w3 * E3[i][0];
+      const g = w0 * E0[i][1] + w1 * E1[i][1] + w2 * E2[i][1] + w3 * E3[i][1];
+      const lq = w0 * E0[i][2] + w1 * E1[i][2] + w2 * E2[i][2] + w3 * E3[i][2];
+      const tipo = C.t[i];
+      const k = i * 5;
+      if (tipo === PK && Math.abs(g) < 0.05) {
+        z.pasa[i] = 1;
+        continue;
+      }
+      z.pasa[i] = 0;
+      const f = Math.max(20, Math.min(0.45 * fm, Math.exp(lf) * sh));
+      const q = Math.max(0.3, Math.min(40, Math.exp(lq) * (tipo === PK ? qm : 1)));
+      const w = 2 * Math.PI * f / fm;
+      const cs = Math.cos(w);
+      const al = Math.sin(w) / (2 * q);
+      let b0, b1, b2, a0, a1, a2;
+      if (tipo === PK) {
+        const A = Math.pow(10, g / 40);
+        b0 = 1 + al * A;
+        b1 = -2 * cs;
+        b2 = 1 - al * A;
+        a0 = 1 + al / A;
+        a1 = -2 * cs;
+        a2 = 1 - al / A;
+      } else if (tipo === LP) {
+        b0 = (1 - cs) / 2;
+        b1 = 1 - cs;
+        b2 = b0;
+        a0 = 1 + al;
+        a1 = -2 * cs;
+        a2 = 1 - al;
+      } else {
+        b0 = (1 + cs) / 2;
+        b1 = -(1 + cs);
+        b2 = b0;
+        a0 = 1 + al;
+        a1 = -2 * cs;
+        a2 = 1 - al;
+      }
+      z.c[k] = b0 / a0;
+      z.c[k + 1] = b1 / a0;
+      z.c[k + 2] = b2 / a0;
+      z.c[k + 3] = a1 / a0;
+      z.c[k + 4] = a2 / a0;
+    }
+    z.g = Math.pow(10, C.gan / 20);
+  }
+  function pasar2(z, xL, xR) {
+    const c = z.c;
+    const s = z.s;
+    const D = 2 * SECC;
+    for (let i = 0; i < SECC; i++) {
+      if (z.pasa[i]) continue;
+      const k = i * 5;
+      const b0 = c[k];
+      const b1 = c[k + 1];
+      const b2 = c[k + 2];
+      const a1 = c[k + 3];
+      const a2 = c[k + 4];
+      const m = i * 2;
+      const yL = b0 * xL + s[m];
+      s[m] = b1 * xL - a1 * yL + s[m + 1];
+      s[m + 1] = b2 * xL - a2 * yL;
+      xL = yL;
+      const n = D + m;
+      const yR = b0 * xR + s[n];
+      s[n] = b1 * xR - a1 * yR + s[n + 1];
+      s[n + 1] = b2 * xR - a2 * yR;
+      xR = yR;
+    }
+    z.oL = xL * z.g;
+    z.oR = xR * z.g;
+  }
+  function pasar(z, x, o) {
+    const c = z.c;
+    const s = z.s;
+    for (let i = 0; i < SECC; i++) {
+      if (z.pasa[i]) continue;
+      const k = i * 5;
+      const m = o * 2 * SECC + i * 2;
+      const y = c[k] * x + s[m];
+      s[m] = c[k + 1] * x - c[k + 3] * y + s[m + 1];
+      s[m + 1] = c[k + 2] * x - c[k + 4] * y;
+      x = y;
+    }
+    return x * z.g;
+  }
+  function respuesta(cu, mo, tr, sh, qm, fm, frecs) {
+    const z = nuevo();
+    coefs(z, cu, mo, tr, sh, qm, fm);
+    return frecs.map((f) => {
+      const w = 2 * Math.PI * f / fm;
+      let mag = 1;
+      for (let i = 0; i < SECC; i++) {
+        if (z.pasa[i]) continue;
+        const [b0, b1, b2, a1, a2] = z.c.slice(i * 5, i * 5 + 5);
+        const nr = b0 + b1 * Math.cos(w) + b2 * Math.cos(2 * w);
+        const ni = -(b1 * Math.sin(w) + b2 * Math.sin(2 * w));
+        const dr = 1 + a1 * Math.cos(w) + a2 * Math.cos(2 * w);
+        const di = -(a1 * Math.sin(w) + a2 * Math.sin(2 * w));
+        mag *= Math.hypot(nr, ni) / Math.hypot(dr, di);
+      }
+      return 20 * Math.log10(mag * z.g + 1e-12);
+    });
+  }
+  return { NOMBRES: NOMBRES2, SECC, REF, nuevo, coefs, pasar, pasar2, respuesta };
+}
+
 // wirwir/procesador.js
-function procesadorWirwir(moduleId, nucleo, oscilador) {
+function procesadorWirwir(moduleId, nucleo, oscilador, filtroZ) {
   const ambito = globalThis.webAudioModules.getModuleScope(moduleId);
   const { WamProcessor, WamParameterInfo } = ambito;
-  const N2 = nucleo(oscilador);
+  const N2 = nucleo(oscilador, filtroZ);
   const ids = N2.PARAMS.map((p) => p.id);
   class ProcesadorWirwir extends WamProcessor {
     constructor(options) {
@@ -3151,6 +3392,21 @@ var TEXTOS = {
     "LFO \u901F\u5EA6\u53EA\u53D7\u53E6\u4E00\u4E2A LFO\u3001\u8C03\u5236\u8F6E\u548C\u901A\u9053\u89E6\u540E\u63A7\u5236",
     "\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27\u0E02\u0E2D\u0E07 LFO \u0E1B\u0E23\u0E31\u0E1A\u0E44\u0E14\u0E49\u0E40\u0E09\u0E1E\u0E32\u0E30\u0E08\u0E32\u0E01 LFO \u0E2D\u0E35\u0E01\u0E15\u0E31\u0E27 \u0E27\u0E07\u0E25\u0E49\u0E2D \u0E41\u0E25\u0E30\u0E2D\u0E32\u0E1F\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E17\u0E31\u0E0A\u0E02\u0E2D\u0E07\u0E41\u0E0A\u0E19\u0E40\u0E19\u0E25"
   ],
+  // --- el filtro Morph de Wirwir (2026-11-30)
+  Morph: ["Morph", "Morph", "Morph", "Morph", "\u041C\u043E\u0440\u0444\u0438\u043D\u0433", "\u30E2\u30FC\u30D5", "\uBAA8\uD504", "\u53D8\u5F62", "\u0E21\u0E2D\u0E23\u0E4C\u0E1F"],
+  "Cubo del filtro": ["Filter cube", "Cubo do filtro", "Cube du filtre", "Iragazkiaren kuboa", "\u041A\u0443\u0431 \u0444\u0438\u043B\u044C\u0442\u0440\u0430", "\u30D5\u30A3\u30EB\u30BF\u30FC\u306E\u30AD\u30E5\u30FC\u30D6", "\uD544\uD130 \uD050\uBE0C", "\u6EE4\u6CE2\u5668\u7ACB\u65B9", "\u0E04\u0E34\u0E27\u0E1A\u0E4C\u0E02\u0E2D\u0E07\u0E1F\u0E34\u0E25\u0E40\u0E15\u0E2D\u0E23\u0E4C"],
+  Cubo: ["Cube", "Cubo", "Cube", "Kuboa", "\u041A\u0443\u0431", "\u30AD\u30E5\u30FC\u30D6", "\uD050\uBE0C", "\u7ACB\u65B9", "\u0E04\u0E34\u0E27\u0E1A\u0E4C"],
+  "Morph del filtro": ["Filter morph", "Morph do filtro", "Morph du filtre", "Iragazkiaren morph-a", "\u041C\u043E\u0440\u0444\u0438\u043D\u0433 \u0444\u0438\u043B\u044C\u0442\u0440\u0430", "\u30D5\u30A3\u30EB\u30BF\u30FC\u306E\u30E2\u30FC\u30D5", "\uD544\uD130 \uBAA8\uD504", "\u6EE4\u6CE2\u5668\u53D8\u5F62", "\u0E21\u0E2D\u0E23\u0E4C\u0E1F\u0E02\u0E2D\u0E07\u0E1F\u0E34\u0E25\u0E40\u0E15\u0E2D\u0E23\u0E4C"],
+  "Transformaci\xF3n del filtro": ["Filter transform", "Transforma\xE7\xE3o do filtro", "Transformation du filtre", "Iragazkiaren eraldaketa", "\u0422\u0440\u0430\u043D\u0441\u0444\u043E\u0440\u043C\u0430\u0446\u0438\u044F \u0444\u0438\u043B\u044C\u0442\u0440\u0430", "\u30D5\u30A3\u30EB\u30BF\u30FC\u306E\u30C8\u30E9\u30F3\u30B9\u30D5\u30A9\u30FC\u30E0", "\uD544\uD130 \uBCC0\uD615", "\u6EE4\u6CE2\u5668\u53D8\u6362", "\u0E01\u0E32\u0E23\u0E41\u0E1B\u0E25\u0E07\u0E02\u0E2D\u0E07\u0E1F\u0E34\u0E25\u0E40\u0E15\u0E2D\u0E23\u0E4C"],
+  Transformaci\u00F3n: ["Transform", "Transforma\xE7\xE3o", "Transformation", "Eraldaketa", "\u0422\u0440\u0430\u043D\u0441\u0444\u043E\u0440\u043C\u0430\u0446\u0438\u044F", "\u30C8\u30E9\u30F3\u30B9\u30D5\u30A9\u30FC\u30E0", "\uBCC0\uD615", "\u53D8\u6362", "\u0E01\u0E32\u0E23\u0E41\u0E1B\u0E25\u0E07"],
+  Vocales: ["Vowels", "Vogais", "Voyelles", "Bokalak", "\u0413\u043B\u0430\u0441\u043D\u044B\u0435", "\u6BCD\u97F3", "\uBAA8\uC74C", "\u5143\u97F3", "\u0E2A\u0E23\u0E30"],
+  "Bajos a banda": ["Low to band", "Graves a banda", "Graves vers bande", "Baxuak bandara", "\u041D\u0438\u0437\u043A\u0438\u0435 \u0432 \u043F\u043E\u043B\u043E\u0441\u0443", "\u30ED\u30FC\u304B\u3089\u30D0\u30F3\u30C9\u3078", "\uB85C\uC6B0\uC5D0\uC11C \uBC34\uB4DC\uB85C", "\u4F4E\u901A\u5230\u5E26\u901A", "\u0E08\u0E32\u0E01\u0E42\u0E25\u0E27\u0E4C\u0E40\u0E1B\u0E47\u0E19\u0E41\u0E1A\u0E19\u0E14\u0E4C"],
+  Peine: ["Comb", "Pente", "Peigne", "Orrazia", "\u0413\u0440\u0435\u0431\u0451\u043D\u043A\u0430", "\u30B3\u30FC\u30E0", "\uCF64", "\u68B3\u72B6", "\u0E2B\u0E27\u0E35"],
+  Fase: ["Phase", "Fase", "Phase", "Fasea", "\u0424\u0430\u0437\u0430", "\u30D5\u30A7\u30FC\u30BA", "\uC704\uC0C1", "\u76F8\u4F4D", "\u0E40\u0E1F\u0E2A"],
+  Metal: ["Metal", "Metal", "M\xE9tal", "Metala", "\u041C\u0435\u0442\u0430\u043B\u043B", "\u30E1\u30BF\u30EB", "\uAE08\uC18D", "\u91D1\u5C5E", "\u0E42\u0E25\u0E2B\u0E30"],
+  Tel\u00E9fono: ["Telephone", "Telefone", "T\xE9l\xE9phone", "Telefonoa", "\u0422\u0435\u043B\u0435\u0444\u043E\u043D", "\u96FB\u8A71", "\uC804\uD654", "\u7535\u8BDD", "\u0E42\u0E17\u0E23\u0E28\u0E31\u0E1E\u0E17\u0E4C"],
+  "Sierra que habla": ["Talking saw", "Serra que fala", "Scie qui parle", "Hitz egiten duen zerra", "\u0413\u043E\u0432\u043E\u0440\u044F\u0449\u0430\u044F \u043F\u0438\u043B\u0430", "\u3057\u3083\u3079\u308B\u30CE\u30B3\u30AE\u30EA\u6CE2", "\uB9D0\uD558\uB294 \uD1B1\uB2C8\uD30C", "\u4F1A\u8BF4\u8BDD\u7684\u952F\u9F7F\u6CE2", "\u0E04\u0E25\u0E37\u0E48\u0E19\u0E1F\u0E31\u0E19\u0E40\u0E25\u0E37\u0E48\u0E2D\u0E22\u0E1E\u0E39\u0E14\u0E44\u0E14\u0E49"],
+  Vocal: ["Vowel", "Vogal", "Voyelle", "Bokala", "\u0413\u043B\u0430\u0441\u043D\u0430\u044F", "\u6BCD\u97F3", "\uBAA8\uC74C", "\u5143\u97F3", "\u0E2A\u0E23\u0E30"],
   // --- las macros de Wirwir (2026-11-30)
   Macros: ["Macros", "Macros", "Macros", "Makroak", "\u041C\u0430\u043A\u0440\u043E\u0441\u044B", "\u30DE\u30AF\u30ED", "\uB9E4\uD06C\uB85C", "\u5B8F", "\u0E21\u0E32\u0E42\u0E04\u0E23"],
   "Macro 1": ["Macro 1", "Macro 1", "Macro 1", "1. makroa", "\u041C\u0430\u043A\u0440\u043E\u0441 1", "\u30DE\u30AF\u30ED1", "\uB9E4\uD06C\uB85C 1", "\u5B8F 1", "\u0E21\u0E32\u0E42\u0E04\u0E23 1"],
@@ -3891,6 +4147,13 @@ var FABRICA = [
     general: { l2v: 0.6, l2p: 0, m1f: 2, m1d: 8, m1c: 70, m2f: 6, m2d: 3, m2c: 40, m3f: 9, m3d: 3, m3c: 60, m4f: 11, m4d: 3, m4c: 60, m5f: 11, m5d: 4, m5c: -30 }
   },
   {
+    // (2026-11-30) el filtro Morph: una sierra que pasa de una vocal a otra con el vaivén 1
+    nombre: "Sierra que habla",
+    inst: { ...TODO([osc(SIERRA)]), macros: ["Vocal"] },
+    capa1: { ft: 4, zcu: 0, zmo: 50, ztr: 20, vat: 20, vrt: 300 },
+    general: { l1v: 0.5, l1p: 0, m1f: 1, m1d: 11, m1c: 50, m2f: 11, m2d: 12, m2c: 80 }
+  },
+  {
     nombre: "Solista cuadrado",
     inst: TODO([osc(CUADRADA)]),
     capa1: { vat: 8, vrt: 150, ft: 1, fc: 3e3, fr: 20 },
@@ -3932,7 +4195,7 @@ function desempaquetarOnda(d) {
 }
 
 // wirwir/caratula.js
-var N = nucleoWirwir(osciladorWirwir);
+var N = nucleoWirwir(osciladorWirwir, filtroZWirwir);
 var NOTA_BAJA = 24;
 var NOTA_ALTA = 108;
 var NOMBRES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
@@ -4931,7 +5194,7 @@ function crearCaratula(nodo) {
   filaCapaFuente.append(titulo(t("Capa")), moldeado.crearGrupo(["niv", "afi", "ret", "osy", "ose"]), titulo(`${t("Capa")}: ${t("Onda")}`), moldeado.crearGrupo(["opo", "ope"]), titulo(`${t("Capa")}: ${t("Un\xEDsono")}`), moldeado.crearGrupo(["uvo", "uaf", "uan"]));
   const ayuda = el("div", `padding:6px 10px 0;color:${v("tinta2")};font-size:11px;`, t("Clic en el teclado: elegir la zona \xB7 arrastrar las marcas: d\xF3nde parte, el loop y el fin"));
   const CARPETAS = [
-    ["facil", "F\xE1cil", () => [marco(hojas.general, titulo(t("Filtro")), moldeado.crearGrupo(["ft", "fc", "fr", "fi"]))]],
+    ["facil", "F\xE1cil", () => [marco(hojas.general, titulo(t("Filtro")), moldeado.crearGrupo(["ft", "fc", "fr", "fi"]), titulo(`${t("Filtro")}: ${t("Morph")}`), moldeado.crearGrupo(["zcu", "zmo", "ztr"]))]],
     ["fuente", "Fuente", () => [ayuda, marcoTec, filaZona, filaCapas, filaDir, marcoOnda, marcoArm, filaTajadas, filaCapa, filaEstirar, filaCapaFuente]],
     ["filtro", "Filtro", () => (moldeado.ponerHoja("fil"), [moldeado.el])],
     ["volumen", "Volumen", () => (moldeado.ponerHoja("vol"), [moldeado.el])],
@@ -5415,7 +5678,7 @@ var NodoWirwir = class extends WamNode {
     if (!p) {
       p = (async () => {
         await super.addModules(contexto, moduleId);
-        await mandarConFunciones(contexto.audioWorklet, procesadorWirwir, moduleId, nucleoWirwir, osciladorWirwir);
+        await mandarConFunciones(contexto.audioWorklet, procesadorWirwir, moduleId, nucleoWirwir, osciladorWirwir, filtroZWirwir);
       })();
       mandados.set(contexto, p);
       p.catch(() => mandados.delete(contexto));

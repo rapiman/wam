@@ -119,6 +119,13 @@ export const FABRICA = [
     general: { l2v: 0.6, l2p: 0, m1f: 2, m1d: 8, m1c: 70, m2f: 6, m2d: 3, m2c: 40, m3f: 9, m3d: 3, m3c: 60, m4f: 11, m4d: 3, m4c: 60, m5f: 11, m5d: 4, m5c: -30 },
   },
   {
+    // (2026-11-30) el filtro Morph: una sierra que pasa de una vocal a otra con el vaivén 1
+    nombre: 'Sierra que habla',
+    inst: { ...TODO([osc(SIERRA)]), macros: ['Vocal'] },
+    capa1: { ft: 4, zcu: 0, zmo: 50, ztr: 20, vat: 20, vrt: 300 },
+    general: { l1v: 0.5, l1p: 0, m1f: 1, m1d: 11, m1c: 50, m2f: 11, m2d: 12, m2c: 80 },
+  },
+  {
     nombre: 'Solista cuadrado',
     inst: TODO([osc(CUADRADA)]),
     capa1: { vat: 8, vrt: 150, ft: 1, fc: 3000, fr: 20 },

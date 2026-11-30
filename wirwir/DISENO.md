@@ -207,6 +207,24 @@ CAPA = { m, ini, lIni, lFin, fin, loop, alt: [a, l, r], gan, pan, afinar, cortes
    parámetros en total.
    PENDIENTE EN PIZARRITA: revisar si la caja de ritmos manda la rueda (CC 1) y el aftertouch a sus
    instrumentos y, si no, crearlo (JP). FALTA: oírla.
+14. **El filtro Morph** — HECHO (2026-11-30; JP: «dale con el filtro», a la manera de los Z-plane del
+   E-mu UltraProteus que tuvo). Quinto tipo del filtro de la capa («Morph»), en `filtroz.js`: siete
+   secciones de segundo orden (pico o muesca, pasa bajos, pasa altos). Un cubo trae cuatro filtros en las
+   esquinas; «Morph» (`zmo`) va de izquierda a derecha y «Transformación» (`ztr`) de abajo hacia arriba,
+   y cada sección se mezcla (frecuencia y Q en escala logarítmica, ganancia en dB). El «Corte» corre todo
+   el dibujo (2000 Hz lo deja como está) y con él la envolvente del filtro, el vaivén y la matriz; la
+   «Resonancia» aprieta las Q de los picos y las muescas (10 % las deja igual; en los pasa bajos y pasa
+   altos no, porque van de a varios en la misma frecuencia y se disparaba). Siete cubos propios (no los de E-mu): Vocales (A→U,
+   E→I, con formantes de voz de hombre), Bajos a banda (el ejemplo del manual), Peine, Fase, Madera,
+   Metal y Teléfono. La matriz tiene dos destinos nuevos: «Morph del filtro» y «Transformación del
+   filtro». Los coeficientes se recalculan cada 16 muestras y solo si algo cambió. En la carátula: carpeta
+   Filtro y «Filtro: Morph» en Fácil. 3 parámetros más por capa (74), 278 en total. Preset de fábrica:
+   «Sierra que habla» (el vaivén 1 mueve la vocal; la macro «Vocal» la transformación). Con los otros
+   tipos suena idéntico. NO HECHO: el dibujo de la respuesta en la carátula (la cuenta ya está:
+   `respuestaZ`).
+   COSTO (wedwed, Node): 16 notas × 3 capas de sierra, 49 % del tiempo real con el filtro de siempre y
+   93–108 % con el Morph en las tres capas (las siete secciones por oreja pesan; recalcular se nota
+   poco). Con el Morph en una o dos capas, o con menos notas, da. FALTA: oírlo; ver si aguanta en la caja.
 
 ## Presets (2026-11-26)
 

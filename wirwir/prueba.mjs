@@ -2,13 +2,14 @@
 // de batería, las capas y la envolvente.   node wirwir/prueba.mjs
 import { nucleoWirwir } from './nucleo.js';
 import { osciladorWirwir } from './oscilador.js';
+import { filtroZWirwir } from './filtroz.js';
 import { energias, golpes, parejos } from './tajadas.js';
 import { estirarTramos, segundosDe } from './estirar.js';
 import { FM, tono, porDefecto, anotador, pico } from '../comun/probar.mjs';
 import * as PRESETS from './presets.js';
 import { FABRICA, estadoDeFabrica, empaquetar, desempaquetar, empaquetarOnda, desempaquetarOnda } from './presets.js';
 
-const N = nucleoWirwir(osciladorWirwir);
+const N = nucleoWirwir(osciladorWirwir, filtroZWirwir);
 // Los parámetros por capa (2026-11-25): las pruebas de antes hablan de una envolvente y un filtro
 // para todo; `PD` los pasa a las tres capas con sus nombres de ahora.
 const DE_ANTES = { atq: ['vat'], dec: ['vdt'], sos: ['vbp', 'vsl'], sol: ['vrt'], vel: ['vvs'], ftipo: ['ft'], corte: ['fc'], reso: ['fr'], fenv: ['fi'], fatq: ['fat'], fdec: ['fdt'] };
@@ -661,6 +662,72 @@ function dB24() {
   const pv = estadoDeFabrica(FABRICA.find((x) => x.nombre === 'Pulso vivo'), N.PARAMS);
   a.ver('el preset «Pulso vivo» trae el nombre de su macro', pv.inst.macros && pv.inst.macros[0] === 'Brillo' ? 1 : 0, 1, 0);
   a.ver('ocho rutas a la vez: suena sin caerse ni dispararse', [...junto.L, ...junto.R].every((y) => Number.isFinite(y) && Math.abs(y) < 1.5) && pico(junto.L) > 0.02 ? 1 : 0, 1, 0);
+}
+
+// 2026-11-30: EL FILTRO MORPH: siete secciones; «Morph» y «Transformación» pasan de un filtro a otro
+// en el cubo elegido, y el «Corte» corre todo el dibujo (2000 Hz lo deja como está)
+{
+  const zs = (capas) => [{ baja: 0, alta: 127, raiz: 60, capas }];
+  const sierra = { osc: { forma: 2, ancho: 50 } };
+  const seno = { osc: { forma: 0, ancho: 50 } };
+  const P0 = (c) => porDefecto(N, { c1vvs: 0, c1vat: 0.5, c1ft: 4, ...c });
+  const tocaZ = (capas, c, nota = 45, seg = 0.5, antes) => {
+    const s = nuevo(zs(capas), []);
+    if (antes) antes(s);
+    return correr(s, seg, [[0, 'on', nota]], P0(c)).L;
+  };
+  const cuanto = (x, hz, s0, s1) => {
+    let re = 0, im = 0;
+    const [i0, i1] = tramo(s0, s1);
+    for (let i = i0; i < i1; i++) {
+      const w = (2 * Math.PI * hz * i) / FM;
+      re += x[i] * Math.cos(w);
+      im += x[i] * Math.sin(w);
+    }
+    return (2 * Math.hypot(re, im)) / (i1 - i0);
+  };
+  const CU = (nombre) => N.CUBOS.indexOf(nombre);
+  a.ver('hay siete cubos', N.CUBOS.length, 7, 0);
+  // las vocales: con una sierra de 110 Hz, la A tiene mucho en su 1.ª formante (730 Hz, el 7.º
+  // armónico, 770 Hz) y la I en la 2.ª (2290 Hz, el 21.º, 2310 Hz)
+  const A_ = tocaZ([sierra], { c1zcu: CU('Vocales'), c1zmo: 0, c1ztr: 0 });
+  const I_ = tocaZ([sierra], { c1zcu: CU('Vocales'), c1zmo: 100, c1ztr: 100 });
+  const rA = cuanto(A_, 770, 0.1, 0.5) / cuanto(A_, 2310, 0.1, 0.5);
+  const rI = cuanto(I_, 770, 0.1, 0.5) / cuanto(I_, 2310, 0.1, 0.5);
+  a.mayorQue('vocales: la A y la I reparten distinto lo agudo (770 Hz contra 2310 Hz, A contra I)', rA / rI, 4);
+  // bajos a banda: con «Morph» en 0 pasa lo grave; en 100, lo grave se va
+  const lp = tocaZ([sierra], { c1zcu: CU('Bajos a banda'), c1zmo: 0 });
+  const bp = tocaZ([sierra], { c1zcu: CU('Bajos a banda'), c1zmo: 100 });
+  a.mayorQue('bajos a banda: con «Morph» en 0, la nota (110 Hz) pasa entera', cuanto(lp, 110, 0.1, 0.5) / cuanto(sierraSola(), 110, 0.1, 0.5), 0.8);
+  a.menorQue('… y en 100 se va (110 Hz contra el 6.º armónico, 660 Hz)', cuanto(bp, 110, 0.1, 0.5) / cuanto(bp, 660, 0.1, 0.5), 0.2);
+  function sierraSola() {
+    return correr(nuevo(zs([sierra]), []), 0.5, [[0, 'on', 45]], porDefecto(N, { c1vvs: 0, c1vat: 0.5 })).L;
+  }
+  // el peine: una muesca en 880 Hz; con el corte media octava arriba (2828 Hz), las muescas se corren
+  const pe = (fc) => cuanto(tocaZ([seno], { c1zcu: CU('Peine'), c1zmo: 0, c1fc: fc }, 81), 880, 0.1, 0.5);
+  const libre = cuanto(correr(nuevo(zs([seno]), []), 0.5, [[0, 'on', 81]], porDefecto(N, { c1vvs: 0, c1vat: 0.5 })).L, 880, 0.1, 0.5);
+  a.menorQue('peine con el corte en 2000 Hz: el La 5 (880 Hz) cae en una muesca', pe(2000) / libre, 0.3);
+  a.mayorQue('… con el corte media octava arriba, pasa (contra la muesca)', pe(2000 * Math.SQRT2) / pe(2000), 4);
+  // la matriz mueve el morph: la rueda lleva la A a la U
+  const conRueda = tocaZ([sierra], { c1zcu: CU('Vocales'), c1zmo: 0, m1f: 9, m1d: 11, m1c: 100 }, 45, 0.5, (s) => s.control(1, 127));
+  const U_ = tocaZ([sierra], { c1zcu: CU('Vocales'), c1zmo: 100, c1ztr: 0 });
+  a.ver('la rueda al morph del filtro: suena como con «Morph» en 100', cuanto(conRueda, 770, 0.1, 0.5) / cuanto(U_, 770, 0.1, 0.5), 1, 0.05);
+  // ningún cubo se dispara: todos, en las cuatro esquinas, con resonancia alta, corte movido y notas
+  // graves y agudas
+  let malo = 0;
+  let maxRel = 0;
+  const ref = pico(sierraSola());
+  for (let cu = 0; cu < N.CUBOS.length; cu++)
+    for (const [mo, tr] of [[0, 0], [100, 0], [0, 100], [100, 100], [50, 50]]) {
+      const x = correr(nuevo(zs([sierra]), []), 0.3, [[0, 'on', 33], [0, 'on', 69], [0, 'on', 100]], P0({ c1zcu: cu, c1zmo: mo, c1ztr: tr, c1fr: 80, c1fc: 3000, c1fi: 2, c1fat: 50 })).L;
+      if (!x.every((y) => Number.isFinite(y))) malo++;
+      maxRel = Math.max(maxRel, pico(x) / ref);
+    }
+  a.ver('todos los cubos, en todas las esquinas: sin caerse', malo, 0, 0);
+  a.menorQue('… y ninguno más de cinco veces más fuerte que la sierra sola', maxRel, 5);
+  // la respuesta, para dibujarla: el peine tiene su muesca en 880 Hz
+  const rz = N.respuestaZ(CU('Peine'), 0, 0, 1, 1, FM, [880, 1245]);
+  a.menorQue('la respuesta calculada: −10 dB o menos en la muesca', rz[0], -10);
 }
 
 a.cerrar();

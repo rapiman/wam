@@ -4,7 +4,7 @@
 //
 // Solo cuentas, igual que el corazón: va como texto al hilo de audio con `mandarConFunciones`,
 // así que tiene que bastarse solo (sin imports ni variables de afuera). El corazón lo recibe:
-// `nucleoWirwir(osciladorWirwir)`. Lo que el oscilador NO hace queda en el corazón: la altura
+// `nucleoWirwir(osciladorWirwir, filtroZWirwir)`. Lo que el oscilador NO hace queda en el corazón: la altura
 // de la nota, cuánto vale el sync en cada momento (su perilla, el vaivén y la envolvente de
 // altura), el desafinado (dos fases, una por oreja) y todo lo que viene después (envolventes,
 // filtro, modificadores, color).
