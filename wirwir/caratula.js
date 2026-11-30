@@ -1019,6 +1019,7 @@ export function crearCaratula(nodo) {
   ];
   // (las rutas de la matriz, una hoja cada una)
   GRUPOS.push(['macros', 'Macros']);
+  GRUPOS.push(['pasos', 'Pasos']);
   for (let r = 1; r <= N.RUTAS; r++) GRUPOS.push([`m${r}`, 'Ruta']);
   const textoDe = (p, x) => `${numero(x, p.dec !== undefined ? p.dec : 0)}${p.unidad ? ` ${p.unidad}` : ''}`;
   const mandar = (id, x) => void nodo.setParameterValues({ [id]: { id, value: x, normalized: false } });
@@ -1094,6 +1095,85 @@ export function crearCaratula(nodo) {
     }
   };
 
+  // --- LOS PASOS (2026-11-30, el «Stepper» del Massive): dieciséis barras que se arrastran (los
+  // parámetros `pa1`…`pa16`); van al tempo y en la matriz son la fuente «Pasos». Las que quedan fuera
+  // del «Largo» se ven tenues.
+  const NPASOS = 16;
+  const valPasos = Array.from({ length: NPASOS }, () => 0);
+  let largoPasos = 16;
+  let enPasos = false;
+  const lienzoPasos = lienzo(536, 70);
+  lienzoPasos.c.style.touchAction = 'none';
+  lienzoPasos.c.style.cursor = 'ns-resize';
+  const pintarPasos = () => {
+    const g = lienzoPasos.g;
+    const C2 = coloresDe(caja);
+    g.fillStyle = C2.pantalla;
+    g.fillRect(0, 0, 536, 70);
+    g.strokeStyle = C2.borde;
+    g.strokeRect(0.5, 0.5, 535, 69);
+    const ancho = 536 / NPASOS;
+    g.font = '9px system-ui, sans-serif';
+    g.textAlign = 'center';
+    for (let k = 0; k < NPASOS; k++) {
+      g.globalAlpha = k < largoPasos ? 1 : 0.3;
+      g.fillStyle = C2.acento;
+      g.globalAlpha *= 0.15;
+      g.fillRect(k * ancho + 2, 4, ancho - 4, 52);
+      g.globalAlpha = k < largoPasos ? 1 : 0.3;
+      g.fillRect(k * ancho + 2, 56 - (valPasos[k] / 100) * 52, ancho - 4, (valPasos[k] / 100) * 52);
+      g.fillStyle = C2.tinta2;
+      g.fillText(String(k + 1), k * ancho + ancho / 2, 67);
+    }
+    g.globalAlpha = 1;
+  };
+  const pasoEn = (ev) => {
+    const r = lienzoPasos.c.getBoundingClientRect();
+    const k = entre(Math.floor(((ev.clientX - r.left) / r.width) * NPASOS), 0, NPASOS - 1);
+    const y = ((ev.clientY - r.top) / r.height) * 70;
+    const x = Math.round(entre((56 - y) / 52, 0, 1) * 100);
+    valPasos[k] = x;
+    mandar(`pa${k + 1}`, x);
+    pintarPasos();
+  };
+  lienzoPasos.c.addEventListener('pointerdown', (ev) => {
+    enPasos = true;
+    lienzoPasos.c.setPointerCapture(ev.pointerId);
+    pasoEn(ev);
+  });
+  lienzoPasos.c.addEventListener('pointermove', (ev) => {
+    if (enPasos) pasoEn(ev);
+  });
+  for (const que of ['pointerup', 'pointercancel']) lienzoPasos.c.addEventListener(que, () => (enPasos = false));
+  // lo que dice el plugin (cada medio segundo) llega por aquí
+  for (let k = 0; k < NPASOS; k++)
+    generales[`pa${k + 1}`] = {
+      poner: (x) => {
+        const y = Number(x) || 0;
+        if (y !== valPasos[k]) {
+          valPasos[k] = y;
+          pintarPasos();
+        }
+      },
+      agarrada: () => enPasos,
+    };
+  if (generales.pal) {
+    const gPal = generales.pal;
+    generales.pal = {
+      ...gPal,
+      poner: (x) => {
+        gPal.poner(x);
+        if (Math.round(x) !== largoPasos) {
+          largoPasos = Math.round(x);
+          pintarPasos();
+        }
+      },
+    };
+  }
+  const marcoPasos = el('div', 'margin-top:4px;');
+  marcoPasos.append(lienzoPasos.c, el('div', `color:${v('tinta2')};font-size:11px;margin-top:3px;`, t('Arrastrar las barras: el valor de cada paso · van al tempo y se usan como fuente «Pasos» en la matriz')));
+  pintarPasos();
+
   // --- las carpetas
   const titulo = (texto) => el('div', `color:${v('tinta2')};font-size:11px;margin:8px 0 2px;`, texto);
   const marco = (...hijos) => {
@@ -1102,7 +1182,7 @@ export function crearCaratula(nodo) {
     return m;
   };
   const filaCapaFuente = el('div', 'padding:4px 10px 10px;');
-  filaCapaFuente.append(titulo(t('Capa')), moldeado.crearGrupo(['niv', 'afi', 'ret', 'osy', 'ose']), titulo(`${t('Capa')}: ${t('Onda')}`), moldeado.crearGrupo(['opo', 'ope']), titulo(`${t('Capa')}: ${t('Unísono')}`), moldeado.crearGrupo(['uvo', 'uaf', 'uan']));
+  filaCapaFuente.append(titulo(t('Capa')), moldeado.crearGrupo(['niv', 'afi', 'ret', 'osy', 'ose']), titulo(`${t('Capa')}: ${t('Onda')}`), moldeado.crearGrupo(['opo', 'ope', 'obe']), titulo(`${t('Capa')}: ${t('Modulación por la capa anterior')}`), moldeado.crearGrupo(['xmo', 'xmi']), titulo(`${t('Capa')}: ${t('Unísono')}`), moldeado.crearGrupo(['uvo', 'uaf', 'uan']));
   const ayuda = el('div', `padding:6px 10px 0;color:${v('tinta2')};font-size:11px;`, t('Clic en el teclado: elegir la zona · arrastrar las marcas: dónde parte, el loop y el fin'));
   const CARPETAS = [
     ['facil', 'Fácil', () => [marco(hojas.general, titulo(t('Filtro')), moldeado.crearCurva(), moldeado.crearGrupo(['ft', 'fc', 'fr', 'fi']), titulo(`${t('Filtro')}: ${t('Morph')}`), moldeado.crearGrupo(['zcu', 'zmo', 'ztr']))]],
@@ -1110,7 +1190,7 @@ export function crearCaratula(nodo) {
     ['filtro', 'Filtro', () => (moldeado.ponerHoja('fil'), [moldeado.el])],
     ['volumen', 'Volumen', () => (moldeado.ponerHoja('vol'), [moldeado.el])],
     ['altura', 'Altura', () => (moldeado.ponerHoja('alt'), [moldeado.el])],
-    ['control', 'Control', () => [marco(titulo(t('Vaivén 1')), hojas.v1, titulo(t('Vaivén 2')), hojas.v2)]],
+    ['control', 'Control', () => [marco(titulo(t('Vaivén 1')), hojas.v1, titulo(t('Vaivén 2')), hojas.v2, titulo(t('Pasos')), hojas.pasos, marcoPasos)]],
     [
       'matriz',
       'Matriz',

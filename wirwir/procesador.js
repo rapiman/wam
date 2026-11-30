@@ -52,6 +52,7 @@ export function procesadorWirwir(moduleId, nucleo, oscilador, filtroZ) {
       const bpm = datos && Number(datos.tempo);
       if (bpm > 0 && bpm !== this._bpm) {
         this._bpm = bpm;
+        this._s.tempo(bpm);
         this.port.postMessage({ pz: 'tempo', bpm });
       }
     }

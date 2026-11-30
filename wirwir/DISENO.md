@@ -227,6 +227,29 @@ CAPA = { m, ini, lIni, lFin, fin, loop, alt: [a, l, r], gan, pan, afinar, cortes
    COSTO (wedwed, Node): 16 notas × 3 capas de sierra, 49 % del tiempo real con el filtro de siempre y
    93–108 % con el Morph en las tres capas (las siete secciones por oreja pesan; recalcular se nota
    poco). Con el Morph en una o dos capas, o con menos notas, da. FALTA: oírlo; ver si aguanta en la caja.
+15. **Más del Massive** — HECHO (2026-11-30; JP: «avanza en el Massive y en los preset»):
+   - **Ruido con color**: «Color del ruido» (`ruidoColor`): blanco, rosa (filtro de Paul Kellet) o café,
+     por voz. En blanco suena igual que antes.
+   - **Mono, ligado y portamento** (`mono`, `porta`): en «Mono» suena una nota a la vez y cada nota nueva
+     vuelve a partir; en «Ligado», si la anterior sigue apretada, la voz va a la nueva sin volver a partir.
+     Con portamento la altura se desliza (llega al 95 % en el tiempo pedido). Al soltar, vuelve a la última
+     nota que siga apretada. En carpeta Fácil (General).
+   - **Pasos** (el «Stepper»): dieciséis valores (`pa1`…`pa16`) al tempo del anfitrión (`pav`: de negra a
+     fusa y tresillos), con largo (`pal`) y suavizado (`pas`); fuente «Pasos» de la matriz (de todo el
+     instrumento: también mueve la velocidad de los vaivenes). Parten de nuevo cuando empieza una nota y no
+     sonaba ninguna. Carpeta Control, con las barras que se arrastran.
+   - **Anillo y FM entre capas** (`xmo`, `xmi`, por capa): la capa por la anterior (la 2 por la 1, la 3 por la
+     2). Modula lo que suena en la anterior con su envolvente pero sin su nivel: con el nivel de la anterior
+     abajo, modula sin oírse. La FM corre la fase del oscilador (en capas de audio no hace nada); el anillo
+     multiplica. Destino nuevo de la matriz: «Modulación entre capas».
+   - **Doblado de la fase** (`obe`, por capa, ±100 %): aprieta o suelta la primera mitad del ciclo y la
+     segunda al revés. Destino nuevo de la matriz.
+   - En la carpeta Fuente: «Capa: Onda» suma el doblado y hay «Capa: Modulación por la capa anterior».
+   - 77 parámetros por capa; 309 en total. Presets nuevos: Órgano clásico, Digital brillante y Piano digital
+     (de los samples del M1 medidos el 2026-11-29), Pasos de filtro, Campana FM, Anillo metálico, Solista
+     ligado y Bajo deslizado.
+   - Sin tocar estos parámetros suena idéntico a antes. FALTA: oírlo. NO HECHO del Massive: dos filtros por
+     capa en serie o en paralelo; el modo formante del oscilador.
 
 ## Presets (2026-11-26)
 

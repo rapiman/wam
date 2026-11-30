@@ -730,4 +730,108 @@ function dB24() {
   a.menorQue('la respuesta calculada: −10 dB o menos en la muesca', rz[0], -10);
 }
 
+// 2026-11-30: MÁS DEL MASSIVE: ruido con color, mono, ligado y portamento, pasos, anillo y FM entre
+// capas, doblado de la fase
+{
+  const zs = (capas) => [{ baja: 0, alta: 127, raiz: 60, capas }];
+  const seno = (mas = {}) => ({ osc: { forma: 0, ancho: 50 }, ...mas });
+  const P0 = (c) => porDefecto(N, { c1vvs: 0, c2vvs: 0, c1vat: 0.5, c2vat: 0.5, ...c });
+  const cuanto = (x, hz, s0, s1) => {
+    let re = 0, im = 0;
+    const [i0, i1] = tramo(s0, s1);
+    for (let i = i0; i < i1; i++) {
+      const w = (2 * Math.PI * hz * i) / FM;
+      re += x[i] * Math.cos(w);
+      im += x[i] * Math.sin(w);
+    }
+    return (2 * Math.hypot(re, im)) / (i1 - i0);
+  };
+  // el ruido rosa tiene más grave que agudo; el blanco, parejo
+  const ruido = (color) => correr(nuevo(zs([seno({ gan: -60 })]), []), 0.6, [[0, 'on', 60]], P0({ ruido: 100, ruidoColor: color })).L;
+  const banda = (x, f0, f1) => {
+    let e = 0;
+    for (let f = f0; f <= f1; f *= 1.1) e += cuanto(x, f, 0.1, 0.6) ** 2;
+    return e;
+  };
+  const bl = ruido(0);
+  const ro = ruido(1);
+  const ca = ruido(2);
+  const incl = (x) => banda(x, 100, 300) / banda(x, 5000, 15000);
+  a.mayorQue('el ruido rosa tiene más grave que el blanco (grave contra agudo)', incl(ro) / incl(bl), 5);
+  a.mayorQue('… y el café más todavía', incl(ca) / incl(ro), 3);
+  a.ver('… sin dispararse', [...ro, ...ca].every((y) => Number.isFinite(y) && Math.abs(y) < 2) ? 1 : 0, 1, 0);
+  // ligado: dos notas encimadas, una sola voz que se desliza a la nueva
+  {
+    const s = nuevo(zs([seno()]), []);
+    const p = P0({ mono: 2, porta: 100 });
+    const { L } = correr(s, 1, [[0, 'on', 57], [0.3, 'on', 69]], p);
+    a.ver('ligado: dos notas encimadas son una sola voz', s.cuantasVoces(), 1, 0);
+    const medio = frecuencia(L, ...tramo(0.31, 0.34));
+    a.mayorQue('… que se desliza: en el camino, más que la nota de antes', medio, 230);
+    a.menorQue('… y menos que la nueva', medio, 430);
+    a.ver('… y llega a la nueva (Hz)', frecuencia(L, ...tramo(0.7, 1)), 440, 4);
+  }
+  // ligado: al soltar la nota nueva vuelve a la que sigue apretada
+  {
+    const s = nuevo(zs([seno()]), []);
+    const { L } = correr(s, 1, [[0, 'on', 57], [0.3, 'on', 69], [0.6, 'off', 69]], P0({ mono: 2, porta: 0 }));
+    a.ver('ligado: al soltar vuelve a la nota que sigue apretada (Hz)', frecuencia(L, ...tramo(0.7, 1)), 220, 3);
+  }
+  // mono: cada nota nueva vuelve a partir (la de antes se ahoga) y también se desliza
+  {
+    const s = nuevo(zs([seno()]), []);
+    const { L } = correr(s, 1, [[0, 'on', 57], [0.3, 'on', 69]], P0({ mono: 1, porta: 50 }));
+    a.ver('mono: al final, una sola voz', s.cuantasVoces(), 1, 0);
+    a.ver('… en la nota nueva (Hz)', frecuencia(L, ...tramo(0.6, 1)), 440, 4);
+  }
+  {
+    const s = nuevo(zs([seno()]), []);
+    correr(s, 0.5, [[0, 'on', 57], [0.2, 'on', 69]], P0({}));
+    a.ver('polifónico: siguen siendo dos voces', s.cuantasVoces(), 2, 0);
+  }
+  // los pasos: dos pasos (0 y 100 %) a la altura, en corcheas a 120: un cuarto de segundo cada uno
+  {
+    const p = P0({ pav: 1, pal: 2, pa1: 0, pa2: 100, m1f: 15, m1d: 0, m1c: 100 });
+    const L = correr(nuevo(zs([seno()]), []), 1, [[0, 'on', 57]], p).L;
+    a.ver('pasos a la altura: el primer paso, la nota (Hz)', frecuencia(L, ...tramo(0.02, 0.23)), 220, 6);
+    a.ver('… el segundo, una octava arriba (Hz)', frecuencia(L, ...tramo(0.27, 0.48)), 440, 8);
+    a.ver('… y vuelve (Hz)', frecuencia(L, ...tramo(0.52, 0.73)), 220, 6);
+    const s = nuevo(zs([seno()]), []);
+    s.tempo(240);
+    const L2 = correr(s, 0.5, [[0, 'on', 57]], p).L;
+    a.ver('… a 240 el segundo paso llega en un octavo de segundo (Hz)', frecuencia(L2, ...tramo(0.14, 0.24)), 440, 10);
+  }
+  // FM: la capa 1 (sin oírse) modula a la 2: aparecen bandas a los lados
+  {
+    const fm = (k) => correr(nuevo(zs([seno({ afinar: 12 }), seno()]), []), 0.5, [[0, 'on', 57]], P0({ c1niv: -40, c2xmo: 2, c2xmi: k })).L;
+    const sinFm = fm(0);
+    const conFm = fm(60);
+    a.menorQue('sin FM: casi nada en 660 Hz (la nota más la moduladora)', cuanto(sinFm, 660, 0.1, 0.5), 0.01);
+    a.mayorQue('con FM: aparece la banda de 660 Hz', cuanto(conFm, 660, 0.1, 0.5), 0.03);
+    a.menorQue('… y la moduladora casi no se oye (440 Hz)', cuanto(sinFm, 440, 0.1, 0.5), 0.01);
+  }
+  // anillo: 220 Hz por 330 Hz da 110 y 550 Hz, y casi nada de 220
+  {
+    const an = correr(nuevo(zs([seno({ afinar: 7.02 }), seno()]), []), 0.5, [[0, 'on', 57]], P0({ c1niv: -40, c2xmo: 1, c2xmi: 100 })).L;
+    a.mayorQue('anillo: aparece la suma (550 Hz)', cuanto(an, 550, 0.1, 0.5), 0.03);
+    a.mayorQue('… y la resta (110 Hz)', cuanto(an, 110, 0.1, 0.5), 0.03);
+    a.menorQue('… y casi nada de la nota sola', cuanto(an, 220, 0.1, 0.5) / cuanto(an, 550, 0.1, 0.5), 0.2);
+  }
+  // el doblado de la fase: un seno doblado gana armónicos
+  {
+    const db = (b) => correr(nuevo(zs([seno()]), []), 0.5, [[0, 'on', 57]], P0({ c1obe: b })).L;
+    const d0 = db(0);
+    const d1 = db(60);
+    a.menorQue('sin doblar: un seno (casi nada del 3.er armónico)', cuanto(d0, 660, 0.1, 0.5) / cuanto(d0, 220, 0.1, 0.5), 0.01);
+    a.mayorQue('doblado: aparecen armónicos', cuanto(d1, 660, 0.1, 0.5) / cuanto(d1, 220, 0.1, 0.5), 0.05);
+  }
+  // la matriz llega a la modulación entre capas y al doblado: con la rueda
+  {
+    const s = nuevo(zs([seno()]), []);
+    s.control(1, 127);
+    const L = correr(s, 0.5, [[0, 'on', 57]], P0({ m1f: 9, m1d: 14, m1c: 60 })).L;
+    a.mayorQue('la rueda al doblado de la fase: aparecen armónicos', cuanto(L, 660, 0.1, 0.5) / cuanto(L, 220, 0.1, 0.5), 0.05);
+  }
+}
+
 a.cerrar();

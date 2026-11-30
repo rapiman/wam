@@ -126,6 +126,68 @@ export const FABRICA = [
     general: { l1v: 0.5, l1p: 0, m1f: 1, m1d: 11, m1c: 50, m2f: 11, m2d: 12, m2c: 80 },
   },
   {
+    // (2026-11-30) de los samples del M1 medidos el 29: un órgano de ciclo fijo (50, 63 y 100 % en los
+    // tres primeros armónicos, 9 % el 4.º, 8 % el 8.º)
+    nombre: 'Órgano clásico',
+    inst: TODO([{ osc: { forma: 4, ancho: 50, n: 16, arm: [0.5, 0.63, 1, 0.09, 0, 0, 0, 0.08] } }]),
+    capa1: { vat: 4, vrt: 80, vvs: 0 },
+    general: { l1v: 6, l1p: 10, l1d: 1 },
+  },
+  {
+    // el «digital» medido: mandan el 3.º (100 %) y el 4.º (71 %), casi sin la nota, con el 10.º en 28 %
+    nombre: 'Digital brillante',
+    inst: TODO([{ osc: { forma: 4, ancho: 50, n: 16, arm: [0.05, 0, 1, 0.71, 0, 0, 0, 0, 0, 0.28] } }]),
+    capa1: { vat: 2, vdt: 1200, vbp: 50, vst: 3000, vsl: 30, vrt: 500 },
+  },
+  {
+    // el piano medido: un ataque brillante que se apaga en 20 ms sobre un ciclo fijo (100, 63, 20,
+    // 32, 4, 14 y 6 %)
+    nombre: 'Piano digital',
+    inst: TODO([
+      { osc: { forma: 4, ancho: 50, n: 16, arm: [1, 0.63, 0.2, 0.32, 0.04, 0.14, 0.06] } },
+      { osc: { forma: 4, ancho: 50, n: 16, arm: [1, 0.8, 0.7, 0.6, 0.5, 0.45, 0.4, 0.35] }, gan: -4 },
+    ]),
+    capa1: { vat: 1, vdt: 400, vbp: 60, vst: 4000, vsl: 0, vrt: 400 },
+    capa2: { vat: 0.5, vdt: 20, vbp: 20, vst: 80, vsl: 0, vrt: 40 },
+  },
+  {
+    // los pasos: una sierra con el corte movido por dieciséis pasos en semicorcheas
+    nombre: 'Pasos de filtro',
+    inst: TODO([osc(SIERRA)]),
+    capa1: { ft: 1, fc: 400, fr: 45, vat: 2, vrt: 200 },
+    general: { pav: 2, pal: 16, pas: 15, m1f: 15, m1d: 3, m1c: 60, pa1: 100, pa2: 20, pa3: 60, pa4: 0, pa5: 80, pa6: 30, pa7: 100, pa8: 10, pa9: 70, pa10: 20, pa11: 90, pa12: 0, pa13: 60, pa14: 40, pa15: 100, pa16: 20 },
+  },
+  {
+    // FM entre capas: la capa 1 (un seno 3,5 veces más agudo, con el nivel abajo: no se oye) modula a
+    // la 2; su envolvente corta da el golpe de campana
+    nombre: 'Campana FM',
+    inst: TODO([osc(SENO, { afinar: 21.69 }), osc(SENO)]),
+    capa1: { niv: -40, vat: 0.5, vdt: 1500, vbp: 0, vsl: 0, vrt: 1500 },
+    capa2: { xmo: 2, xmi: 60, vat: 0.5, vdt: 3000, vbp: 20, vst: 4000, vsl: 0, vrt: 2000 },
+  },
+  {
+    // el anillo: una cuadrada por un seno que no es armónico
+    nombre: 'Anillo metálico',
+    inst: TODO([osc(SENO, { afinar: 7.4 }), osc(CUADRADA)]),
+    capa1: { niv: -40 },
+    capa2: { xmo: 1, xmi: 100, ft: 1, fc: 5000, vat: 1, vdt: 800, vbp: 30, vst: 2000, vsl: 20, vrt: 600 },
+  },
+  {
+    // ligado con portamento: tocando sin soltar, la nota se desliza
+    nombre: 'Solista ligado',
+    inst: TODO([osc(SIERRA), osc(CUADRADA, { afinar: -12, gan: -6 })]),
+    capa1: { ft: 1, fc: 2500, fr: 25, vat: 5, vrt: 150 },
+    capa2: { vat: 5, vrt: 150 },
+    general: { mono: 2, porta: 120, l1v: 5, l1p: 8, l1d: 0 },
+  },
+  {
+    // mono con portamento corto y un poco de ruido rosa
+    nombre: 'Bajo deslizado',
+    inst: TODO([osc(SIERRA)]),
+    capa1: { ft: 1, fc: 300, fr: 30, fi: 3, fat: 1, fal: 100, fdt: 200, fbp: 10, fsl: 0, vat: 1, vrt: 80 },
+    general: { mono: 1, porta: 60, sub: 30, ruido: 8, ruidoColor: 1 },
+  },
+  {
     nombre: 'Solista cuadrado',
     inst: TODO([osc(CUADRADA)]),
     capa1: { vat: 8, vrt: 150, ft: 1, fc: 3000, fr: 20 },
