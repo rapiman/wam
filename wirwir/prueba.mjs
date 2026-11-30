@@ -1,14 +1,14 @@
-// PRUEBA DEL CORAZÓN DE WIRWIRÜN (Node): las zonas, la altura, el loop y sus tres partes, el golpe
-// de batería, las capas y la envolvente.   node wirwirun/prueba.mjs
-import { nucleoWirwirun } from './nucleo.js';
-import { osciladorWirwirun } from './oscilador.js';
+// PRUEBA DEL CORAZÓN DE WIRWIR (Node): las zonas, la altura, el loop y sus tres partes, el golpe
+// de batería, las capas y la envolvente.   node wirwir/prueba.mjs
+import { nucleoWirwir } from './nucleo.js';
+import { osciladorWirwir } from './oscilador.js';
 import { energias, golpes, parejos } from './tajadas.js';
 import { estirarTramos, segundosDe } from './estirar.js';
 import { FM, tono, porDefecto, anotador, pico } from '../comun/probar.mjs';
 import * as PRESETS from './presets.js';
 import { FABRICA, estadoDeFabrica, empaquetar, desempaquetar, empaquetarOnda, desempaquetarOnda } from './presets.js';
 
-const N = nucleoWirwirun(osciladorWirwirun);
+const N = nucleoWirwir(osciladorWirwir);
 // Los parámetros por capa (2026-11-25): las pruebas de antes hablan de una envolvente y un filtro
 // para todo; `PD` los pasa a las tres capas con sus nombres de ahora.
 const DE_ANTES = { atq: ['vat'], dec: ['vdt'], sos: ['vbp', 'vsl'], sol: ['vrt'], vel: ['vvs'], ftipo: ['ft'], corte: ['fc'], reso: ['fr'], fenv: ['fi'], fatq: ['fat'], fdec: ['fdt'] };
@@ -27,7 +27,7 @@ function PD(o) {
 const a = anotador();
 const P = PD({ atq: 0, vel: 0 });
 
-// Correr Wirwirün `seg` segundos, con una lista de [segundo, 'on'|'off', nota].
+// Correr Wirwir `seg` segundos, con una lista de [segundo, 'on'|'off', nota].
 function correr(s, seg, eventos, p = P) {
   const L = new Float32Array(Math.round(seg * FM));
   const R = new Float32Array(L.length);
@@ -362,14 +362,15 @@ function dB24() {
   a.ver('una onda empaquetada vuelve con su nombre y sus 16 armónicos', o && o.nombre === 'mía' && o.onda.n === 16 && o.onda.arm.length === 16 && o.onda.fas.length === 16 ? 1 : 0, 1, 0);
   a.ver('… con lo de afuera del rango y lo que no es número arreglado', o.onda.arm[0] === 1 && o.onda.arm[1] === 0.5 && o.onda.arm[2] === 1 && o.onda.arm[3] === 0 && o.onda.fas[1] === 1.5 ? 1 : 0, 1, 0);
   a.ver('… un preset no es una onda, ni una onda un preset', desempaquetarOnda(empaquetar('p', e)) === null && desempaquetar(empaquetarOnda('o', { n: 32, arm: [1] })) === null && desempaquetarOnda({ formato: 'pz-sampler-onda', onda: {} }) === null ? 1 : 0, 1, 0);
-  // (2026-11-30) el plugin pasó a llamarse Wirwirün: los archivos nuevos dicen `pz-wirwirun-…` y los
+  // (2026-11-30) el plugin pasó a llamarse Wirwir: los archivos nuevos dicen `pz-wirwir-…` y los
   // de antes, `pz-sampler-…`, se siguen abriendo
-  a.ver('los archivos nuevos llevan el nombre nuevo', empaquetar('p', e).formato === 'pz-wirwirun-preset' && empaquetarOnda('o', { n: 16, arm: [1] }).formato === 'pz-wirwirun-onda' ? 1 : 0, 1, 0);
+  a.ver('los archivos nuevos llevan el nombre nuevo', empaquetar('p', e).formato === 'pz-wirwir-preset' && empaquetarOnda('o', { n: 16, arm: [1] }).formato === 'pz-wirwir-onda' ? 1 : 0, 1, 0);
+  a.ver('… y los de unas horas como Wirwirün también', desempaquetar({ formato: 'pz-wirwirun-preset', estado: e }) !== null && desempaquetarOnda({ formato: 'pz-wirwirun-onda', onda: { n: 16, arm: [1] } }) !== null ? 1 : 0, 1, 0);
   a.ver('… y los de cuando se llamaba Sampler se siguen abriendo', desempaquetar({ formato: 'pz-sampler-preset', nombre: 'viejo', estado: e }) !== null && desempaquetarOnda({ formato: 'pz-sampler-onda', nombre: 'vieja', onda: { n: 16, arm: [1] } }) !== null ? 1 : 0, 1, 0);
   a.ver('ya no se guarda en el navegador', ['leerPropios', 'guardarPropio', 'borrarPropio'].some((k) => k in PRESETS) ? 1 : 0, 0, 0);
 }
 
-// 2026-11-29: el soplo (el modelo físico) salió de Wirwirün y es un proyecto aparte, rapiman/Neyen.
+// 2026-11-29: el soplo (el modelo físico) salió de Wirwir y es un proyecto aparte, rapiman/Neyen.
 // Lo que quedó guardado de entonces no rompe nada: una capa con `mod` no suena (y deja sonar a las
 // otras), y los parámetros de soplo que traiga un estado viejo no están entre los del plugin.
 {

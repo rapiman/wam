@@ -1,10 +1,10 @@
-// EL OSCILADOR DE UNA CAPA DE WIRWIRÜN: las formas clásicas, la onda dibujada (por armónicos) y
+// EL OSCILADOR DE UNA CAPA DE WIRWIR: las formas clásicas, la onda dibujada (por armónicos) y
 // el sync. (2026-11-29, JP: «sí, ordena todo»: estaba repartido dentro de `nucleo.js`; acá queda
 // junto y aparte, sin cambiar nada de cómo suena.)
 //
 // Solo cuentas, igual que el corazón: va como texto al hilo de audio con `mandarConFunciones`,
 // así que tiene que bastarse solo (sin imports ni variables de afuera). El corazón lo recibe:
-// `nucleoWirwirun(osciladorWirwirun)`. Lo que el oscilador NO hace queda en el corazón: la altura
+// `nucleoWirwir(osciladorWirwir)`. Lo que el oscilador NO hace queda en el corazón: la altura
 // de la nota, cuánto vale el sync en cada momento (su perilla, el vaivén y la envolvente de
 // altura), el desafinado (dos fases, una por oreja) y todo lo que viene después (envolventes,
 // filtro, modificadores, color).
@@ -34,7 +34,7 @@
 // entre dos ondas vecinas se pasa de a poco; la mueven también un vaivén (destino «Onda») y la
 // envolvente de altura (`ope`). El corazón elige las dos tablas y la mezcla; acá se leen.
 
-export function osciladorWirwirun() {
+export function osciladorWirwir() {
   // --- la onda dibujada: de armónicos a tablas, y de un ciclo dibujado a armónicos
   const TABLA = 2048;
   const NIVELES = [64, 32, 16, 8, 4, 2, 1];

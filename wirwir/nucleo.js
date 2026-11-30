@@ -1,4 +1,4 @@
-// EL CORAZÓN DE WIRWIRÜN (2026-11-24, JP: «me gustan las 3», piano con zonas, batería con una nota
+// EL CORAZÓN DE WIRWIR (2026-11-24, JP: «me gustan las 3», piano con zonas, batería con una nota
 // por sonido y tajadas; capas; «dónde parte la nota, loop y release, con o sin cambio de altura»).
 //
 // Solo cuentas: ni nodos del navegador ni nada de afuera. Así corre en el hilo de audio (va como
@@ -69,10 +69,10 @@
 // (El soplo —el modelado físico de bisel, labios y caña— estuvo acá del 2026-11-25 al 29; ahora es
 // un proyecto aparte, rapiman/Neyen. Una capa guardada con `mod` no suena: se salta sin error.)
 //
-// `oscilador`: la función `osciladorWirwirun` de `oscilador.js`. Llega como argumento (y no con un
+// `oscilador`: la función `osciladorWirwir` de `oscilador.js`. Llega como argumento (y no con un
 // import) porque las dos van como texto al hilo de audio y cada una tiene que bastarse sola.
 
-export function nucleoWirwirun(oscilador) {
+export function nucleoWirwir(oscilador) {
   const TIPOS_FILTRO = ['Apagado', 'Pasa bajos', 'Pasa altos', 'Pasa banda'];
   const FORMAS = ['Seno', 'Triángulo', 'Cuadrada', 'Sierra', 'Azar'];
   const DESTINOS = ['Altura', 'Volumen', 'Filtro', 'Distorsión', 'Paneo', 'Sync', 'Onda'];
@@ -624,7 +624,7 @@ export function nucleoWirwirun(oscilador) {
       return d;
     };
 
-    // Llenar `sL`, `sR` entre `desde` y `hasta`. Quien llama los deja en cero: Wirwirün suma sus
+    // Llenar `sL`, `sR` entre `desde` y `hasta`. Quien llama los deja en cero: Wirwir suma sus
     // voces y después les pasa la distorsión ahí mismo.
     function procesar(sL, sR, desde, hasta, p) {
       const n = hasta - desde;

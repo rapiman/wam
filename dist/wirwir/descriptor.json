@@ -1,8 +1,8 @@
 {
-    "identifier": "org.wedwed.pizarrita.wirwirun",
-    "name": "Wirwirün",
+    "identifier": "org.wedwed.pizarrita.wirwir",
+    "name": "Wirwir",
     "vendor": "Pizarrita",
-    "description": "Wirwirün: sampler y sintetizador por zonas: piano, batería o tajadas, hasta tres capas por sonido (audio u oscilador con ondas dibujadas, fila de ondas, sync y unísono)",
+    "description": "Wirwir: sampler y sintetizador por zonas: piano, batería o tajadas, hasta tres capas por sonido (audio u oscilador con ondas dibujadas, fila de ondas, sync y unísono)",
     "version": "0.1.0",
     "apiVersion": "2.0.0",
     "thumbnail": "",

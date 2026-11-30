@@ -46,22 +46,22 @@ for (const a of archivos) {
   for (const m of s.matchAll(/nombre: '([^']+)'/g)) mirar(m[1]);
   for (const m of s.matchAll(/\b(?:f|b)\('\w+', '([^']+)'/g)) mirar(m[1]);
   for (const m of s.matchAll(/(?:TIPOS|TIPOS_FILTRO|PENDIENTES|FORMAS|DESTINOS) = \[([^\]]+)\]/g)) for (const q of m[1].matchAll(/'([^']+)'/g)) mirar(q[1]);
-  // Wirwirün: nombres cortos, listas escritas ahí mismo, nombres con el número del vaivén y
+  // Wirwir: nombres cortos, listas escritas ahí mismo, nombres con el número del vaivén y
   // los títulos de sus pestañas
   for (const m of s.matchAll(/corto: '([^']+)'/g)) mirar(m[1]);
   for (const m of s.matchAll(/opciones: \[([^\]]+)\]/g)) for (const q of m[1].matchAll(/'([^']+)'/g)) mirar(q[1]);
   for (const m of s.matchAll(/nombre: `([^`]+)\$\{k\}`/g)) for (const k of [1, 2]) mirar(`${m[1]}${k}`);
   for (const m of s.matchAll(/^\s*\['\w+', '([^']+)'\],$/gm)) mirar(m[1]);
-  // las carpetas de Wirwirün: ['clave', 'Nombre', () => …]
+  // las carpetas de Wirwir: ['clave', 'Nombre', () => …]
   for (const m of s.matchAll(/^\s*\['\w+', '([^']+)', \(\) =>/gm)) mirar(m[1]);
   for (const m of s.matchAll(/label: `Banda \$\{b\}: ([^`]+)`/g)) mirar(m[1]);
   for (const m of s.matchAll(/titulo: '([^']+)'/g)) mirar(m[1]);
 }
-// Wirwirün arma muchos nombres por capa: cada parte de cada nombre, y cada opción, en la tabla
+// Wirwir arma muchos nombres por capa: cada parte de cada nombre, y cada opción, en la tabla
 {
-  const { nucleoWirwirun } = await import('../wirwirun/nucleo.js');
-  const { osciladorWirwirun } = await import('../wirwirun/oscilador.js');
-  for (const p of nucleoWirwirun(osciladorWirwirun).PARAMS) {
+  const { nucleoWirwir } = await import('../wirwir/nucleo.js');
+  const { osciladorWirwir } = await import('../wirwir/oscilador.js');
+  for (const p of nucleoWirwir(osciladorWirwir).PARAMS) {
     const partes = p.nombre.replace(/^(Banda|Capa) \d+: /, '').split(': ');
     if (/^(Banda|Capa) \d+: /.test(p.nombre)) mirar(p.nombre.split(' ')[0]);
     for (const x of partes) if (!/ \d$/.test(x) || !(x in _TEXTOS)) mirar(x);

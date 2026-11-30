@@ -1,10 +1,10 @@
-# Wirwirün — diseño (desde 2026-11-24)
+# Wirwir — diseño (desde 2026-11-24)
 
 **El nombre (2026-11-30):** hasta acá se llamó «Sampler». JP pidió un nombre en mapudungun que imitara un
-ruido: *wirwir*, «chillar o chirriar», onomatopeya (Smeets, 2008). La carpeta y los identificadores van
-sin diéresis: `wirwirun`, `org.wedwed.pizarrita.wirwirun`, archivos `pz-wirwirun-preset` y
-`pz-wirwirun-onda` (los `pz-sampler-…` de antes se siguen abriendo). Lo que sigue habla del «sampler»
-porque se escribió antes del cambio.
+ruido: *wirwir*, «chillar o chirriar», onomatopeya (Smeets, 2008). Unas horas se llamó «Wirwirün»; JP:
+«déjalo wirwir entonces». Carpeta y identificadores: `wirwir`, `org.wedwed.pizarrita.wirwir`, archivos
+`pz-wirwir-preset` y `pz-wirwir-onda` (los `pz-sampler-…` y `pz-wirwirun-…` de antes se siguen abriendo).
+Lo que sigue habla del «sampler» porque se escribió antes del cambio.
 
 Un solo WAM con los tres estilos que pidió JP: **piano** (zonas que cubren tramos del teclado),
 **batería** (cada nota dispara su sonido entero) y **tajadas** (un audio cortado en pedazos, cada

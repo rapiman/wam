@@ -1,8 +1,8 @@
-// Vista de la carátula de Wirwirün sin audio: un nodo de mentira con dos muestras inventadas.
+// Vista de la carátula de Wirwir sin audio: un nodo de mentira con dos muestras inventadas.
 import { crearCaratula } from '../caratula.js';
 import { energias, golpes } from '../tajadas.js';
-import { nucleoWirwirun } from '../nucleo.js';
-import { osciladorWirwirun } from '../oscilador.js';
+import { nucleoWirwir } from '../nucleo.js';
+import { osciladorWirwir } from '../oscilador.js';
 
 const FM = 44100;
 const picosDe = (c) => {
@@ -35,7 +35,7 @@ const bateria = new Float32Array(FM * 2);
   for (let i = 0; i < 0.3 * FM && i0 + i < bateria.length; i++) bateria[i0 + i] += (n % 2 ? 0.5 * azar() : 0.9 * Math.sin((2 * Math.PI * 60 * i) / FM)) * Math.exp(-i / (largo * FM));
 });
 
-const N = nucleoWirwirun(osciladorWirwirun);
+const N = nucleoWirwir(osciladorWirwir);
 const params = {};
 for (const p of N.PARAMS) params[p.id] = { id: p.id, value: p.defecto };
 const oyentes = new Set();
