@@ -1,16 +1,16 @@
-// EL PROCESADOR DEL SAMPLER (hilo de audio). Va como texto con `mandarConFunciones` junto con
-// `nucleoSampler` y `osciladorSampler`: tiene que bastarse solo.
+// EL PROCESADOR DE WIRWIRÜN (hilo de audio). Va como texto con `mandarConFunciones` junto con
+// `nucleoWirwirun` y `osciladorWirwirun`: tiene que bastarse solo.
 //
 // Recibe: las notas por MIDI (`wam-midi`: 0x90 encender, 0x80 apagar, CC 120/123 callar todo) y,
 // por el puerto, lo que manda el nodo: { pz: 'muestra', m, canales, fm } (los canales ya
 // decodificados), { pz: 'quitar', m }, { pz: 'inst', inst } (las zonas) y { pz: 'callar' }.
-export function procesadorSampler(moduleId, nucleo, oscilador) {
+export function procesadorWirwirun(moduleId, nucleo, oscilador) {
   const ambito = globalThis.webAudioModules.getModuleScope(moduleId);
   const { WamProcessor, WamParameterInfo } = ambito;
   const N = nucleo(oscilador);
   const ids = N.PARAMS.map((p) => p.id);
 
-  class ProcesadorSampler extends WamProcessor {
+  class ProcesadorWirwirun extends WamProcessor {
     constructor(options) {
       super(options);
       this._s = N.crear(sampleRate);
@@ -80,7 +80,7 @@ export function procesadorSampler(moduleId, nucleo, oscilador) {
   }
 
   try {
-    registerProcessor(moduleId, ProcesadorSampler);
+    registerProcessor(moduleId, ProcesadorWirwirun);
   } catch (e) {
     // ya estaba registrado
   }

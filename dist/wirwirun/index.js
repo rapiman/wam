@@ -1555,16 +1555,16 @@ var WamNode = class extends AudioWorkletNode {
   }
 };
 
-// sampler/descriptor.json
+// wirwirun/descriptor.json
 var descriptor_default = {
-  identifier: "org.wedwed.pizarrita.sampler",
-  name: "Sampler",
+  identifier: "org.wedwed.pizarrita.wirwirun",
+  name: "Wirwir\xFCn",
   vendor: "Pizarrita",
-  description: "Sampler por zonas: piano o bater\xEDa, hasta tres capas por sonido, cada una con entrada, loop y release",
+  description: "Wirwir\xFCn: sampler y sintetizador por zonas: piano, bater\xEDa o tajadas, hasta tres capas por sonido (audio u oscilador con ondas dibujadas, fila de ondas, sync y un\xEDsono)",
   version: "0.1.0",
   apiVersion: "2.0.0",
   thumbnail: "",
-  keywords: ["instrument", "sampler"],
+  keywords: ["instrument", "sampler", "synth", "wavetable"],
   isInstrument: true,
   website: "",
   hasAudioInput: false,
@@ -1589,8 +1589,8 @@ function mandarConFunciones(audioWorklet, fn, moduleId, ...cosas) {
   return audioWorklet.addModule(url).finally(() => URL.revokeObjectURL(url));
 }
 
-// sampler/nucleo.js
-function nucleoSampler(oscilador) {
+// wirwirun/nucleo.js
+function nucleoWirwirun(oscilador) {
   const TIPOS_FILTRO = ["Apagado", "Pasa bajos", "Pasa altos", "Pasa banda"];
   const FORMAS = ["Seno", "Tri\xE1ngulo", "Cuadrada", "Sierra", "Azar"];
   const DESTINOS = ["Altura", "Volumen", "Filtro", "Distorsi\xF3n", "Paneo", "Sync", "Onda"];
@@ -2409,8 +2409,8 @@ function nucleoSampler(oscilador) {
   return { PARAMS, TIPOS_FILTRO, FORMAS, DESTINOS, POLARIDAD, crear, cicloDibujado, armonicosDeCiclo, armonicosDeOsc };
 }
 
-// sampler/oscilador.js
-function osciladorSampler() {
+// wirwirun/oscilador.js
+function osciladorWirwirun() {
   const TABLA = 2048;
   const NIVELES = [64, 32, 16, 8, 4, 2, 1];
   const CUANTOS = [16, 32, 64];
@@ -2548,13 +2548,13 @@ function osciladorSampler() {
   return { TABLA, CUANTOS, MAX_FILA, armonicosDeOsc, tablasDibujadas, filaDeOsc, tablasDeFila, tablaPara, cicloDibujado, armonicosDeCiclo, blep, onda, cruda, oscilar };
 }
 
-// sampler/procesador.js
-function procesadorSampler(moduleId, nucleo, oscilador) {
+// wirwirun/procesador.js
+function procesadorWirwirun(moduleId, nucleo, oscilador) {
   const ambito = globalThis.webAudioModules.getModuleScope(moduleId);
   const { WamProcessor, WamParameterInfo } = ambito;
   const N2 = nucleo(oscilador);
   const ids = N2.PARAMS.map((p) => p.id);
-  class ProcesadorSampler extends WamProcessor {
+  class ProcesadorWirwirun extends WamProcessor {
     constructor(options) {
       super(options);
       this._s = N2.crear(sampleRate);
@@ -2617,7 +2617,7 @@ function procesadorSampler(moduleId, nucleo, oscilador) {
     }
   }
   try {
-    registerProcessor(moduleId, ProcesadorSampler);
+    registerProcessor(moduleId, ProcesadorWirwirun);
   } catch (e) {
   }
 }
@@ -2957,13 +2957,13 @@ var TEXTOS = {
   Ecualizador: ["Equalizer", "Equalizador", "\xC9galiseur", "Ekualizadorea", "\u042D\u043A\u0432\u0430\u043B\u0430\u0439\u0437\u0435\u0440", "\u30A4\u30B3\u30E9\u30A4\u30B6\u30FC", "\uC774\uD004\uB77C\uC774\uC800", "\u5747\u8861\u5668", "\u0E2D\u0E35\u0E04\u0E27\u0E2D\u0E44\u0E25\u0E40\u0E0B\u0E2D\u0E23\u0E4C"],
   Compresor: ["Compressor", "Compressor", "Compresseur", "Konpresorea", "\u041A\u043E\u043C\u043F\u0440\u0435\u0441\u0441\u043E\u0440", "\u30B3\u30F3\u30D7\u30EC\u30C3\u30B5\u30FC", "\uCEF4\uD504\uB808\uC11C", "\u538B\u7F29\u5668", "\u0E04\u0E2D\u0E21\u0E40\u0E1E\u0E23\u0E2A\u0E40\u0E0B\u0E2D\u0E23\u0E4C"],
   Limitador: ["Limiter", "Limitador", "Limiteur", "Mugatzailea", "\u041B\u0438\u043C\u0438\u0442\u0435\u0440", "\u30EA\u30DF\u30C3\u30BF\u30FC", "\uB9AC\uBBF8\uD130", "\u9650\u5236\u5668", "\u0E25\u0E34\u0E21\u0E34\u0E15\u0E40\u0E15\u0E2D\u0E23\u0E4C"],
-  // --- los presets del sampler (2026-11-26)
+  // --- los presets de Wirwirün (antes «Sampler») (2026-11-26)
   "Bajo de sierra": ["Saw bass", "Baixo serra", "Basse en dents de scie", "Zerra-baxua", "\u041F\u0438\u043B\u043E\u043E\u0431\u0440\u0430\u0437\u043D\u044B\u0439 \u0431\u0430\u0441", "\u30CE\u30B3\u30AE\u30EA\u6CE2\u30D9\u30FC\u30B9", "\uD1B1\uB2C8\uD30C \uBCA0\uC774\uC2A4", "\u952F\u9F7F\u6CE2\u8D1D\u65AF", "\u0E40\u0E1A\u0E2A\u0E04\u0E25\u0E37\u0E48\u0E19\u0E1F\u0E31\u0E19\u0E40\u0E25\u0E37\u0E48\u0E2D\u0E22"],
   Cuerdas: ["Strings", "Cordas", "Cordes", "Hariak", "\u0421\u0442\u0440\u0443\u043D\u043D\u044B\u0435", "\u30B9\u30C8\u30EA\u30F3\u30B0\u30B9", "\uC2A4\uD2B8\uB9C1", "\u5F26\u4E50", "\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2A\u0E32\u0E22"],
   \u00D3rgano: ["Organ", "\xD3rg\xE3o", "Orgue", "Organoa", "\u041E\u0440\u0433\u0430\u043D", "\u30AA\u30EB\u30AC\u30F3", "\uC624\uB974\uAC04", "\u98CE\u7434", "\u0E2D\u0E2D\u0E23\u0E4C\u0E41\u0E01\u0E19"],
   Punteo: ["Pluck", "Dedilhado", "Pinc\xE9", "Punteatua", "\u0429\u0438\u043F\u043E\u043A", "\u30D7\u30E9\u30C3\u30AF", "\uD50C\uB7ED", "\u62E8\u5F26", "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E14\u0E35\u0E14"],
   "Solista cuadrado": ["Square lead", "Solo quadrado", "Lead carr\xE9", "Bakarlari karratua", "\u041A\u0432\u0430\u0434\u0440\u0430\u0442\u043D\u044B\u0439 \u043B\u0438\u0434", "\u77E9\u5F62\u6CE2\u30EA\u30FC\u30C9", "\uC0AC\uAC01\uD30C \uB9AC\uB4DC", "\u65B9\u6CE2\u4E3B\u97F3", "\u0E25\u0E35\u0E14\u0E04\u0E25\u0E37\u0E48\u0E19\u0E2A\u0E35\u0E48\u0E40\u0E2B\u0E25\u0E35\u0E48\u0E22\u0E21"],
-  // --- la onda dibujada del sampler (2026-11-29)
+  // --- la onda dibujada de Wirwirün (2026-11-29)
   Dibujada: ["Drawn", "Desenhada", "Dessin\xE9e", "Marraztua", "\u041D\u0430\u0440\u0438\u0441\u043E\u0432\u0430\u043D\u043D\u0430\u044F", "\u624B\u63CF\u304D", "\uC9C1\uC811 \uADF8\uB9AC\uAE30", "\u624B\u7ED8", "\u0E27\u0E32\u0E14\u0E40\u0E2D\u0E07"],
   Arm\u00F3nicos: ["Harmonics", "Harm\xF4nicos", "Harmoniques", "Harmonikoak", "\u0413\u0430\u0440\u043C\u043E\u043D\u0438\u043A\u0438", "\u500D\u97F3", "\uBC30\uC74C", "\u8C10\u6CE2", "\u0E2E\u0E32\u0E23\u0E4C\u0E21\u0E2D\u0E19\u0E34\u0E01"],
   "Partir de:": ["Start from:", "Partir de:", "Partir de :", "Abiapuntua:", "\u041D\u0430\u0447\u0430\u0442\u044C \u0441:", "\u5143\u306B\u3059\u308B:", "\uC2DC\uC791 \uBAA8\uC591:", "\u8D77\u59CB\u5F62\u72B6:", "\u0E40\u0E23\u0E34\u0E48\u0E21\u0E08\u0E32\u0E01:"],
@@ -2972,7 +2972,7 @@ var TEXTOS = {
   Sync: ["Sync", "Sync", "Sync", "Sync", "\u0421\u0438\u043D\u0445\u0440.", "\u30B7\u30F3\u30AF", "\uC2F1\uD06C", "\u540C\u6B65", "\u0E0B\u0E34\u0E07\u0E01\u0E4C"],
   "Sync por la envolvente de altura": ["Sync by the pitch envelope", "Sync pela envolvente de altura", "Sync par l\u2019enveloppe de hauteur", "Sync tonu-inguratzailearen arabera", "\u0421\u0438\u043D\u0445\u0440. \u043E\u0442 \u043E\u0433\u0438\u0431\u0430\u044E\u0449\u0435\u0439 \u0432\u044B\u0441\u043E\u0442\u044B", "\u30D4\u30C3\u30C1\u30A8\u30F3\u30D9\u30ED\u30FC\u30D7\u306B\u3088\u308B\u30B7\u30F3\u30AF", "\uD53C\uCE58 \uC5D4\uBCA8\uB85C\uD504\uC5D0 \uB530\uB978 \uC2F1\uD06C", "\u7531\u97F3\u9AD8\u5305\u7EDC\u63A7\u5236\u540C\u6B65", "\u0E0B\u0E34\u0E07\u0E01\u0E4C\u0E15\u0E32\u0E21\u0E40\u0E2D\u0E19\u0E40\u0E27\u0E42\u0E25\u0E1B\u0E02\u0E2D\u0E07\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E40\u0E2A\u0E35\u0E22\u0E07"],
   "Sync por altura": ["Sync by pitch", "Sync por altura", "Sync par hauteur", "Sync tonuz", "\u0421\u0438\u043D\u0445\u0440. \u0432\u044B\u0441\u043E\u0442\u043E\u0439", "\u30D4\u30C3\u30C1\u3067\u30B7\u30F3\u30AF", "\uD53C\uCE58\uB85C \uC2F1\uD06C", "\u97F3\u9AD8\u540C\u6B65", "\u0E0B\u0E34\u0E07\u0E01\u0E4C\u0E15\u0E32\u0E21\u0E40\u0E2A\u0E35\u0E22\u0E07"],
-  // --- la fila de ondas del sampler (2026-11-29)
+  // --- la fila de ondas de Wirwirün (2026-11-29)
   "Posici\xF3n de la onda": ["Wave position", "Posi\xE7\xE3o da onda", "Position de l\u2019onde", "Uhinaren posizioa", "\u041F\u043E\u0437\u0438\u0446\u0438\u044F \u0432\u043E\u043B\u043D\u044B", "\u6CE2\u5F62\u306E\u4F4D\u7F6E", "\uD30C\uD615 \uC704\uCE58", "\u6CE2\u5F62\u4F4D\u7F6E", "\u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07\u0E04\u0E25\u0E37\u0E48\u0E19"],
   "Posici\xF3n": ["Position", "Posi\xE7\xE3o", "Position", "Posizioa", "\u041F\u043E\u0437\u0438\u0446\u0438\u044F", "\u4F4D\u7F6E", "\uC704\uCE58", "\u4F4D\u7F6E", "\u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07"],
   "Posici\xF3n de la onda por la envolvente de altura": ["Wave position by the pitch envelope", "Posi\xE7\xE3o da onda pela envolvente de altura", "Position de l\u2019onde par l\u2019enveloppe de hauteur", "Uhinaren posizioa tonu-inguratzailearen arabera", "\u041F\u043E\u0437\u0438\u0446\u0438\u044F \u0432\u043E\u043B\u043D\u044B \u043E\u0442 \u043E\u0433\u0438\u0431\u0430\u044E\u0449\u0435\u0439 \u0432\u044B\u0441\u043E\u0442\u044B", "\u30D4\u30C3\u30C1\u30A8\u30F3\u30D9\u30ED\u30FC\u30D7\u306B\u3088\u308B\u6CE2\u5F62\u306E\u4F4D\u7F6E", "\uD53C\uCE58 \uC5D4\uBCA8\uB85C\uD504\uC5D0 \uB530\uB978 \uD30C\uD615 \uC704\uCE58", "\u7531\u97F3\u9AD8\u5305\u7EDC\u63A7\u5236\u6CE2\u5F62\u4F4D\u7F6E", "\u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07\u0E04\u0E25\u0E37\u0E48\u0E19\u0E15\u0E32\u0E21\u0E40\u0E2D\u0E19\u0E40\u0E27\u0E42\u0E25\u0E1B\u0E02\u0E2D\u0E07\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E40\u0E2A\u0E35\u0E22\u0E07"],
@@ -2991,7 +2991,7 @@ var TEXTOS = {
     "\u6709\u4E24\u4E2A\u6216\u66F4\u591A\u6CE2\u5F62\u65F6\uFF0C\u201C\u4F4D\u7F6E\u201D\u4F1A\u5728\u97F3\u7B26\u53D1\u58F0\u65F6\u4ECE\u4E00\u4E2A\u8FC7\u6E21\u5230\u53E6\u4E00\u4E2A",
     "\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E21\u0E35\u0E04\u0E25\u0E37\u0E48\u0E19\u0E15\u0E31\u0E49\u0E07\u0E41\u0E15\u0E48\u0E2A\u0E2D\u0E07\u0E04\u0E25\u0E37\u0E48\u0E19\u0E02\u0E36\u0E49\u0E19\u0E44\u0E1B \xAB\u0E15\u0E33\u0E41\u0E2B\u0E19\u0E48\u0E07\xBB \u0E08\u0E30\u0E40\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E08\u0E32\u0E01\u0E04\u0E25\u0E37\u0E48\u0E19\u0E2B\u0E19\u0E36\u0E48\u0E07\u0E44\u0E1B\u0E2D\u0E35\u0E01\u0E04\u0E25\u0E37\u0E48\u0E19\u0E02\u0E13\u0E30\u0E17\u0E35\u0E48\u0E42\u0E19\u0E49\u0E15\u0E14\u0E31\u0E07\u0E2D\u0E22\u0E39\u0E48"
   ],
-  // --- el unísono del sampler (2026-11-29)
+  // --- el unísono de Wirwirün (2026-11-29)
   Un\u00EDsono: ["Unison", "Un\xEDssono", "Unisson", "Unisonoa", "\u0423\u043D\u0438\u0441\u043E\u043D", "\u30E6\u30CB\u30BE\u30F3", "\uC720\uB2C8\uC98C", "\u9F50\u594F", "\u0E22\u0E39\u0E19\u0E34\u0E0B\u0E31\u0E19"],
   "Voces del un\xEDsono": ["Unison voices", "Vozes do un\xEDssono", "Voix de l\u2019unisson", "Unisonoaren ahotsak", "\u0413\u043E\u043B\u043E\u0441\u0430 \u0443\u043D\u0438\u0441\u043E\u043D\u0430", "\u30E6\u30CB\u30BE\u30F3\u306E\u30DC\u30A4\u30B9\u6570", "\uC720\uB2C8\uC98C \uBCF4\uC774\uC2A4", "\u9F50\u594F\u58F0\u90E8", "\u0E08\u0E33\u0E19\u0E27\u0E19\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E22\u0E39\u0E19\u0E34\u0E0B\u0E31\u0E19"],
   Voces: ["Voices", "Vozes", "Voix", "Ahotsak", "\u0413\u043E\u043B\u043E\u0441\u0430", "\u30DC\u30A4\u30B9", "\uBCF4\uC774\uC2A4", "\u58F0\u90E8", "\u0E40\u0E2A\u0E35\u0E22\u0E07"],
@@ -3024,12 +3024,12 @@ var TEXTOS = {
   "Guardado en la caja": ["Saved in the drum machine", "Salvo na caixa", "Enregistr\xE9 dans la bo\xEEte", "Kutxan gordeta", "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u043E \u0432 \u0434\u0440\u0430\u043C-\u043C\u0430\u0448\u0438\u043D\u0435", "\u30EA\u30BA\u30E0\u30DC\u30C3\u30AF\u30B9\u306B\u4FDD\u5B58\u3057\u307E\u3057\u305F", "\uB4DC\uB7FC \uBA38\uC2E0\uC5D0 \uC800\uC7A5\uB428", "\u5DF2\u5B58\u5230\u9F13\u673A", "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E43\u0E19\u0E01\u0E25\u0E48\u0E2D\u0E07\u0E08\u0E31\u0E07\u0E2B\u0E27\u0E30\u0E41\u0E25\u0E49\u0E27"],
   "No se pudo guardar en la caja": ["Could not save in the drum machine", "N\xE3o foi poss\xEDvel salvar na caixa", "Impossible d\u2019enregistrer dans la bo\xEEte", "Ezin izan da kutxan gorde", "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0432 \u0434\u0440\u0430\u043C-\u043C\u0430\u0448\u0438\u043D\u0435", "\u30EA\u30BA\u30E0\u30DC\u30C3\u30AF\u30B9\u306B\u4FDD\u5B58\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F", "\uB4DC\uB7FC \uBA38\uC2E0\uC5D0 \uC800\uC7A5\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4", "\u65E0\u6CD5\u5B58\u5230\u9F13\u673A", "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E43\u0E19\u0E01\u0E25\u0E48\u0E2D\u0E07\u0E08\u0E31\u0E07\u0E2B\u0E27\u0E30\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49"],
   "Falta el nombre del preset": ["The preset needs a name", "Falta o nome da predefini\xE7\xE3o", "Il manque le nom du pr\xE9r\xE9glage", "Aurrezarpenaren izena falta da", "\u041D\u0443\u0436\u043D\u043E \u0438\u043C\u044F \u043F\u0440\u0435\u0441\u0435\u0442\u0430", "\u30D7\u30EA\u30BB\u30C3\u30C8\u540D\u304C\u3042\u308A\u307E\u305B\u3093", "\uD504\uB9AC\uC14B \uC774\uB984\uC774 \uC5C6\uC2B5\uB2C8\uB2E4", "\u7F3A\u5C11\u9884\u8BBE\u540D\u79F0", "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E0A\u0E37\u0E48\u0E2D\u0E1E\u0E23\u0E35\u0E40\u0E0B\u0E47\u0E15"],
-  "Ese archivo no es un preset del sampler": ["That file is not a sampler preset", "Esse arquivo n\xE3o \xE9 uma predefini\xE7\xE3o do sampler", "Ce fichier n\u2019est pas un pr\xE9r\xE9glage du sampler", "Fitxategi hori ez da samplerraren aurrezarpen bat", "\u042D\u0442\u043E\u0442 \u0444\u0430\u0439\u043B \u043D\u0435 \u043F\u0440\u0435\u0441\u0435\u0442 \u0441\u044D\u043C\u043F\u043B\u0435\u0440\u0430", "\u305D\u306E\u30D5\u30A1\u30A4\u30EB\u306F\u30B5\u30F3\u30D7\u30E9\u30FC\u306E\u30D7\u30EA\u30BB\u30C3\u30C8\u3067\u306F\u3042\u308A\u307E\u305B\u3093", "\uADF8 \uD30C\uC77C\uC740 \uC0D8\uD50C\uB7EC \uD504\uB9AC\uC14B\uC774 \uC544\uB2D9\uB2C8\uB2E4", "\u8BE5\u6587\u4EF6\u4E0D\u662F\u91C7\u6837\u5668\u9884\u8BBE", "\u0E44\u0E1F\u0E25\u0E4C\u0E19\u0E31\u0E49\u0E19\u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48\u0E1E\u0E23\u0E35\u0E40\u0E0B\u0E47\u0E15\u0E02\u0E2D\u0E07\u0E41\u0E0B\u0E21\u0E40\u0E1E\u0E25\u0E2D\u0E23\u0E4C"],
+  "Ese archivo no es un preset de Wirwir\xFCn": ["That file is not a Wirwir\xFCn preset", "Esse arquivo n\xE3o \xE9 uma predefini\xE7\xE3o do Wirwir\xFCn", "Ce fichier n\u2019est pas un pr\xE9r\xE9glage de Wirwir\xFCn", "Fitxategi hori ez da Wirwir\xFCnen aurrezarpen bat", "\u042D\u0442\u043E\u0442 \u0444\u0430\u0439\u043B \u043D\u0435 \u043F\u0440\u0435\u0441\u0435\u0442 Wirwir\xFCn", "\u3053\u306E\u30D5\u30A1\u30A4\u30EB\u306FWirwir\xFCn\u306E\u30D7\u30EA\u30BB\u30C3\u30C8\u3067\u306F\u3042\u308A\u307E\u305B\u3093", "\uC774 \uD30C\uC77C\uC740 Wirwir\xFCn \uD504\uB9AC\uC14B\uC774 \uC544\uB2D9\uB2C8\uB2E4", "\u8BE5\u6587\u4EF6\u4E0D\u662F Wirwir\xFCn \u9884\u8BBE", "\u0E44\u0E1F\u0E25\u0E4C\u0E19\u0E35\u0E49\u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48\u0E1E\u0E23\u0E35\u0E40\u0E0B\u0E47\u0E15\u0E02\u0E2D\u0E07 Wirwir\xFCn"],
   // --- las ondas guardadas (2026-11-29)
   Onda: ["Wave", "Onda", "Onde", "Uhina", "\u0412\u043E\u043B\u043D\u0430", "\u6CE2\u5F62", "\uD30C\uD615", "\u6CE2\u5F62", "\u0E04\u0E25\u0E37\u0E48\u0E19"],
   "Nombre de la onda": ["Wave name", "Nome da onda", "Nom de l\u2019onde", "Uhinaren izena", "\u0418\u043C\u044F \u0432\u043E\u043B\u043D\u044B", "\u6CE2\u5F62\u540D", "\uD30C\uD615 \uC774\uB984", "\u6CE2\u5F62\u540D\u79F0", "\u0E0A\u0E37\u0E48\u0E2D\u0E04\u0E25\u0E37\u0E48\u0E19"],
   "Falta el nombre de la onda": ["The wave needs a name", "Falta o nome da onda", "Il manque le nom de l\u2019onde", "Uhinaren izena falta da", "\u041D\u0443\u0436\u043D\u043E \u0438\u043C\u044F \u0432\u043E\u043B\u043D\u044B", "\u6CE2\u5F62\u540D\u304C\u3042\u308A\u307E\u305B\u3093", "\uD30C\uD615 \uC774\uB984\uC774 \uC5C6\uC2B5\uB2C8\uB2E4", "\u7F3A\u5C11\u6CE2\u5F62\u540D\u79F0", "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E0A\u0E37\u0E48\u0E2D\u0E04\u0E25\u0E37\u0E48\u0E19"],
-  "Ese archivo no es una onda del sampler": ["That file is not a sampler wave", "Esse arquivo n\xE3o \xE9 uma onda do sampler", "Ce fichier n\u2019est pas une onde du sampler", "Fitxategi hori ez da samplerraren uhin bat", "\u042D\u0442\u043E\u0442 \u0444\u0430\u0439\u043B \u043D\u0435 \u0432\u043E\u043B\u043D\u0430 \u0441\u044D\u043C\u043F\u043B\u0435\u0440\u0430", "\u305D\u306E\u30D5\u30A1\u30A4\u30EB\u306F\u30B5\u30F3\u30D7\u30E9\u30FC\u306E\u6CE2\u5F62\u3067\u306F\u3042\u308A\u307E\u305B\u3093", "\uADF8 \uD30C\uC77C\uC740 \uC0D8\uD50C\uB7EC \uD30C\uD615\uC774 \uC544\uB2D9\uB2C8\uB2E4", "\u8BE5\u6587\u4EF6\u4E0D\u662F\u91C7\u6837\u5668\u6CE2\u5F62", "\u0E44\u0E1F\u0E25\u0E4C\u0E19\u0E31\u0E49\u0E19\u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48\u0E04\u0E25\u0E37\u0E48\u0E19\u0E02\u0E2D\u0E07\u0E41\u0E0B\u0E21\u0E40\u0E1E\u0E25\u0E2D\u0E23\u0E4C"],
+  "Ese archivo no es una onda de Wirwir\xFCn": ["That file is not a Wirwir\xFCn wave", "Esse arquivo n\xE3o \xE9 uma onda do Wirwir\xFCn", "Ce fichier n\u2019est pas une onde de Wirwir\xFCn", "Fitxategi hori ez da Wirwir\xFCnen uhin bat", "\u042D\u0442\u043E\u0442 \u0444\u0430\u0439\u043B \u043D\u0435 \u0432\u043E\u043B\u043D\u0430 Wirwir\xFCn", "\u3053\u306E\u30D5\u30A1\u30A4\u30EB\u306FWirwir\xFCn\u306E\u6CE2\u5F62\u3067\u306F\u3042\u308A\u307E\u305B\u3093", "\uC774 \uD30C\uC77C\uC740 Wirwir\xFCn \uD30C\uD615\uC774 \uC544\uB2D9\uB2C8\uB2E4", "\u8BE5\u6587\u4EF6\u4E0D\u662F Wirwir\xFCn \u6CE2\u5F62", "\u0E44\u0E1F\u0E25\u0E4C\u0E19\u0E35\u0E49\u0E44\u0E21\u0E48\u0E43\u0E0A\u0E48\u0E04\u0E25\u0E37\u0E48\u0E19\u0E02\u0E2D\u0E07 Wirwir\xFCn"],
   "Los audios abiertos desde el computador no quedan en el preset": ["Audio opened from the computer is not kept in the preset", "Os \xE1udios abertos do computador n\xE3o ficam na predefini\xE7\xE3o", "Les sons ouverts depuis l\u2019ordinateur ne restent pas dans le pr\xE9r\xE9glage", "Ordenagailutik irekitako audioak ez dira aurrezarpenean gelditzen", "\u0410\u0443\u0434\u0438\u043E, \u043E\u0442\u043A\u0440\u044B\u0442\u043E\u0435 \u0441 \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u0430, \u043D\u0435 \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u0435\u0442\u0441\u044F \u0432 \u043F\u0440\u0435\u0441\u0435\u0442\u0435", "\u30B3\u30F3\u30D4\u30E5\u30FC\u30BF\u30FC\u304B\u3089\u958B\u3044\u305F\u97F3\u58F0\u306F\u30D7\u30EA\u30BB\u30C3\u30C8\u306B\u6B8B\u308A\u307E\u305B\u3093", "\uCEF4\uD4E8\uD130\uC5D0\uC11C \uC5F0 \uC624\uB514\uC624\uB294 \uD504\uB9AC\uC14B\uC5D0 \uB0A8\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4", "\u4ECE\u7535\u8111\u6253\u5F00\u7684\u97F3\u9891\u4E0D\u4F1A\u4FDD\u5B58\u5728\u9884\u8BBE\u4E2D", "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E17\u0E35\u0E48\u0E40\u0E1B\u0E34\u0E14\u0E08\u0E32\u0E01\u0E04\u0E2D\u0E21\u0E1E\u0E34\u0E27\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E08\u0E30\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01\u0E40\u0E01\u0E47\u0E1A\u0E43\u0E19\u0E1E\u0E23\u0E35\u0E40\u0E0B\u0E47\u0E15"],
   // --- los parámetros
   Tipo: ["Type", "Tipo", "Type", "Mota", "\u0422\u0438\u043F", "\u30BF\u30A4\u30D7", "\uC720\uD615", "\u7C7B\u578B", "\u0E1B\u0E23\u0E30\u0E40\u0E20\u0E17"],
@@ -3076,8 +3076,7 @@ var TEXTOS = {
   Seno: ["Sine", "Senoide", "Sinus", "Sinua", "\u0421\u0438\u043D\u0443\u0441", "\u30B5\u30A4\u30F3", "\uC0AC\uC778", "\u6B63\u5F26", "\u0E44\u0E0B\u0E19\u0E4C"],
   Tri\u00E1ngulo: ["Triangle", "Tri\xE2ngulo", "Triangle", "Triangelua", "\u0422\u0440\u0435\u0443\u0433\u043E\u043B\u044C\u043D\u0438\u043A", "\u4E09\u89D2", "\uC0BC\uAC01", "\u4E09\u89D2", "\u0E2A\u0E32\u0E21\u0E40\u0E2B\u0E25\u0E35\u0E48\u0E22\u0E21"],
   Cuadrada: ["Square", "Quadrada", "Carr\xE9", "Karratua", "\u041F\u0440\u044F\u043C\u043E\u0443\u0433\u043E\u043B\u044C\u043D\u0430\u044F", "\u77E9\u5F62", "\uC0AC\uAC01", "\u65B9\u6CE2", "\u0E2A\u0E35\u0E48\u0E40\u0E2B\u0E25\u0E35\u0E48\u0E22\u0E21"],
-  // --- el sampler
-  Sampler: ["Sampler", "Sampler", "\xC9chantillonneur", "Sampler-a", "\u0421\u044D\u043C\u043F\u043B\u0435\u0440", "\u30B5\u30F3\u30D7\u30E9\u30FC", "\uC0D8\uD50C\uB7EC", "\u91C7\u6837\u5668", "\u0E41\u0E0B\u0E21\u0E40\u0E1E\u0E25\u0E2D\u0E23\u0E4C"],
+  // --- Wirwirün (antes «Sampler»)
   Volumen: ["Volume", "Volume", "Volume", "Bolumena", "\u0413\u0440\u043E\u043C\u043A\u043E\u0441\u0442\u044C", "\u97F3\u91CF", "\uBCFC\uB968", "\u97F3\u91CF", "\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E40\u0E2A\u0E35\u0E22\u0E07"],
   Paneo: ["Pan", "Pan", "Panoramique", "Panoramikoa", "\u041F\u0430\u043D\u043E\u0440\u0430\u043C\u0430", "\u30D1\u30F3", "\uD32C", "\u58F0\u50CF", "\u0E41\u0E1E\u0E19"],
   Afinaci\u00F3n: ["Tuning", "Afina\xE7\xE3o", "Accord", "Afinazioa", "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430", "\u30C1\u30E5\u30FC\u30CB\u30F3\u30B0", "\uD29C\uB2DD", "\u8C03\u97F3", "\u0E01\u0E32\u0E23\u0E08\u0E39\u0E19"],
@@ -3325,7 +3324,7 @@ function traducirInfo(info, cual = idioma()) {
   return sal;
 }
 
-// sampler/tajadas.js
+// wirwirun/tajadas.js
 var HOP = 256;
 var SEPARACION_S = 0.05;
 var PISO_DB = 45;
@@ -3376,7 +3375,7 @@ function golpes(en, sens = 50) {
 }
 var parejos = (dur, n) => Array.from({ length: Math.max(1, n) }, (_, i) => i * dur / Math.max(1, n));
 
-// sampler/moldear.js
+// wirwirun/moldear.js
 var W = 536;
 var H = 130;
 var MESETA = 64;
@@ -3629,9 +3628,11 @@ function crearMoldeado(nodo, N2, colores) {
   };
 }
 
-// sampler/presets.js
-var FORMATO = "pz-sampler-preset";
-var FORMATO_ONDA = "pz-sampler-onda";
+// wirwirun/presets.js
+var FORMATO = "pz-wirwirun-preset";
+var FORMATO_ANTES = "pz-sampler-preset";
+var FORMATO_ONDA = "pz-wirwirun-onda";
+var FORMATO_ONDA_ANTES = "pz-sampler-onda";
 var EN_CAJA_ONDA = "onda:";
 var TODO = (capas) => ({ zonas: [{ baja: 0, alta: 127, raiz: 60, capas }] });
 var osc = (forma, mas = {}) => ({ osc: { forma, ancho: 50 }, ...mas });
@@ -3730,7 +3731,7 @@ function estadoDeFabrica(P, params) {
 }
 var empaquetar = (nombre, estado) => ({ formato: FORMATO, version: 1, nombre, estado });
 function desempaquetar(d) {
-  if (!d || typeof d !== "object" || d.formato !== FORMATO || !d.estado || typeof d.estado !== "object") return null;
+  if (!d || typeof d !== "object" || d.formato !== FORMATO && d.formato !== FORMATO_ANTES || !d.estado || typeof d.estado !== "object") return null;
   return { nombre: typeof d.nombre === "string" ? d.nombre : "", estado: d.estado };
 }
 var sinDireccion = (nodo) => Object.values(nodo.muestras || {}).filter((x) => !x.url).length;
@@ -3746,13 +3747,13 @@ var limpiarOnda = (o) => {
 };
 var empaquetarOnda = (nombre, osc2) => ({ formato: FORMATO_ONDA, version: 1, nombre, onda: limpiarOnda(osc2) });
 function desempaquetarOnda(d) {
-  if (!d || typeof d !== "object" || d.formato !== FORMATO_ONDA) return null;
+  if (!d || typeof d !== "object" || d.formato !== FORMATO_ONDA && d.formato !== FORMATO_ONDA_ANTES) return null;
   const onda = limpiarOnda(d.onda);
   return onda ? { nombre: typeof d.nombre === "string" ? d.nombre : "", onda } : null;
 }
 
-// sampler/caratula.js
-var N = nucleoSampler(osciladorSampler);
+// wirwirun/caratula.js
+var N = nucleoWirwirun(osciladorWirwirun);
 var NOTA_BAJA = 24;
 var NOTA_ALTA = 108;
 var NOMBRES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
@@ -3782,7 +3783,7 @@ function crearCaratula(nodo) {
     `display:inline-flex;flex-direction:column;box-sizing:border-box;width:568px;user-select:none;background:${v("fondo")};color:${v("tinta")};border:1px solid ${v("borde")};font:12px/1.3 var(--pzw-letra,system-ui,sans-serif);`
   );
   const cabecera = el("div", `display:flex;flex-wrap:wrap;align-items:center;gap:3px;padding:6px 8px;border-bottom:1px solid ${v("borde")};`);
-  cabecera.append(el("span", "font-weight:bold;font-size:13px;margin-right:4px;", t("Sampler")));
+  cabecera.append(el("span", "font-weight:bold;font-size:13px;margin-right:4px;", "Wirwir\xFCn"));
   const filaPresets = el("div", `display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px 8px;border-bottom:1px solid ${v("borde")};`);
   const estiloCampo = `font:inherit;font-size:11px;color:${v("tinta")};background:${v("pantalla")};border:1px solid ${v("borde")};padding:1px 4px;`;
   const selPreset = el("select", `${estiloCampo}max-width:230px;`);
@@ -3875,7 +3876,7 @@ function crearCaratula(nodo) {
     nombrePreset.value = "";
   });
   const botonBajar = boton(t("Bajar archivo"), async () => {
-    const nombre = nombrePreset.value.trim() || t("Sampler");
+    const nombre = nombrePreset.value.trim() || "Wirwir\xFCn";
     const blob = new Blob([JSON.stringify(empaquetar(nombre, await estadoActual()), null, 1)], { type: "application/json" });
     const a = el("a");
     a.href = URL.createObjectURL(blob);
@@ -3897,7 +3898,7 @@ function crearCaratula(nodo) {
     } catch {
       d = null;
     }
-    if (!d) return avisar(t("Ese archivo no es un preset del sampler"));
+    if (!d) return avisar(t("Ese archivo no es un preset de Wirwir\xFCn"));
     await aplicar(d.estado);
     nombrePreset.value = d.nombre;
     selPreset.value = "";
@@ -4456,7 +4457,7 @@ function crearCaratula(nodo) {
     } catch {
       d = null;
     }
-    if (!d) return avisar(t("Ese archivo no es una onda del sampler"));
+    if (!d) return avisar(t("Ese archivo no es una onda de Wirwir\xFCn"));
     ponerOnda(d.onda);
     nombreOnda.value = d.nombre;
   });
@@ -5021,7 +5022,7 @@ function crearCaratula(nodo) {
   return caja;
 }
 
-// sampler/estirar.js
+// wirwirun/estirar.js
 function estirador() {
   const N2 = 2048;
   const HS = 512;
@@ -5170,12 +5171,12 @@ function segundosDe(est, bpm) {
   return Number(est.v) / 1e3;
 }
 
-// sampler/index.js
+// wirwirun/index.js
 var mandados = /* @__PURE__ */ new WeakMap();
 var PICOS = 1500;
 var cuenta = 0;
 var nuevoId = () => `m${Date.now().toString(36)}${(cuenta++).toString(36)}`;
-var NodoSampler = class extends WamNode {
+var NodoWirwirun = class extends WamNode {
   async getParameterInfo(...ids) {
     return traducirInfo(await super.getParameterInfo(...ids));
   }
@@ -5184,7 +5185,7 @@ var NodoSampler = class extends WamNode {
     if (!p) {
       p = (async () => {
         await super.addModules(contexto, moduleId);
-        await mandarConFunciones(contexto.audioWorklet, procesadorSampler, moduleId, nucleoSampler, osciladorSampler);
+        await mandarConFunciones(contexto.audioWorklet, procesadorWirwirun, moduleId, nucleoWirwirun, osciladorWirwirun);
       })();
       mandados.set(contexto, p);
       p.catch(() => mandados.delete(contexto));
@@ -5468,7 +5469,7 @@ onmessage = (ev) => { const r = E.estirarTramos(ev.data.canales, ev.data.tramos)
     }
   }
 };
-var Sampler = class extends WebAudioModule_default {
+var Wirwirun = class extends WebAudioModule_default {
   async initialize(estado) {
     Object.assign(this._descriptor, descriptor_default);
     if (!this._audioNode) this.audioNode = await this.createAudioNode(estado);
@@ -5476,8 +5477,8 @@ var Sampler = class extends WebAudioModule_default {
     return this;
   }
   async createAudioNode(estado) {
-    await NodoSampler.addModules(this.audioContext, this.moduleId);
-    const nodo = new NodoSampler(this);
+    await NodoWirwirun.addModules(this.audioContext, this.moduleId);
+    const nodo = new NodoWirwirun(this);
     await nodo._initialize();
     if (estado) await nodo.setState(estado);
     return nodo;
@@ -5490,6 +5491,6 @@ var Sampler = class extends WebAudioModule_default {
   }
 };
 export {
-  NodoSampler,
-  Sampler as default
+  NodoWirwirun,
+  Wirwirun as default
 };

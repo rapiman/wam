@@ -1,4 +1,4 @@
-// LA CARÁTULA DEL SAMPLER (2026-11-24). Arriba el teclado con las zonas (clic: elegir la zona de
+// LA CARÁTULA DE WIRWIRÜN (2026-11-24). Arriba el teclado con las zonas (clic: elegir la zona de
 // esa tecla); la zona elegida con su tramo, su raíz y si es golpe (batería); sus capas (hasta 3),
 // cada una con su audio, la forma de onda y las cuatro marcas que se arrastran —dónde parte la nota,
 // el comienzo y el final del loop, y el fin—, el loop, si cada parte sigue la altura de la nota, y
@@ -8,13 +8,13 @@
 // de la ventana y habla el idioma de la página (`comun/idiomas.js`).
 import { v, coloresDe, numero, el, lienzo, perilla, casilla, interruptor, elegidor } from '../comun/controles.js';
 import { t } from '../comun/idiomas.js';
-import { nucleoSampler } from './nucleo.js';
-import { osciladorSampler } from './oscilador.js';
+import { nucleoWirwirun } from './nucleo.js';
+import { osciladorWirwirun } from './oscilador.js';
 import { parejos } from './tajadas.js';
 import { crearMoldeado } from './moldear.js';
 import { FABRICA, estadoDeFabrica, empaquetar, desempaquetar, sinDireccion, empaquetarOnda, desempaquetarOnda, EN_CAJA_ONDA } from './presets.js';
 
-const N = nucleoSampler(osciladorSampler);
+const N = nucleoWirwirun(osciladorWirwirun);
 const NOTA_BAJA = 24; // C1
 const NOTA_ALTA = 108; // C8
 const NOMBRES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -51,7 +51,7 @@ export function crearCaratula(nodo) {
   // korg m1 vst»): arriba los botones de las carpetas y, siempre a la vista, la capa elegida (1–3);
   // abajo, una carpeta a la vez, de alto fijo y con su propia barra si no cabe.
   const cabecera = el('div', `display:flex;flex-wrap:wrap;align-items:center;gap:3px;padding:6px 8px;border-bottom:1px solid ${v('borde')};`);
-  cabecera.append(el('span', 'font-weight:bold;font-size:13px;margin-right:4px;', t('Sampler')));
+  cabecera.append(el('span', 'font-weight:bold;font-size:13px;margin-right:4px;', 'Wirwirün'));
 
   // --- LOS PRESETS (2026-11-26): el instrumento entero, de fábrica, en un archivo o en la caja (si
   // el anfitrión lo ofrece). Ver `presets.js`. (El guardado en el navegador salió el 2026-11-29.)
@@ -121,7 +121,7 @@ export function crearCaratula(nodo) {
       nombrePreset.value = x ? x.nombre : '';
     }
   });
-  // (lo que otra persona guarde en la caja aparece al volver a abrir el sampler)
+  // (lo que otra persona guarde en la caja aparece al volver a abrir Wirwirün)
   const estadoActual = async () => {
     const e = await nodo.getState();
     const n = sinDireccion(nodo);
@@ -155,7 +155,7 @@ export function crearCaratula(nodo) {
     nombrePreset.value = '';
   });
   const botonBajar = boton(t('Bajar archivo'), async () => {
-    const nombre = nombrePreset.value.trim() || t('Sampler');
+    const nombre = nombrePreset.value.trim() || 'Wirwirün';
     const blob = new Blob([JSON.stringify(empaquetar(nombre, await estadoActual()), null, 1)], { type: 'application/json' });
     const a = el('a');
     a.href = URL.createObjectURL(blob);
@@ -177,7 +177,7 @@ export function crearCaratula(nodo) {
     } catch {
       d = null;
     }
-    if (!d) return avisar(t('Ese archivo no es un preset del sampler'));
+    if (!d) return avisar(t('Ese archivo no es un preset de Wirwirün'));
     await aplicar(d.estado);
     nombrePreset.value = d.nombre;
     selPreset.value = '';
@@ -783,7 +783,7 @@ export function crearCaratula(nodo) {
     } catch {
       d = null;
     }
-    if (!d) return avisar(t('Ese archivo no es una onda del sampler'));
+    if (!d) return avisar(t('Ese archivo no es una onda de Wirwirün'));
     ponerOnda(d.onda);
     nombreOnda.value = d.nombre;
   });
@@ -1287,7 +1287,7 @@ export function crearCaratula(nodo) {
     const taj = !!(z && z.tajadas);
     titZona.textContent = z ? `${t('Zona')} ${zSel + 1}/${inst.zonas.length}${taj ? ` · ${t('Tajadas')}` : ''}` : t('Zonas');
     for (const x of [cBaja, cAlta, cRaiz, iGolpe]) x.el.style.opacity = z ? '' : '0.4';
-    // En tajadas, el largo, la raíz y el golpe los pone el sampler; el loop y la altura no se usan.
+    // En tajadas, el largo, la raíz y el golpe los pone Wirwirün; el loop y la altura no se usan.
     for (const x of [cAlta, cRaiz, iGolpe, iLoop, { el: altCaja }]) {
       x.el.style.opacity = taj || !z ? '0.4' : '';
       x.el.style.pointerEvents = taj ? 'none' : '';

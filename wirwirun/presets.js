@@ -1,4 +1,4 @@
-// LOS PRESETS DEL SAMPLER (2026-11-26, JP: «presets que se puedan grabar»; un preset es el
+// LOS PRESETS DE WIRWIRÜN (2026-11-26, JP: «presets que se puedan grabar»; un preset es el
 // instrumento entero, como un programa del Korg M1: sus zonas, sus capas —los osciladores— y todos
 // los parámetros). Un preset es el mismo estado que guarda la caja (`getState`): los parámetros,
 // el instrumento y la dirección de cada audio. Un audio abierto desde un archivo del computador no
@@ -19,8 +19,11 @@
 //
 // Sin dependencias del navegador al importarlo (las pruebas lo cargan en Node).
 
-export const FORMATO = 'pz-sampler-preset';
-export const FORMATO_ONDA = 'pz-sampler-onda';
+export const FORMATO = 'pz-wirwirun-preset';
+// (hasta el 2026-11-30 el plugin se llamaba «Sampler»: sus archivos se siguen abriendo)
+const FORMATO_ANTES = 'pz-sampler-preset';
+export const FORMATO_ONDA = 'pz-wirwirun-onda';
+const FORMATO_ONDA_ANTES = 'pz-sampler-onda';
 export const EN_CAJA_ONDA = 'onda:';
 
 // Los de fábrica (2026-11-29, JP: «deberíamos tener preset»): hechos solo con osciladores, para que
@@ -130,9 +133,9 @@ export function estadoDeFabrica(P, params) {
 
 // El paquete que va en un archivo o en la caja.
 export const empaquetar = (nombre, estado) => ({ formato: FORMATO, version: 1, nombre, estado });
-// Lo contrario: el estado de un paquete, o null si no es un preset del sampler.
+// Lo contrario: el estado de un paquete, o null si no es un preset de Wirwirün.
 export function desempaquetar(d) {
-  if (!d || typeof d !== 'object' || d.formato !== FORMATO || !d.estado || typeof d.estado !== 'object') return null;
+  if (!d || typeof d !== 'object' || (d.formato !== FORMATO && d.formato !== FORMATO_ANTES) || !d.estado || typeof d.estado !== 'object') return null;
   return { nombre: typeof d.nombre === 'string' ? d.nombre : '', estado: d.estado };
 }
 // Los audios que no quedan (abiertos desde el computador): cuántos.
@@ -150,9 +153,9 @@ const limpiarOnda = (o) => {
   };
 };
 export const empaquetarOnda = (nombre, osc) => ({ formato: FORMATO_ONDA, version: 1, nombre, onda: limpiarOnda(osc) });
-// Lo contrario: la onda de un paquete, o null si no es una onda del sampler.
+// Lo contrario: la onda de un paquete, o null si no es una onda de Wirwirün.
 export function desempaquetarOnda(d) {
-  if (!d || typeof d !== 'object' || d.formato !== FORMATO_ONDA) return null;
+  if (!d || typeof d !== 'object' || (d.formato !== FORMATO_ONDA && d.formato !== FORMATO_ONDA_ANTES)) return null;
   const onda = limpiarOnda(d.onda);
   return onda ? { nombre: typeof d.nombre === 'string' ? d.nombre : '', onda } : null;
 }

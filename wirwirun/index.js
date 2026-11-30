@@ -10,9 +10,9 @@
 import { WebAudioModule, WamNode } from '@webaudiomodules/sdk';
 import descriptor from './descriptor.json';
 import { mandarConFunciones } from '../comun/hilo.js';
-import { nucleoSampler } from './nucleo.js';
-import { osciladorSampler } from './oscilador.js';
-import { procesadorSampler } from './procesador.js';
+import { nucleoWirwirun } from './nucleo.js';
+import { osciladorWirwirun } from './oscilador.js';
+import { procesadorWirwirun } from './procesador.js';
 import { crearCaratula } from './caratula.js';
 import { energias, golpes } from './tajadas.js';
 import { estirador, estirarTramos, segundosDe } from './estirar.js';
@@ -23,7 +23,7 @@ const PICOS = 1500; // el resumen de la forma de onda, para dibujarla
 let cuenta = 0;
 const nuevoId = () => `m${Date.now().toString(36)}${(cuenta++).toString(36)}`;
 
-export class NodoSampler extends WamNode {
+export class NodoWirwirun extends WamNode {
   async getParameterInfo(...ids) {
     return traducirInfo(await super.getParameterInfo(...ids));
   }
@@ -33,7 +33,7 @@ export class NodoSampler extends WamNode {
     if (!p) {
       p = (async () => {
         await super.addModules(contexto, moduleId);
-        await mandarConFunciones(contexto.audioWorklet, procesadorSampler, moduleId, nucleoSampler, osciladorSampler);
+        await mandarConFunciones(contexto.audioWorklet, procesadorWirwirun, moduleId, nucleoWirwirun, osciladorWirwirun);
       })();
       mandados.set(contexto, p);
       p.catch(() => mandados.delete(contexto));
@@ -335,7 +335,7 @@ export class NodoSampler extends WamNode {
   }
 }
 
-export default class Sampler extends WebAudioModule {
+export default class Wirwirun extends WebAudioModule {
   async initialize(estado) {
     Object.assign(this._descriptor, descriptor);
     if (!this._audioNode) this.audioNode = await this.createAudioNode(estado);
@@ -344,8 +344,8 @@ export default class Sampler extends WebAudioModule {
   }
 
   async createAudioNode(estado) {
-    await NodoSampler.addModules(this.audioContext, this.moduleId);
-    const nodo = new NodoSampler(this);
+    await NodoWirwirun.addModules(this.audioContext, this.moduleId);
+    const nodo = new NodoWirwirun(this);
     await nodo._initialize();
     if (estado) await nodo.setState(estado);
     return nodo;

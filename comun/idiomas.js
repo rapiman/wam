@@ -23,14 +23,14 @@ const TEXTOS = {
   Compresor: ['Compressor', 'Compressor', 'Compresseur', 'Konpresorea', 'Компрессор', 'コンプレッサー', '컴프레서', '压缩器', 'คอมเพรสเซอร์'],
   Limitador: ['Limiter', 'Limitador', 'Limiteur', 'Mugatzailea', 'Лимитер', 'リミッター', '리미터', '限制器', 'ลิมิตเตอร์'],
 
-  // --- los presets del sampler (2026-11-26)
+  // --- los presets de Wirwirün (antes «Sampler») (2026-11-26)
   'Bajo de sierra': ['Saw bass', 'Baixo serra', 'Basse en dents de scie', 'Zerra-baxua', 'Пилообразный бас', 'ノコギリ波ベース', '톱니파 베이스', '锯齿波贝斯', 'เบสคลื่นฟันเลื่อย'],
   Cuerdas: ['Strings', 'Cordas', 'Cordes', 'Hariak', 'Струнные', 'ストリングス', '스트링', '弦乐', 'เครื่องสาย'],
   Órgano: ['Organ', 'Órgão', 'Orgue', 'Organoa', 'Орган', 'オルガン', '오르간', '风琴', 'ออร์แกน'],
   Punteo: ['Pluck', 'Dedilhado', 'Pincé', 'Punteatua', 'Щипок', 'プラック', '플럭', '拨弦', 'เสียงดีด'],
   'Solista cuadrado': ['Square lead', 'Solo quadrado', 'Lead carré', 'Bakarlari karratua', 'Квадратный лид', '矩形波リード', '사각파 리드', '方波主音', 'ลีดคลื่นสี่เหลี่ยม'],
 
-  // --- la onda dibujada del sampler (2026-11-29)
+  // --- la onda dibujada de Wirwirün (2026-11-29)
   Dibujada: ['Drawn', 'Desenhada', 'Dessinée', 'Marraztua', 'Нарисованная', '手描き', '직접 그리기', '手绘', 'วาดเอง'],
   Armónicos: ['Harmonics', 'Harmônicos', 'Harmoniques', 'Harmonikoak', 'Гармоники', '倍音', '배음', '谐波', 'ฮาร์มอนิก'],
   'Partir de:': ['Start from:', 'Partir de:', 'Partir de :', 'Abiapuntua:', 'Начать с:', '元にする:', '시작 모양:', '起始形状:', 'เริ่มจาก:'],
@@ -39,7 +39,7 @@ const TEXTOS = {
   Sync: ['Sync', 'Sync', 'Sync', 'Sync', 'Синхр.', 'シンク', '싱크', '同步', 'ซิงก์'],
   'Sync por la envolvente de altura': ['Sync by the pitch envelope', 'Sync pela envolvente de altura', 'Sync par l’enveloppe de hauteur', 'Sync tonu-inguratzailearen arabera', 'Синхр. от огибающей высоты', 'ピッチエンベロープによるシンク', '피치 엔벨로프에 따른 싱크', '由音高包络控制同步', 'ซิงก์ตามเอนเวโลปของระดับเสียง'],
   'Sync por altura': ['Sync by pitch', 'Sync por altura', 'Sync par hauteur', 'Sync tonuz', 'Синхр. высотой', 'ピッチでシンク', '피치로 싱크', '音高同步', 'ซิงก์ตามเสียง'],
-  // --- la fila de ondas del sampler (2026-11-29)
+  // --- la fila de ondas de Wirwirün (2026-11-29)
   'Posición de la onda': ['Wave position', 'Posição da onda', 'Position de l’onde', 'Uhinaren posizioa', 'Позиция волны', '波形の位置', '파형 위치', '波形位置', 'ตำแหน่งคลื่น'],
   'Posición': ['Position', 'Posição', 'Position', 'Posizioa', 'Позиция', '位置', '위치', '位置', 'ตำแหน่ง'],
   'Posición de la onda por la envolvente de altura': ['Wave position by the pitch envelope', 'Posição da onda pela envolvente de altura', 'Position de l’onde par l’enveloppe de hauteur', 'Uhinaren posizioa tonu-inguratzailearen arabera', 'Позиция волны от огибающей высоты', 'ピッチエンベロープによる波形の位置', '피치 엔벨로프에 따른 파형 위치', '由音高包络控制波形位置', 'ตำแหน่งคลื่นตามเอนเวโลปของระดับเสียง'],
@@ -58,7 +58,7 @@ const TEXTOS = {
     '有两个或更多波形时，“位置”会在音符发声时从一个过渡到另一个',
     'เมื่อมีคลื่นตั้งแต่สองคลื่นขึ้นไป «ตำแหน่ง» จะเลื่อนจากคลื่นหนึ่งไปอีกคลื่นขณะที่โน้ตดังอยู่',
   ],
-  // --- el unísono del sampler (2026-11-29)
+  // --- el unísono de Wirwirün (2026-11-29)
   Unísono: ['Unison', 'Uníssono', 'Unisson', 'Unisonoa', 'Унисон', 'ユニゾン', '유니즌', '齐奏', 'ยูนิซัน'],
   'Voces del unísono': ['Unison voices', 'Vozes do uníssono', 'Voix de l’unisson', 'Unisonoaren ahotsak', 'Голоса унисона', 'ユニゾンのボイス数', '유니즌 보이스', '齐奏声部', 'จำนวนเสียงยูนิซัน'],
   Voces: ['Voices', 'Vozes', 'Voix', 'Ahotsak', 'Голоса', 'ボイス', '보이스', '声部', 'เสียง'],
@@ -91,12 +91,12 @@ const TEXTOS = {
   'Guardado en la caja': ['Saved in the drum machine', 'Salvo na caixa', 'Enregistré dans la boîte', 'Kutxan gordeta', 'Сохранено в драм-машине', 'リズムボックスに保存しました', '드럼 머신에 저장됨', '已存到鼓机', 'บันทึกในกล่องจังหวะแล้ว'],
   'No se pudo guardar en la caja': ['Could not save in the drum machine', 'Não foi possível salvar na caixa', 'Impossible d’enregistrer dans la boîte', 'Ezin izan da kutxan gorde', 'Не удалось сохранить в драм-машине', 'リズムボックスに保存できませんでした', '드럼 머신에 저장하지 못했습니다', '无法存到鼓机', 'บันทึกในกล่องจังหวะไม่ได้'],
   'Falta el nombre del preset': ['The preset needs a name', 'Falta o nome da predefinição', 'Il manque le nom du préréglage', 'Aurrezarpenaren izena falta da', 'Нужно имя пресета', 'プリセット名がありません', '프리셋 이름이 없습니다', '缺少预设名称', 'ยังไม่มีชื่อพรีเซ็ต'],
-  'Ese archivo no es un preset del sampler': ['That file is not a sampler preset', 'Esse arquivo não é uma predefinição do sampler', 'Ce fichier n’est pas un préréglage du sampler', 'Fitxategi hori ez da samplerraren aurrezarpen bat', 'Этот файл не пресет сэмплера', 'そのファイルはサンプラーのプリセットではありません', '그 파일은 샘플러 프리셋이 아닙니다', '该文件不是采样器预设', 'ไฟล์นั้นไม่ใช่พรีเซ็ตของแซมเพลอร์'],
+  'Ese archivo no es un preset de Wirwirün': ['That file is not a Wirwirün preset', 'Esse arquivo não é uma predefinição do Wirwirün', 'Ce fichier n’est pas un préréglage de Wirwirün', 'Fitxategi hori ez da Wirwirünen aurrezarpen bat', 'Этот файл не пресет Wirwirün', 'このファイルはWirwirünのプリセットではありません', '이 파일은 Wirwirün 프리셋이 아닙니다', '该文件不是 Wirwirün 预设', 'ไฟล์นี้ไม่ใช่พรีเซ็ตของ Wirwirün'],
   // --- las ondas guardadas (2026-11-29)
   Onda: ['Wave', 'Onda', 'Onde', 'Uhina', 'Волна', '波形', '파형', '波形', 'คลื่น'],
   'Nombre de la onda': ['Wave name', 'Nome da onda', 'Nom de l’onde', 'Uhinaren izena', 'Имя волны', '波形名', '파형 이름', '波形名称', 'ชื่อคลื่น'],
   'Falta el nombre de la onda': ['The wave needs a name', 'Falta o nome da onda', 'Il manque le nom de l’onde', 'Uhinaren izena falta da', 'Нужно имя волны', '波形名がありません', '파형 이름이 없습니다', '缺少波形名称', 'ยังไม่มีชื่อคลื่น'],
-  'Ese archivo no es una onda del sampler': ['That file is not a sampler wave', 'Esse arquivo não é uma onda do sampler', 'Ce fichier n’est pas une onde du sampler', 'Fitxategi hori ez da samplerraren uhin bat', 'Этот файл не волна сэмплера', 'そのファイルはサンプラーの波形ではありません', '그 파일은 샘플러 파형이 아닙니다', '该文件不是采样器波形', 'ไฟล์นั้นไม่ใช่คลื่นของแซมเพลอร์'],
+  'Ese archivo no es una onda de Wirwirün': ['That file is not a Wirwirün wave', 'Esse arquivo não é uma onda do Wirwirün', 'Ce fichier n’est pas une onde de Wirwirün', 'Fitxategi hori ez da Wirwirünen uhin bat', 'Этот файл не волна Wirwirün', 'このファイルはWirwirünの波形ではありません', '이 파일은 Wirwirün 파형이 아닙니다', '该文件不是 Wirwirün 波形', 'ไฟล์นี้ไม่ใช่คลื่นของ Wirwirün'],
   'Los audios abiertos desde el computador no quedan en el preset': ['Audio opened from the computer is not kept in the preset', 'Os áudios abertos do computador não ficam na predefinição', 'Les sons ouverts depuis l’ordinateur ne restent pas dans le préréglage', 'Ordenagailutik irekitako audioak ez dira aurrezarpenean gelditzen', 'Аудио, открытое с компьютера, не сохраняется в пресете', 'コンピューターから開いた音声はプリセットに残りません', '컴퓨터에서 연 오디오는 프리셋에 남지 않습니다', '从电脑打开的音频不会保存在预设中', 'เสียงที่เปิดจากคอมพิวเตอร์จะไม่ถูกเก็บในพรีเซ็ต'],
 
   // --- los parámetros
@@ -146,8 +146,7 @@ const TEXTOS = {
   Triángulo: ['Triangle', 'Triângulo', 'Triangle', 'Triangelua', 'Треугольник', '三角', '삼각', '三角', 'สามเหลี่ยม'],
   Cuadrada: ['Square', 'Quadrada', 'Carré', 'Karratua', 'Прямоугольная', '矩形', '사각', '方波', 'สี่เหลี่ยม'],
 
-  // --- el sampler
-  Sampler: ['Sampler', 'Sampler', 'Échantillonneur', 'Sampler-a', 'Сэмплер', 'サンプラー', '샘플러', '采样器', 'แซมเพลอร์'],
+  // --- Wirwirün (antes «Sampler»)
   Volumen: ['Volume', 'Volume', 'Volume', 'Bolumena', 'Громкость', '音量', '볼륨', '音量', 'ระดับเสียง'],
   Paneo: ['Pan', 'Pan', 'Panoramique', 'Panoramikoa', 'Панорама', 'パン', '팬', '声像', 'แพน'],
   Afinación: ['Tuning', 'Afinação', 'Accord', 'Afinazioa', 'Настройка', 'チューニング', '튜닝', '调音', 'การจูน'],
