@@ -1594,7 +1594,8 @@ function nucleoWirwir(oscilador) {
   const TIPOS_FILTRO = ["Apagado", "Pasa bajos", "Pasa altos", "Pasa banda"];
   const FORMAS = ["Seno", "Tri\xE1ngulo", "Cuadrada", "Sierra", "Azar"];
   const DESTINOS = ["Altura", "Volumen", "Filtro", "Distorsi\xF3n", "Paneo", "Sync", "Onda"];
-  const FUENTES_M = ["Ninguna", "Vaiv\xE9n 1", "Vaiv\xE9n 2", "Envolvente de volumen", "Envolvente de filtro", "Envolvente de altura", "Intensidad", "Tecla", "Azar por nota", "Rueda de modulaci\xF3n", "Aftertouch"];
+  const FUENTES_M = ["Ninguna", "Vaiv\xE9n 1", "Vaiv\xE9n 2", "Envolvente de volumen", "Envolvente de filtro", "Envolvente de altura", "Intensidad", "Tecla", "Azar por nota", "Rueda de modulaci\xF3n", "Aftertouch", "Macro 1", "Macro 2", "Macro 3", "Macro 4"];
+  const MACROS = 4;
   const DESTINOS_M = ["Altura", "Volumen", "Paneo", "Corte", "Resonancia", "Sync", "Posici\xF3n de la onda", "Apertura del un\xEDsono", "Ancho de pulso", "Velocidad del vaiv\xE9n 1", "Velocidad del vaiv\xE9n 2"];
   const CAPAS_M = ["Todas", "1", "2", "3"];
   const RUTAS = 8;
@@ -1618,6 +1619,7 @@ function nucleoWirwir(oscilador) {
     { id: `m${r}k`, nombre: `Ruta ${r}: capa`, corto: "Capa", grupo: `m${r}`, tipo: "choice", opciones: CAPAS_M, defecto: 0, min: 0, max: CAPAS_M.length - 1 },
     { id: `m${r}c`, nombre: `Ruta ${r}: cantidad`, corto: "Cantidad", grupo: `m${r}`, min: -100, max: 100, defecto: 0, unidad: "%", paso: 1 }
   ];
+  const macro = (k) => ({ id: `mac${k}`, nombre: `Macro ${k}`, grupo: "macros", min: 0, max: 100, defecto: 0, unidad: "%", paso: 0.1, dec: 1 });
   const tiempo = (defecto) => ({ min: 0.5, max: 1e4, defecto, unidad: "ms", paso: 0.1, dec: 1, log: true });
   const nivel = (defecto, bipolar) => ({ min: bipolar ? -100 : 0, max: 100, defecto, unidad: "%", paso: 1 });
   const polaridades = (k, pre, sub, que) => TRAMOS.map(([L, nom]) => ({
@@ -1731,6 +1733,7 @@ function nucleoWirwir(oscilador) {
     { id: "subForma", nombre: "Forma del sub", corto: "Forma", grupo: "color", tipo: "choice", opciones: ["Seno", "Cuadrada"], defecto: 0, min: 0, max: 1 },
     ...vaiven(1),
     ...vaiven(2),
+    ...Array.from({ length: MACROS }, (_, i) => macro(i + 1)),
     ...Array.from({ length: RUTAS }, (_, i) => ruta(i + 1)).flat(),
     ...capa(1),
     ...capa(2),
@@ -1777,6 +1780,8 @@ function nucleoWirwir(oscilador) {
       return semillaN / 2147483648 - 1;
     };
     const IDS_M = Array.from({ length: RUTAS }, (_, i) => ["f", "d", "k", "c"].map((x) => `m${i + 1}${x}`));
+    const IDS_MAC = Array.from({ length: MACROS }, (_, i) => `mac${i + 1}`);
+    const mac = new Float64Array(MACROS);
     const prepararCapa = (c0, tajada = -1, nota = -1) => {
       const c = tajada < 0 && c0.var && c0.var[nota] ? { ...c0, ...c0.var[nota] } : c0;
       if (c.osc && typeof c.osc === "object") {
@@ -2164,10 +2169,11 @@ function nucleoWirwir(oscilador) {
         if (f === 2) lfoUsado[1] = true;
       }
       const hayRutas = rutas.length > 0;
+      if (hayRutas) for (let k = 0; k < MACROS; k++) mac[k] = Math.max(0, Math.min(100, val(p, IDS_MAC[k], 0))) / 100;
       const porRitmo = [1, 1];
       for (const ru of rutas) {
         if (ru.d < 9) continue;
-        const x = ru.f === 1 || ru.f === 2 ? forma(Math.round(val(p, `l${ru.f}f`, 0)), lfo[ru.f - 1].fase, lfo[ru.f - 1]) : ru.f === 9 ? rueda : ru.f === 10 ? presionCanal : null;
+        const x = ru.f === 1 || ru.f === 2 ? forma(Math.round(val(p, `l${ru.f}f`, 0)), lfo[ru.f - 1].fase, lfo[ru.f - 1]) : ru.f === 9 ? rueda : ru.f === 10 ? presionCanal : ru.f >= 11 ? mac[ru.f - 11] : null;
         if (x !== null) porRitmo[ru.d - 9] *= Math.pow(2, ru.c * x * 3);
       }
       let altSt = 0;
@@ -2268,7 +2274,7 @@ function nucleoWirwir(oscilador) {
                   const ru = rutas[w];
                   if (ru.d >= 9 || ru.k && ru.k !== cap.k) continue;
                   const f = ru.f;
-                  const x = f === 1 ? mV1[j] : f === 2 ? mV2[j] : f === 3 ? meta : f === 4 ? lf : f === 5 ? lp : f === 6 ? v2.vel / 127 : f === 7 ? v2.tecM : f === 8 ? v2.azar : f === 9 ? rueda : Math.max(presionCanal, v2.presion);
+                  const x = f === 1 ? mV1[j] : f === 2 ? mV2[j] : f === 3 ? meta : f === 4 ? lf : f === 5 ? lp : f === 6 ? v2.vel / 127 : f === 7 ? v2.tecM : f === 8 ? v2.azar : f === 9 ? rueda : f === 10 ? Math.max(presionCanal, v2.presion) : mac[f - 11];
                   const a = ru.c * x;
                   if (ru.d === 0) rAlt += a * 12;
                   else if (ru.d === 1) rGan += a;
@@ -2508,7 +2514,7 @@ function nucleoWirwir(oscilador) {
       }
     };
   }
-  return { PARAMS, TIPOS_FILTRO, FORMAS, DESTINOS, FUENTES_M, DESTINOS_M, RUTAS, POLARIDAD, crear, cicloDibujado, armonicosDeCiclo, armonicosDeOsc };
+  return { PARAMS, TIPOS_FILTRO, FORMAS, DESTINOS, FUENTES_M, DESTINOS_M, RUTAS, MACROS, POLARIDAD, crear, cicloDibujado, armonicosDeCiclo, armonicosDeOsc };
 }
 
 // wirwir/oscilador.js
@@ -3144,6 +3150,24 @@ var TEXTOS = {
     "LFO \uC18D\uB3C4\uB294 \uB2E4\uB978 LFO, \uD720, \uCC44\uB110 \uC560\uD504\uD130\uD130\uCE58\uB9CC \uC6C0\uC9C1\uC785\uB2C8\uB2E4",
     "LFO \u901F\u5EA6\u53EA\u53D7\u53E6\u4E00\u4E2A LFO\u3001\u8C03\u5236\u8F6E\u548C\u901A\u9053\u89E6\u540E\u63A7\u5236",
     "\u0E04\u0E27\u0E32\u0E21\u0E40\u0E23\u0E47\u0E27\u0E02\u0E2D\u0E07 LFO \u0E1B\u0E23\u0E31\u0E1A\u0E44\u0E14\u0E49\u0E40\u0E09\u0E1E\u0E32\u0E30\u0E08\u0E32\u0E01 LFO \u0E2D\u0E35\u0E01\u0E15\u0E31\u0E27 \u0E27\u0E07\u0E25\u0E49\u0E2D \u0E41\u0E25\u0E30\u0E2D\u0E32\u0E1F\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E17\u0E31\u0E0A\u0E02\u0E2D\u0E07\u0E41\u0E0A\u0E19\u0E40\u0E19\u0E25"
+  ],
+  // --- las macros de Wirwir (2026-11-30)
+  Macros: ["Macros", "Macros", "Macros", "Makroak", "\u041C\u0430\u043A\u0440\u043E\u0441\u044B", "\u30DE\u30AF\u30ED", "\uB9E4\uD06C\uB85C", "\u5B8F", "\u0E21\u0E32\u0E42\u0E04\u0E23"],
+  "Macro 1": ["Macro 1", "Macro 1", "Macro 1", "1. makroa", "\u041C\u0430\u043A\u0440\u043E\u0441 1", "\u30DE\u30AF\u30ED1", "\uB9E4\uD06C\uB85C 1", "\u5B8F 1", "\u0E21\u0E32\u0E42\u0E04\u0E23 1"],
+  "Macro 2": ["Macro 2", "Macro 2", "Macro 2", "2. makroa", "\u041C\u0430\u043A\u0440\u043E\u0441 2", "\u30DE\u30AF\u30ED2", "\uB9E4\uD06C\uB85C 2", "\u5B8F 2", "\u0E21\u0E32\u0E42\u0E04\u0E23 2"],
+  "Macro 3": ["Macro 3", "Macro 3", "Macro 3", "3. makroa", "\u041C\u0430\u043A\u0440\u043E\u0441 3", "\u30DE\u30AF\u30ED3", "\uB9E4\uD06C\uB85C 3", "\u5B8F 3", "\u0E21\u0E32\u0E42\u0E04\u0E23 3"],
+  "Macro 4": ["Macro 4", "Macro 4", "Macro 4", "4. makroa", "\u041C\u0430\u043A\u0440\u043E\u0441 4", "\u30DE\u30AF\u30ED4", "\uB9E4\uD06C\uB85C 4", "\u5B8F 4", "\u0E21\u0E32\u0E42\u0E04\u0E23 4"],
+  Brillo: ["Brightness", "Brilho", "Brillance", "Distira", "\u042F\u0440\u043A\u043E\u0441\u0442\u044C", "\u30D6\u30E9\u30A4\u30C8\u30CD\u30B9", "\uBC1D\uAE30", "\u4EAE\u5EA6", "\u0E04\u0E27\u0E32\u0E21\u0E2A\u0E27\u0E48\u0E32\u0E07"],
+  "Las macros no mueven nada solas: se eligen como fuente en las rutas, y una misma macro puede ir a varias": [
+    "Macros move nothing on their own: choose them as a source in the routes, and one macro can feed several",
+    "As macros n\xE3o movem nada sozinhas: escolhem-se como fonte nas rotas, e uma mesma macro pode ir a v\xE1rias",
+    "Les macros ne bougent rien seules : on les choisit comme source dans les routes, et une m\xEAme macro peut aller \xE0 plusieurs",
+    "Makroek ez dute ezer mugitzen bakarrik: bideetan iturri gisa aukeratzen dira, eta makro bera hainbatetara joan daiteke",
+    "\u041C\u0430\u043A\u0440\u043E\u0441\u044B \u0441\u0430\u043C\u0438 \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u0434\u0432\u0438\u0433\u0430\u044E\u0442: \u0438\u0445 \u0432\u044B\u0431\u0438\u0440\u0430\u044E\u0442 \u0438\u0441\u0442\u043E\u0447\u043D\u0438\u043A\u043E\u043C \u0432 \u043C\u0430\u0440\u0448\u0440\u0443\u0442\u0430\u0445, \u0438 \u043E\u0434\u0438\u043D \u043C\u0430\u043A\u0440\u043E\u0441 \u043C\u043E\u0436\u0435\u0442 \u0438\u0434\u0442\u0438 \u0432 \u043D\u0435\u0441\u043A\u043E\u043B\u044C\u043A\u043E",
+    "\u30DE\u30AF\u30ED\u5358\u72EC\u3067\u306F\u4F55\u3082\u52D5\u304D\u307E\u305B\u3093\u3002\u30EB\u30FC\u30C8\u306E\u30BD\u30FC\u30B9\u3068\u3057\u3066\u9078\u3073\u30011\u3064\u306E\u30DE\u30AF\u30ED\u3092\u8907\u6570\u306E\u30EB\u30FC\u30C8\u306B\u4F7F\u3048\u307E\u3059",
+    "\uB9E4\uD06C\uB85C\uB294 \uD63C\uC790\uC11C\uB294 \uC544\uBB34\uAC83\uB3C4 \uC6C0\uC9C1\uC774\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uACBD\uB85C\uC758 \uC18C\uC2A4\uB85C \uACE0\uB974\uBA70, \uB9E4\uD06C\uB85C \uD558\uB098\uB97C \uC5EC\uB7EC \uACBD\uB85C\uC5D0 \uC4F8 \uC218 \uC788\uC2B5\uB2C8\uB2E4",
+    "\u5B8F\u672C\u8EAB\u4E0D\u63A7\u5236\u4EFB\u4F55\u4E1C\u897F\uFF1A\u5728\u8DEF\u7531\u4E2D\u628A\u5B83\u9009\u4F5C\u6E90\uFF0C\u4E00\u4E2A\u5B8F\u53EF\u4EE5\u63A5\u5230\u591A\u6761\u8DEF\u7531",
+    "\u0E21\u0E32\u0E42\u0E04\u0E23\u0E44\u0E21\u0E48\u0E02\u0E22\u0E31\u0E1A\u0E2D\u0E30\u0E44\u0E23\u0E14\u0E49\u0E27\u0E22\u0E15\u0E31\u0E27\u0E40\u0E2D\u0E07 \u0E40\u0E25\u0E37\u0E2D\u0E01\u0E43\u0E0A\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E41\u0E2B\u0E25\u0E48\u0E07\u0E43\u0E19\u0E40\u0E2A\u0E49\u0E19\u0E17\u0E32\u0E07 \u0E41\u0E25\u0E30\u0E21\u0E32\u0E42\u0E04\u0E23\u0E40\u0E14\u0E35\u0E22\u0E27\u0E2A\u0E48\u0E07\u0E44\u0E1B\u0E44\u0E14\u0E49\u0E2B\u0E25\u0E32\u0E22\u0E40\u0E2A\u0E49\u0E19\u0E17\u0E32\u0E07"
   ],
   "Pulso vivo": ["Living pulse", "Pulso vivo", "Pouls vivant", "Pultsu bizia", "\u0416\u0438\u0432\u043E\u0439 \u0438\u043C\u043F\u0443\u043B\u044C\u0441", "\u30EA\u30D3\u30F3\u30B0\u30D1\u30EB\u30B9", "\uC0B4\uC544\uC788\uB294 \uD384\uC2A4", "\u6D3B\u8109\u51B2", "\u0E1E\u0E31\u0E25\u0E2A\u0E4C\u0E21\u0E35\u0E0A\u0E35\u0E27\u0E34\u0E15"],
   "Paseo de ondas": ["Wave walk", "Passeio de ondas", "Balade d\u2019ondes", "Uhin-ibilaldia", "\u041F\u0440\u043E\u0433\u0443\u043B\u043A\u0430 \u043F\u043E \u0432\u043E\u043B\u043D\u0430\u043C", "\u30A6\u30A7\u30FC\u30D6\u30A6\u30A9\u30FC\u30AF", "\uC6E8\uC774\uBE0C \uC6CC\uD06C", "\u6CE2\u5F62\u6F2B\u6B65", "\u0E40\u0E14\u0E34\u0E19\u0E04\u0E25\u0E37\u0E48\u0E19"],
@@ -3860,10 +3884,11 @@ var FABRICA = [
   {
     // (2026-11-30) la matriz: el vaivén 2 mueve el ancho del pulso, la intensidad abre el filtro y la
     // rueda lo abre más
+    // (y la macro 1, «Brillo», abre el corte y baja la resonancia a la vez)
     nombre: "Pulso vivo",
-    inst: TODO([osc(CUADRADA)]),
+    inst: { ...TODO([osc(CUADRADA)]), macros: ["Brillo"] },
     capa1: { vat: 5, vrt: 250, ft: 1, fc: 900, fr: 20 },
-    general: { l2v: 0.6, l2p: 0, m1f: 2, m1d: 8, m1c: 70, m2f: 6, m2d: 3, m2c: 40, m3f: 9, m3d: 3, m3c: 60 }
+    general: { l2v: 0.6, l2p: 0, m1f: 2, m1d: 8, m1c: 70, m2f: 6, m2d: 3, m2c: 40, m3f: 9, m3d: 3, m3c: 60, m4f: 11, m4d: 3, m4c: 60, m5f: 11, m5d: 4, m5c: -30 }
   },
   {
     nombre: "Solista cuadrado",
@@ -4827,6 +4852,7 @@ function crearCaratula(nodo) {
     ["v1", "Vaiv\xE9n 1"],
     ["v2", "Vaiv\xE9n 2"]
   ];
+  GRUPOS.push(["macros", "Macros"]);
   for (let r = 1; r <= N.RUTAS; r++) GRUPOS.push([`m${r}`, "Ruta"]);
   const textoDe = (p, x) => `${numero(x, p.dec !== void 0 ? p.dec : 0)}${p.unidad ? ` ${p.unidad}` : ""}`;
   const mandar = (id, x) => void nodo.setParameterValues({ [id]: { id, value: x, normalized: false } });
@@ -4862,6 +4888,39 @@ function crearCaratula(nodo) {
     }
     hojas[g] = hoja;
   }
+  const nombresMacro = () => Array.from({ length: N.MACROS }, (_, k) => Array.isArray(inst.macros) && typeof inst.macros[k] === "string" ? inst.macros[k] : "");
+  const filaNombresMacro = el("div", `display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:2px;`);
+  const camposMacro = Array.from({ length: N.MACROS }, (_, k) => {
+    const c = el("input", `${estiloCampo}width:100%;box-sizing:border-box;text-align:center;`);
+    c.placeholder = t(`Macro ${k + 1}`);
+    c.maxLength = 24;
+    c.addEventListener("keydown", (ev) => ev.stopPropagation());
+    c.addEventListener("input", () => {
+      const l = nombresMacro();
+      l[k] = c.value.trim();
+      inst.macros = l;
+      guardar();
+      pintarMacros();
+    });
+    filaNombresMacro.append(c);
+    return c;
+  });
+  const pintarMacros = () => {
+    const l = nombresMacro();
+    camposMacro.forEach((c, k) => {
+      if (document.activeElement !== c) c.value = t(l[k]);
+    });
+    const primera = N.FUENTES_M.indexOf("Macro 1");
+    for (let r = 1; r <= N.RUTAS; r++) {
+      const g = generales[`m${r}f`];
+      const s = g && g.el && g.el.tagName === "SELECT" ? g.el : null;
+      if (!s) continue;
+      for (let k = 0; k < N.MACROS; k++) {
+        const op = s.options[primera + k];
+        if (op) op.textContent = l[k] ? `${t(`Macro ${k + 1}`)} \xB7 ${t(l[k])}` : t(`Macro ${k + 1}`);
+      }
+    }
+  };
   const titulo = (texto) => el("div", `color:${v("tinta2")};font-size:11px;margin:8px 0 2px;`, texto);
   const marco = (...hijos) => {
     const m = el("div", "padding:4px 10px 10px;");
@@ -4884,7 +4943,13 @@ function crearCaratula(nodo) {
       () => [
         el("div", `padding:6px 10px 0;color:${v("tinta2")};font-size:11px;`, t("Cada ruta lleva una fuente a un destino, en una capa o en las tres; la cantidad puede ser negativa")),
         el("div", `padding:2px 10px 0;color:${v("tinta2")};font-size:11px;`, t("La velocidad de los vaivenes solo la mueven el otro vaiv\xE9n, la rueda y el aftertouch del canal")),
-        marco(...Array.from({ length: N.RUTAS }, (_, i) => [titulo(`${t("Ruta")} ${i + 1}`), hojas[`m${i + 1}`]]).flat())
+        marco(
+          titulo(t("Macros")),
+          el("div", `color:${v("tinta2")};font-size:11px;margin-bottom:4px;`, t("Las macros no mueven nada solas: se eligen como fuente en las rutas, y una misma macro puede ir a varias")),
+          filaNombresMacro,
+          hojas.macros,
+          ...Array.from({ length: N.RUTAS }, (_, i) => [titulo(`${t("Ruta")} ${i + 1}`), hojas[`m${i + 1}`]]).flat()
+        )
       ]
     ],
     ["efectos", "Efectos", () => [marco(hojas.color, titulo(`${t("Capa")}: ${t("Realce de arm\xF3nicos")}`), moldeado.crearGrupo(["mhm", "mhi", "mhz"]), titulo(`${t("Capa")}: ${t("Resonador")}`), moldeado.crearGrupo(["mrm", "mrf", "mrz"]), titulo(`${t("Capa")}: ${t("Cuerpo")}`), moldeado.crearGrupo(["mcm", "mct", "mcy"]))]]
@@ -5142,6 +5207,7 @@ function crearCaratula(nodo) {
     pintarOnda();
     pintarEstirar();
     moldeado.ponerCapa(cSel + 1);
+    pintarMacros();
   };
   pintarTodo();
   const quitar = nodo.alCambiar(() => {

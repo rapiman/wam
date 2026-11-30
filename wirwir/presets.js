@@ -112,10 +112,11 @@ export const FABRICA = [
   {
     // (2026-11-30) la matriz: el vaivén 2 mueve el ancho del pulso, la intensidad abre el filtro y la
     // rueda lo abre más
+    // (y la macro 1, «Brillo», abre el corte y baja la resonancia a la vez)
     nombre: 'Pulso vivo',
-    inst: TODO([osc(CUADRADA)]),
+    inst: { ...TODO([osc(CUADRADA)]), macros: ['Brillo'] },
     capa1: { vat: 5, vrt: 250, ft: 1, fc: 900, fr: 20 },
-    general: { l2v: 0.6, l2p: 0, m1f: 2, m1d: 8, m1c: 70, m2f: 6, m2d: 3, m2c: 40, m3f: 9, m3d: 3, m3c: 60 },
+    general: { l2v: 0.6, l2p: 0, m1f: 2, m1d: 8, m1c: 70, m2f: 6, m2d: 3, m2c: 40, m3f: 9, m3d: 3, m3c: 60, m4f: 11, m4d: 3, m4c: 60, m5f: 11, m5d: 4, m5c: -30 },
   },
   {
     nombre: 'Solista cuadrado',

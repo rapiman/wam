@@ -650,6 +650,16 @@ function dB24() {
   const todas = {};
   for (let r = 1; r <= 8; r++) Object.assign(todas, { [`m${r}f`]: r + 2, [`m${r}d`]: r - 1, [`m${r}c`]: r % 2 ? 80 : -60 });
   const junto = tocaM([{ osc: { forma: 4, n: 16, arm: [1], fila, cual: 0 } }, { osc: { forma: 3, ancho: 30 } }], { ...todas, c1ft: 1, c1fc: 2000, c2uvo: 4, c1osy: 2 }, 60, 0.6, (s) => { s.control(1, 90); s.presion(70); });
+  // las macros: una perilla que solo mueve lo que le dicen las rutas
+  a.ver('la macro 1 a la altura: arriba, una octava (Hz)', frecuencia(tocaM([seno], { mac1: 100, m1f: 11, m1d: 0, m1c: 100 }).L, ...tramo(0.1, 0.5)), 880, 5);
+  a.ver('… y en 0, igual que sin ruta', igual(sin, tocaM([seno], { mac1: 0, m1f: 11, m1d: 0, m1c: 100 })) ? 1 : 0, 1, 0);
+  a.ver('… sola, sin ruta, no hace nada', igual(sin, tocaM([seno], { mac1: 100, mac4: 70 })) ? 1 : 0, 1, 0);
+  const dosRutas = tocaM([seno], { mac2: 50, m1f: 12, m1d: 0, m1c: 100, m2f: 12, m2d: 1, m2c: -100 }).L;
+  a.ver('una macro en dos rutas: sube la altura (Hz)…', frecuencia(dosRutas, ...tramo(0.1, 0.5)), 440 * Math.SQRT2, 4);
+  a.ver('… y baja el volumen a la mitad', pico(dosRutas) / pico(sin.L), 0.5, 0.03);
+  a.mayorQue('la macro 4 a la velocidad del vaivén 1: más vueltas', vueltas(vel({ mac4: 100, m1f: 14, m1d: 9, m1c: 100 }, 0)), 6);
+  const pv = estadoDeFabrica(FABRICA.find((x) => x.nombre === 'Pulso vivo'), N.PARAMS);
+  a.ver('el preset «Pulso vivo» trae el nombre de su macro', pv.inst.macros && pv.inst.macros[0] === 'Brillo' ? 1 : 0, 1, 0);
   a.ver('ocho rutas a la vez: suena sin caerse ni dispararse', [...junto.L, ...junto.R].every((y) => Number.isFinite(y) && Math.abs(y) < 1.5) && pico(junto.L) > 0.02 ? 1 : 0, 1, 0);
 }
 

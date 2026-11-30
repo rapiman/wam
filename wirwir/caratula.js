@@ -1017,6 +1017,7 @@ export function crearCaratula(nodo) {
     ['v2', 'Vaivén 2'],
   ];
   // (las rutas de la matriz, una hoja cada una)
+  GRUPOS.push(['macros', 'Macros']);
   for (let r = 1; r <= N.RUTAS; r++) GRUPOS.push([`m${r}`, 'Ruta']);
   const textoDe = (p, x) => `${numero(x, p.dec !== undefined ? p.dec : 0)}${p.unidad ? ` ${p.unidad}` : ''}`;
   const mandar = (id, x) => void nodo.setParameterValues({ [id]: { id, value: x, normalized: false } });
@@ -1054,6 +1055,44 @@ export function crearCaratula(nodo) {
   }
 
 
+  // --- LAS MACROS (2026-11-30): cuatro perillas con nombre, que se usan como fuente en la matriz. El
+  // nombre va en el instrumento (`inst.macros`); en las listas de fuentes de las rutas se ve al lado
+  // de «Macro 1»… y la perilla lo lleva arriba.
+  const nombresMacro = () => Array.from({ length: N.MACROS }, (_, k) => (Array.isArray(inst.macros) && typeof inst.macros[k] === 'string' ? inst.macros[k] : ''));
+  const filaNombresMacro = el('div', `display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:2px;`);
+  const camposMacro = Array.from({ length: N.MACROS }, (_, k) => {
+    const c = el('input', `${estiloCampo}width:100%;box-sizing:border-box;text-align:center;`);
+    c.placeholder = t(`Macro ${k + 1}`);
+    c.maxLength = 24;
+    c.addEventListener('keydown', (ev) => ev.stopPropagation());
+    c.addEventListener('input', () => {
+      const l = nombresMacro();
+      l[k] = c.value.trim();
+      inst.macros = l;
+      guardar();
+      pintarMacros();
+    });
+    filaNombresMacro.append(c);
+    return c;
+  });
+  const pintarMacros = () => {
+    const l = nombresMacro();
+    camposMacro.forEach((c, k) => {
+      if (document.activeElement !== c) c.value = t(l[k]);
+    });
+    // en las listas de fuentes de las rutas: «Macro 1 · Brillo»
+    const primera = N.FUENTES_M.indexOf('Macro 1');
+    for (let r = 1; r <= N.RUTAS; r++) {
+      const g = generales[`m${r}f`];
+      const s = g && g.el && g.el.tagName === 'SELECT' ? g.el : null;
+      if (!s) continue;
+      for (let k = 0; k < N.MACROS; k++) {
+        const op = s.options[primera + k];
+        if (op) op.textContent = l[k] ? `${t(`Macro ${k + 1}`)} · ${t(l[k])}` : t(`Macro ${k + 1}`);
+      }
+    }
+  };
+
   // --- las carpetas
   const titulo = (texto) => el('div', `color:${v('tinta2')};font-size:11px;margin:8px 0 2px;`, texto);
   const marco = (...hijos) => {
@@ -1077,7 +1116,13 @@ export function crearCaratula(nodo) {
       () => [
         el('div', `padding:6px 10px 0;color:${v('tinta2')};font-size:11px;`, t('Cada ruta lleva una fuente a un destino, en una capa o en las tres; la cantidad puede ser negativa')),
         el('div', `padding:2px 10px 0;color:${v('tinta2')};font-size:11px;`, t('La velocidad de los vaivenes solo la mueven el otro vaivén, la rueda y el aftertouch del canal')),
-        marco(...Array.from({ length: N.RUTAS }, (_, i) => [titulo(`${t('Ruta')} ${i + 1}`), hojas[`m${i + 1}`]]).flat()),
+        marco(
+          titulo(t('Macros')),
+          el('div', `color:${v('tinta2')};font-size:11px;margin-bottom:4px;`, t('Las macros no mueven nada solas: se eligen como fuente en las rutas, y una misma macro puede ir a varias')),
+          filaNombresMacro,
+          hojas.macros,
+          ...Array.from({ length: N.RUTAS }, (_, i) => [titulo(`${t('Ruta')} ${i + 1}`), hojas[`m${i + 1}`]]).flat(),
+        ),
       ],
     ],
     ['efectos', 'Efectos', () => [marco(hojas.color, titulo(`${t('Capa')}: ${t('Realce de armónicos')}`), moldeado.crearGrupo(['mhm', 'mhi', 'mhz']), titulo(`${t('Capa')}: ${t('Resonador')}`), moldeado.crearGrupo(['mrm', 'mrf', 'mrz']), titulo(`${t('Capa')}: ${t('Cuerpo')}`), moldeado.crearGrupo(['mcm', 'mct', 'mcy']))]],
@@ -1351,6 +1396,7 @@ export function crearCaratula(nodo) {
     pintarOnda();
     pintarEstirar();
     moldeado.ponerCapa(cSel + 1);
+    pintarMacros();
   };
   pintarTodo();
 

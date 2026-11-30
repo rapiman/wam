@@ -197,7 +197,14 @@ CAPA = { m, ini, lIni, lFin, fin, loop, alt: [a, l, r], gan, pan, afinar, cortes
    rueda y el aftertouch del canal, porque los vaivenes son de todo el instrumento). Se recalcula cada
    16 muestras, como el filtro. Los vaivenes conservan su destino propio. Carpeta «Matriz» de la
    carátula. 32 parámetros más; 265 en total. Preset de fábrica: «Pulso vivo». Sin rutas suena idéntico.
-   NO HECHO: las macros (JP pidió que se las describan antes de decidir).
+   LAS MACROS — HECHAS (2026-11-30; JP: «cuatro para no saturar tanto de cosas», «ponle nombre», «en
+   matriz, después ordenamos todo»). Cuatro perillas automatizables (`mac1`…`mac4`, 0–100 %) que no
+   mueven nada solas: son las fuentes «Macro 1…4» de la matriz (de todo el instrumento, así que también
+   mueven la velocidad de los vaivenes). Su nombre (hasta 24 letras) va en el instrumento, `inst.macros`,
+   y se guarda con la caja y con los presets; se ve sobre la perilla y en las listas de fuentes («Macro 1
+   · Brillo»). El nombre del parámetro para automatizar sigue siendo «Macro 1». Están arriba de las rutas,
+   en la carpeta Matriz. «Pulso vivo» trae la macro «Brillo» (corte +60 %, resonancia −30 %). 269
+   parámetros en total.
    PENDIENTE EN PIZARRITA: revisar si la caja de ritmos manda la rueda (CC 1) y el aftertouch a sus
    instrumentos y, si no, crearlo (JP). FALTA: oírla.
 
