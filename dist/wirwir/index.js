@@ -4817,6 +4817,7 @@ function crearCaratula(nodo) {
   let inst = copia(nodo.inst);
   let zSel = inst.zonas.length ? 0 : -1;
   let cSel = 0;
+  let vivo = null;
   const guardar = () => nodo.ponerInstrumento(copia(inst));
   const zona = () => zSel >= 0 ? inst.zonas[zSel] : null;
   const capa = () => {
@@ -6171,7 +6172,6 @@ function crearCaratula(nodo) {
     pintarMacros();
   };
   pintarTodo();
-  let vivo = null;
   const quitarVivo = typeof nodo.alVivo === "function" ? nodo.alVivo((x) => {
     vivo = x || null;
     moldeado.ponerVivo(vivo);

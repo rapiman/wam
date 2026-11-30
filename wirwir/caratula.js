@@ -36,6 +36,8 @@ export function crearCaratula(nodo) {
   let inst = copia(nodo.inst);
   let zSel = inst.zonas.length ? 0 : -1;
   let cSel = 0;
+  // lo que suena en vivo (lo manda el nodo; ver `alVivo` más abajo)
+  let vivo = null;
   const guardar = () => nodo.ponerInstrumento(copia(inst));
   const zona = () => (zSel >= 0 ? inst.zonas[zSel] : null);
   const capa = () => {
@@ -1504,7 +1506,6 @@ export function crearCaratula(nodo) {
 
   // Lo que suena en vivo (2026-11-30): la curva del filtro y, con una fila de ondas, la onda mezclada
   // que está sonando se mueven con la nota.
-  let vivo = null;
   const quitarVivo =
     typeof nodo.alVivo === 'function'
       ? nodo.alVivo((x) => {
