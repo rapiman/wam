@@ -299,6 +299,7 @@ const TEXTOS = {
   Hasta: ['To', 'Até', 'À', 'Hona', 'До', '上限', '끝', '到', 'ถึง'],
   Raíz: ['Root', 'Raiz', 'Fondamentale', 'Erroa', 'Корень', 'ルート', '루트', '根音', 'โน้ตราก'],
   Golpe: ['One-shot', 'Disparo', 'Coup', 'Kolpea', 'Удар', 'ワンショット', '원샷', '单次触发', 'วันช็อต'],
+  'Esta zona': ['This zone', 'Esta zona', 'Cette zone', 'Eremu hau', 'Эта зона', 'このゾーン', '이 존', '此区域', 'โซนนี้'],
   'Golpe (batería)': ['One-shot (drums)', 'Disparo (bateria)', 'Coup (batterie)', 'Kolpea (bateria)', 'Удар (ударные)', 'ワンショット（ドラム）', '원샷 (드럼)', '单次触发（鼓）', 'วันช็อต (กลอง)'],
   Piano: ['Piano', 'Piano', 'Piano', 'Pianoa', 'Фортепиано', 'ピアノ', '피아노', '钢琴', 'เปียโน'],
   Batería: ['Drums', 'Bateria', 'Batterie', 'Bateria', 'Ударные', 'ドラム', '드럼', '鼓', 'กลอง'],

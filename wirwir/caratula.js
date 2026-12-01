@@ -1281,7 +1281,7 @@ export function crearCaratula(nodo) {
         return [marco(conjunto('', arribaZona, marcoTec, filaZona), conjunto('', hojas.general), conjunto(t('Filtro'), moldeado.crearCurva(), moldeado.crearGrupo(['ft', 'fc', 'fr', 'fi'])))];
       },
     ],
-    ['fuente', 'Fuente', () => [ayuda, filaCapas, filaDir, marcoOnda, marcoArm, filaTajadas, ((filaCapa.style.padding = '2px 0'), marco(conjunto('', filaCapa))), filaEstirar, armarCapaFuente()]],
+    ['fuente', 'Fuente', () => [ayuda, filaCapas, filaDir, marcoOnda, marcoArm, filaTajadas, ((filaCapa.style.padding = '2px 0'), marco(conjunto(t('Esta zona'), filaCapa))), filaEstirar, armarCapaFuente()]],
     ['filtro', 'Filtro', () => (moldeado.ponerHoja('fil'), [moldeado.el])],
     ['volumen', 'Volumen', () => (moldeado.ponerHoja('vol'), [moldeado.el])],
     ['altura', 'Altura', () => (moldeado.ponerHoja('alt'), [moldeado.el])],
