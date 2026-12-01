@@ -219,7 +219,8 @@ export function crearCaratula(nodo) {
   const cBaja = casilla({ nombre: t('Desde'), min: 0, max: 127, paso: 1, porDefecto: 36, formato: fmtNota, alCambiar: (x) => ponerZona({ baja: Math.round(x) }) });
   const cAlta = casilla({ nombre: t('Hasta'), min: 0, max: 127, paso: 1, porDefecto: 36, formato: fmtNota, alCambiar: (x) => ponerZona({ alta: Math.round(x) }) });
   const cRaiz = casilla({ nombre: t('Raíz'), min: 0, max: 127, paso: 1, porDefecto: 60, formato: fmtNota, alCambiar: (x) => ponerZona({ raiz: Math.round(x) }) });
-  const iGolpe = interruptor({ nombre: t('Golpe (batería)'), porDefecto: false, alCambiar: (si) => ponerZona({ golpe: si }) });
+  const iGolpe = interruptor({ nombre: t('Golpe'), porDefecto: false, alCambiar: (si) => ponerZona({ golpe: si }) });
+  iGolpe.el.title = t('Golpe (batería)');
   const etiqueta = (texto, control) => {
     const s = el('span', 'display:inline-flex;align-items:center;gap:4px;');
     s.append(el('span', `color:${v('tinta2')};`, texto), control);
@@ -367,6 +368,7 @@ export function crearCaratula(nodo) {
   if (!elegirDeAnfitrion) botonPz.style.display = 'none';
   filaCapas.append(selFuente.el, nombreAudio, botonPz, botonAbrir, archivo, boton('×', quitarCapa, t('Quitar capa')));
   const filaDir = el('div', 'display:flex;align-items:center;gap:6px;padding:2px 10px 4px;');
+  const ayuda = el('div', `padding:6px 10px 0;color:${v('tinta2')};font-size:11px;`, t('Arrastrar las marcas: dónde parte, el loop y el fin'));
   const dir = el('input', `flex:1;min-width:0;font:inherit;font-size:11px;color:${v('tinta')};background:${v('pantalla')};border:1px solid ${v('borde')};padding:1px 4px;`);
   dir.placeholder = t('Dirección web del audio');
   const cargarDir = async () => {
@@ -600,9 +602,9 @@ export function crearCaratula(nodo) {
   // LAS ONDAS GUARDADAS (2026-11-29, JP: «en la pizarrita, o en un archivo… o subir»): igual que
   // los presets. La lista trae las de fábrica y, debajo, las guardadas en la caja; al lado, el
   // nombre, guardar y borrar (en la caja, si se puede) y bajar y subir un archivo.
-  const selPartir = { el: el('select', `${estiloCampo}max-width:150px;`), poner: (x) => (selPartir.el.value = x) };
+  const selPartir = { el: el('select', `${estiloCampo}max-width:104px;`), poner: (x) => (selPartir.el.value = x) };
   selPartir.el.setAttribute('aria-label', t('Partir de:'));
-  const nombreOnda = el('input', `${estiloCampo}width:96px;`);
+  const nombreOnda = el('input', `${estiloCampo}width:76px;`);
   nombreOnda.placeholder = t('Nombre de la onda');
   nombreOnda.addEventListener('keydown', (ev) => ev.stopPropagation());
   let ondasCaja = [];
@@ -702,7 +704,7 @@ export function crearCaratula(nodo) {
   );
   const botonesOndas = el('span', 'display:inline-flex;gap:2px;');
   const filaOndas = el('div', 'display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-bottom:4px;');
-  filaOndas.append(el('span', `color:${v('tinta2')};`, t('Ondas:')), botonesOndas, masOnda, menosOnda, el('span', `color:${v('tinta2')};font-size:11px;margin-left:6px;`, t('Con dos o más ondas, «Posición» pasa de una a otra mientras suena la nota')));
+  filaOndas.append(el('span', `color:${v('tinta2')};`, t('Ondas:')), botonesOndas, masOnda, menosOnda);
   const pintarOndas = () => {
     const c = capa();
     const f = filaDe(c);
@@ -1084,6 +1086,7 @@ export function crearCaratula(nodo) {
     filaNombresMacro.append(c);
     return c;
   });
+  for (let k = 1; k <= N.MACROS; k++) if (generales[`mac${k}`] && generales[`mac${k}`].el.firstChild) generales[`mac${k}`].el.firstChild.style.display = 'none';
   const pintarMacros = () => {
     const l = nombresMacro();
     camposMacro.forEach((c, k) => {
@@ -1262,10 +1265,19 @@ export function crearCaratula(nodo) {
     return conjunto(nombre, cuerpoC);
   };
   const ayudaTec = el('div', `padding:6px 10px 0;color:${v('tinta2')};font-size:11px;`, t('Clic en el teclado: elegir la zona'));
-  const ayuda = el('div', `padding:6px 10px 0;color:${v('tinta2')};font-size:11px;`, t('Arrastrar las marcas: dónde parte, el loop y el fin'));
   const CARPETAS = [
-    ['facil', 'Fácil', () => [ayudaTec, marcoTec, filaZona, marco(hojas.general, titulo(t('Filtro')), moldeado.crearCurva(), moldeado.crearGrupo(['ft', 'fc', 'fr', 'fi']))]],
-    ['fuente', 'Fuente', () => [ayuda, filaCapas, filaDir, marcoOnda, marcoArm, filaTajadas, filaCapa, filaEstirar, armarCapaFuente()]],
+    [
+      'facil',
+      'Fácil',
+      () => {
+        filaZona.style.borderBottom = 'none';
+        filaZona.style.padding = '4px 0 2px';
+        marcoTec.style.padding = '4px 0';
+        ayudaTec.style.padding = '0';
+        return [marco(conjunto('', ayudaTec, marcoTec, filaZona), conjunto('', hojas.general), conjunto(t('Filtro'), moldeado.crearCurva(), moldeado.crearGrupo(['ft', 'fc', 'fr', 'fi'])))];
+      },
+    ],
+    ['fuente', 'Fuente', () => [ayuda, filaCapas, filaDir, marcoOnda, marcoArm, filaTajadas, ((filaCapa.style.padding = '2px 0'), marco(conjunto('', filaCapa))), filaEstirar, armarCapaFuente()]],
     ['filtro', 'Filtro', () => (moldeado.ponerHoja('fil'), [moldeado.el])],
     ['volumen', 'Volumen', () => (moldeado.ponerHoja('vol'), [moldeado.el])],
     ['altura', 'Altura', () => (moldeado.ponerHoja('alt'), [moldeado.el])],
@@ -1274,8 +1286,15 @@ export function crearCaratula(nodo) {
       'Control',
       () => {
         const tres = el('div', 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px;align-items:start;');
-        tres.append(celdaListas(t('Vaivén 1'), ['l1f', 'l1d'], ['l1v', 'l1p']), celdaListas(t('Vaivén 2'), ['l2f', 'l2d'], ['l2v', 'l2p']), celdaListas(t('Pasos'), ['pav'], ['pal', 'pas']));
-        return [marco(tres, marcoPasos)];
+        // los pasos con sus barras dentro, a todo el ancho
+        const cPasos = celdaListas(t('Pasos'), ['pav'], ['pal', 'pas']);
+        cPasos.style.gridColumn = '1 / -1';
+        cPasos.firstElementChild.nextElementSibling.style.maxWidth = '50%';
+        lienzoPasos.c.style.width = '100%';
+        lienzoPasos.c.style.marginTop = '4px';
+        cPasos.append(lienzoPasos.c);
+        tres.append(celdaListas(t('Vaivén 1'), ['l1f', 'l1d'], ['l1v', 'l1p']), celdaListas(t('Vaivén 2'), ['l2f', 'l2d'], ['l2v', 'l2p']), cPasos);
+        return [marco(tres)];
       },
     ],
     [
@@ -1568,6 +1587,7 @@ export function crearCaratula(nodo) {
     botonAbrir.style.display = esOsc ? 'none' : '';
     if (elegirDeAnfitrion) botonPz.style.display = esOsc ? 'none' : '';
     filaDir.style.display = esOsc ? 'none' : 'flex';
+    ayuda.style.display = esOsc ? 'none' : '';
     oscCaja.style.display = esOsc ? 'inline-flex' : 'none';
     // (vuelven a 'inline-flex', no a '': así conservan su separación)
     for (const x of [iLoop.el, altCaja]) x.style.display = esOsc ? 'none' : 'inline-flex';

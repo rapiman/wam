@@ -120,8 +120,19 @@ export function crearMoldeado(nodo, N, colores) {
 
   // --- los controles de la hoja: por filas (lo de la capa, la envolvente, la intensidad, la tecla).
   // En Volumen, lo de la capa (nivel, afinación, retardo) va en la carpeta Fuente.
+  // Morph solo se ve con el tipo Morph; lo de Filtro 2 queda tenue mientras esté apagado (JP, 2026-12-01)
+  const piezas = {};
+  const filasSub = {};
+  const verFilas = () => {
+    if (hoja !== 'fil') return;
+    if (filasSub.zp) filasSub.zp.style.display = Math.round(leer('ft')) === 4 ? '' : 'none';
+    const f2 = Math.round(leer('f2t')) !== 0;
+    for (const [corto, e] of Object.entries(piezas)) if (corto.startsWith('f2') && corto !== 'f2t') e.style.opacity = f2 ? '' : '0.35';
+  };
   const armar = () => {
     cuerpo.textContent = '';
+    for (const k of Object.keys(piezas)) delete piezas[k];
+    for (const k of Object.keys(filasSub)) delete filasSub[k];
     for (const k of Object.keys(controles)) delete controles[k];
     const ps = N.PARAMS.filter((p) => p.grupo === `c1${hoja}`);
     let lado = null;
@@ -165,13 +176,19 @@ export function crearMoldeado(nodo, N, colores) {
       if (rotulo) fila.append(el('div', `color:${v('tinta2')};font-size:11px;margin-bottom:2px;`, t(rotulo)));
       const lugares = deFila.reduce((n, p) => n + (p.tipo === 'choice' && !p.angosto ? 2 : 1), 0);
       const grilla = el('div', `display:grid;grid-template-columns:repeat(${Math.max(lugares, 7)},minmax(0,1fr));gap:4px;align-items:start;`);
-      for (const p of deFila) grilla.append(control(p, controles));
+      for (const p of deFila) {
+        const e = control(p, controles);
+        piezas[p.id.slice(2)] = e;
+        grilla.append(e);
+      }
       fila.append(grilla);
+      filasSub[sub] = fila;
       cuerpo.append(fila);
     }
     refrescar();
   };
   const refrescar = () => {
+    verFilas();
     for (const mapa of [controles, ...extras]) for (const [corto, c] of Object.entries(mapa)) if (!c.agarrada()) c.poner(leer(corto));
     pintar();
   };
@@ -342,6 +359,7 @@ export function crearMoldeado(nodo, N, colores) {
     g.stroke();
   };
   function pintarCurvas() {
+    verFilas();
     if (!curvas.some((x) => x.c.isConnected || x === curvaHoja)) return;
     const C = colores();
     const ft = Math.round(leer('ft'));

@@ -3866,6 +3866,7 @@ var TEXTOS = {
   Desde: ["From", "De", "De", "Hemendik", "\u041E\u0442", "\u4E0B\u9650", "\uC2DC\uC791", "\u4ECE", "\u0E08\u0E32\u0E01"],
   Hasta: ["To", "At\xE9", "\xC0", "Hona", "\u0414\u043E", "\u4E0A\u9650", "\uB05D", "\u5230", "\u0E16\u0E36\u0E07"],
   Ra\u00EDz: ["Root", "Raiz", "Fondamentale", "Erroa", "\u041A\u043E\u0440\u0435\u043D\u044C", "\u30EB\u30FC\u30C8", "\uB8E8\uD2B8", "\u6839\u97F3", "\u0E42\u0E19\u0E49\u0E15\u0E23\u0E32\u0E01"],
+  Golpe: ["One-shot", "Disparo", "Coup", "Kolpea", "\u0423\u0434\u0430\u0440", "\u30EF\u30F3\u30B7\u30E7\u30C3\u30C8", "\uC6D0\uC0F7", "\u5355\u6B21\u89E6\u53D1", "\u0E27\u0E31\u0E19\u0E0A\u0E47\u0E2D\u0E15"],
   "Golpe (bater\xEDa)": ["One-shot (drums)", "Disparo (bateria)", "Coup (batterie)", "Kolpea (bateria)", "\u0423\u0434\u0430\u0440 (\u0443\u0434\u0430\u0440\u043D\u044B\u0435)", "\u30EF\u30F3\u30B7\u30E7\u30C3\u30C8\uFF08\u30C9\u30E9\u30E0\uFF09", "\uC6D0\uC0F7 (\uB4DC\uB7FC)", "\u5355\u6B21\u89E6\u53D1\uFF08\u9F13\uFF09", "\u0E27\u0E31\u0E19\u0E0A\u0E47\u0E2D\u0E15 (\u0E01\u0E25\u0E2D\u0E07)"],
   Piano: ["Piano", "Piano", "Piano", "Pianoa", "\u0424\u043E\u0440\u0442\u0435\u043F\u0438\u0430\u043D\u043E", "\u30D4\u30A2\u30CE", "\uD53C\uC544\uB178", "\u94A2\u7434", "\u0E40\u0E1B\u0E35\u0E22\u0E42\u0E19"],
   Bater\u00EDa: ["Drums", "Bateria", "Batterie", "Bateria", "\u0423\u0434\u0430\u0440\u043D\u044B\u0435", "\u30C9\u30E9\u30E0", "\uB4DC\uB7FC", "\u9F13", "\u0E01\u0E25\u0E2D\u0E07"],
@@ -4245,8 +4246,18 @@ function crearMoldeado(nodo, N2, colores) {
     mapa[corto] = c;
     return c.el;
   };
+  const piezas = {};
+  const filasSub = {};
+  const verFilas = () => {
+    if (hoja !== "fil") return;
+    if (filasSub.zp) filasSub.zp.style.display = Math.round(leer("ft")) === 4 ? "" : "none";
+    const f2 = Math.round(leer("f2t")) !== 0;
+    for (const [corto, e] of Object.entries(piezas)) if (corto.startsWith("f2") && corto !== "f2t") e.style.opacity = f2 ? "" : "0.35";
+  };
   const armar = () => {
     cuerpo.textContent = "";
+    for (const k of Object.keys(piezas)) delete piezas[k];
+    for (const k of Object.keys(filasSub)) delete filasSub[k];
     for (const k of Object.keys(controles)) delete controles[k];
     const ps = N2.PARAMS.filter((p) => p.grupo === `c1${hoja}`);
     let lado = null;
@@ -4288,13 +4299,19 @@ function crearMoldeado(nodo, N2, colores) {
       if (rotulo) fila.append(el("div", `color:${v("tinta2")};font-size:11px;margin-bottom:2px;`, t(rotulo)));
       const lugares = deFila.reduce((n, p) => n + (p.tipo === "choice" && !p.angosto ? 2 : 1), 0);
       const grilla = el("div", `display:grid;grid-template-columns:repeat(${Math.max(lugares, 7)},minmax(0,1fr));gap:4px;align-items:start;`);
-      for (const p of deFila) grilla.append(control(p, controles));
+      for (const p of deFila) {
+        const e = control(p, controles);
+        piezas[p.id.slice(2)] = e;
+        grilla.append(e);
+      }
       fila.append(grilla);
+      filasSub[sub] = fila;
       cuerpo.append(fila);
     }
     refrescar();
   };
   const refrescar = () => {
+    verFilas();
     for (const mapa of [controles, ...extras]) for (const [corto, c] of Object.entries(mapa)) if (!c.agarrada()) c.poner(leer(corto));
     pintar();
   };
@@ -4447,6 +4464,7 @@ function crearMoldeado(nodo, N2, colores) {
     g.stroke();
   };
   function pintarCurvas() {
+    verFilas();
     if (!curvas.some((x) => x.c.isConnected || x === curvaHoja)) return;
     const C = colores();
     const ft = Math.round(leer("ft"));
@@ -5018,7 +5036,8 @@ function crearCaratula(nodo) {
   const cBaja = casilla({ nombre: t("Desde"), min: 0, max: 127, paso: 1, porDefecto: 36, formato: fmtNota, alCambiar: (x) => ponerZona({ baja: Math.round(x) }) });
   const cAlta = casilla({ nombre: t("Hasta"), min: 0, max: 127, paso: 1, porDefecto: 36, formato: fmtNota, alCambiar: (x) => ponerZona({ alta: Math.round(x) }) });
   const cRaiz = casilla({ nombre: t("Ra\xEDz"), min: 0, max: 127, paso: 1, porDefecto: 60, formato: fmtNota, alCambiar: (x) => ponerZona({ raiz: Math.round(x) }) });
-  const iGolpe = interruptor({ nombre: t("Golpe (bater\xEDa)"), porDefecto: false, alCambiar: (si) => ponerZona({ golpe: si }) });
+  const iGolpe = interruptor({ nombre: t("Golpe"), porDefecto: false, alCambiar: (si) => ponerZona({ golpe: si }) });
+  iGolpe.el.title = t("Golpe (bater\xEDa)");
   const etiqueta = (texto, control) => {
     const s = el("span", "display:inline-flex;align-items:center;gap:4px;");
     s.append(el("span", `color:${v("tinta2")};`, texto), control);
@@ -5156,6 +5175,7 @@ function crearCaratula(nodo) {
   if (!elegirDeAnfitrion) botonPz.style.display = "none";
   filaCapas.append(selFuente.el, nombreAudio, botonPz, botonAbrir, archivo, boton("\xD7", quitarCapa, t("Quitar capa")));
   const filaDir = el("div", "display:flex;align-items:center;gap:6px;padding:2px 10px 4px;");
+  const ayuda = el("div", `padding:6px 10px 0;color:${v("tinta2")};font-size:11px;`, t("Arrastrar las marcas: d\xF3nde parte, el loop y el fin"));
   const dir = el("input", `flex:1;min-width:0;font:inherit;font-size:11px;color:${v("tinta")};background:${v("pantalla")};border:1px solid ${v("borde")};padding:1px 4px;`);
   dir.placeholder = t("Direcci\xF3n web del audio");
   const cargarDir = async () => {
@@ -5363,9 +5383,9 @@ function crearCaratula(nodo) {
   barras.c.style.cursor = "ns-resize";
   const filaArm = el("div", "display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-bottom:4px;");
   const RAYA = "\u2014";
-  const selPartir = { el: el("select", `${estiloCampo}max-width:150px;`), poner: (x) => selPartir.el.value = x };
+  const selPartir = { el: el("select", `${estiloCampo}max-width:104px;`), poner: (x) => selPartir.el.value = x };
   selPartir.el.setAttribute("aria-label", t("Partir de:"));
-  const nombreOnda = el("input", `${estiloCampo}width:96px;`);
+  const nombreOnda = el("input", `${estiloCampo}width:76px;`);
   nombreOnda.placeholder = t("Nombre de la onda");
   nombreOnda.addEventListener("keydown", (ev) => ev.stopPropagation());
   let ondasCaja = [];
@@ -5459,7 +5479,7 @@ function crearCaratula(nodo) {
   );
   const botonesOndas = el("span", "display:inline-flex;gap:2px;");
   const filaOndas = el("div", "display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-bottom:4px;");
-  filaOndas.append(el("span", `color:${v("tinta2")};`, t("Ondas:")), botonesOndas, masOnda, menosOnda, el("span", `color:${v("tinta2")};font-size:11px;margin-left:6px;`, t("Con dos o m\xE1s ondas, \xABPosici\xF3n\xBB pasa de una a otra mientras suena la nota")));
+  filaOndas.append(el("span", `color:${v("tinta2")};`, t("Ondas:")), botonesOndas, masOnda, menosOnda);
   const pintarOndas = () => {
     const c = capa();
     const f = filaDe(c);
@@ -5817,6 +5837,7 @@ function crearCaratula(nodo) {
     filaNombresMacro.append(c);
     return c;
   });
+  for (let k = 1; k <= N.MACROS; k++) if (generales[`mac${k}`] && generales[`mac${k}`].el.firstChild) generales[`mac${k}`].el.firstChild.style.display = "none";
   const pintarMacros = () => {
     const l = nombresMacro();
     camposMacro.forEach((c, k) => {
@@ -5977,10 +5998,19 @@ function crearCaratula(nodo) {
     return conjunto(nombre, cuerpoC);
   };
   const ayudaTec = el("div", `padding:6px 10px 0;color:${v("tinta2")};font-size:11px;`, t("Clic en el teclado: elegir la zona"));
-  const ayuda = el("div", `padding:6px 10px 0;color:${v("tinta2")};font-size:11px;`, t("Arrastrar las marcas: d\xF3nde parte, el loop y el fin"));
   const CARPETAS = [
-    ["facil", "F\xE1cil", () => [ayudaTec, marcoTec, filaZona, marco(hojas.general, titulo(t("Filtro")), moldeado.crearCurva(), moldeado.crearGrupo(["ft", "fc", "fr", "fi"]))]],
-    ["fuente", "Fuente", () => [ayuda, filaCapas, filaDir, marcoOnda, marcoArm, filaTajadas, filaCapa, filaEstirar, armarCapaFuente()]],
+    [
+      "facil",
+      "F\xE1cil",
+      () => {
+        filaZona.style.borderBottom = "none";
+        filaZona.style.padding = "4px 0 2px";
+        marcoTec.style.padding = "4px 0";
+        ayudaTec.style.padding = "0";
+        return [marco(conjunto("", ayudaTec, marcoTec, filaZona), conjunto("", hojas.general), conjunto(t("Filtro"), moldeado.crearCurva(), moldeado.crearGrupo(["ft", "fc", "fr", "fi"])))];
+      }
+    ],
+    ["fuente", "Fuente", () => [ayuda, filaCapas, filaDir, marcoOnda, marcoArm, filaTajadas, (filaCapa.style.padding = "2px 0", marco(conjunto("", filaCapa))), filaEstirar, armarCapaFuente()]],
     ["filtro", "Filtro", () => (moldeado.ponerHoja("fil"), [moldeado.el])],
     ["volumen", "Volumen", () => (moldeado.ponerHoja("vol"), [moldeado.el])],
     ["altura", "Altura", () => (moldeado.ponerHoja("alt"), [moldeado.el])],
@@ -5989,8 +6019,14 @@ function crearCaratula(nodo) {
       "Control",
       () => {
         const tres = el("div", "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px;align-items:start;");
-        tres.append(celdaListas(t("Vaiv\xE9n 1"), ["l1f", "l1d"], ["l1v", "l1p"]), celdaListas(t("Vaiv\xE9n 2"), ["l2f", "l2d"], ["l2v", "l2p"]), celdaListas(t("Pasos"), ["pav"], ["pal", "pas"]));
-        return [marco(tres, marcoPasos)];
+        const cPasos = celdaListas(t("Pasos"), ["pav"], ["pal", "pas"]);
+        cPasos.style.gridColumn = "1 / -1";
+        cPasos.firstElementChild.nextElementSibling.style.maxWidth = "50%";
+        lienzoPasos.c.style.width = "100%";
+        lienzoPasos.c.style.marginTop = "4px";
+        cPasos.append(lienzoPasos.c);
+        tres.append(celdaListas(t("Vaiv\xE9n 1"), ["l1f", "l1d"], ["l1v", "l1p"]), celdaListas(t("Vaiv\xE9n 2"), ["l2f", "l2d"], ["l2v", "l2p"]), cPasos);
+        return [marco(tres)];
       }
     ],
     [
@@ -6267,6 +6303,7 @@ function crearCaratula(nodo) {
     botonAbrir.style.display = esOsc ? "none" : "";
     if (elegirDeAnfitrion) botonPz.style.display = esOsc ? "none" : "";
     filaDir.style.display = esOsc ? "none" : "flex";
+    ayuda.style.display = esOsc ? "none" : "";
     oscCaja.style.display = esOsc ? "inline-flex" : "none";
     for (const x of [iLoop.el, altCaja]) x.style.display = esOsc ? "none" : "inline-flex";
     if (esOsc) {
