@@ -5828,7 +5828,7 @@ function crearCaratula(nodo) {
   }
   const armarCapaFuente = () => {
     const lineaCapa = el("div", "display:grid;grid-template-columns:3fr 3fr 3fr;gap:6px;align-items:stretch;");
-    for (const [nombre, cortos] of [["", ["niv", "afi", "ret"]], ["Modulaci\xF3n", ["xmo", "xmi"]], ["Un\xEDsono", ["uvo", "uaf", "uan"]]]) lineaCapa.append(conjunto(nombre ? t(nombre) : "", moldeado.crearGrupo(cortos, true)));
+    for (const [nombre, cortos] of [["", ["niv", "afi", "ret"]], ["", ["xmo", "xmi"]], ["Un\xEDsono", ["uvo", "uaf", "uan"]]]) lineaCapa.append(conjunto(nombre ? t(nombre) : "", moldeado.crearGrupo(cortos, true)));
     return marco(conjunto(t("Capa"), conjunto(t("Onda"), moldeado.crearGrupo(["opo", "ope", "obe", "ofo", "osy", "ose"], true)), lineaCapa));
   };
   const NPASOS = 16;

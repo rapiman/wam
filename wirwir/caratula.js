@@ -1134,7 +1134,7 @@ export function crearCaratula(nodo) {
   // (se arma al abrir Fuente: `titulo` se declara más abajo)
   const armarCapaFuente = () => {
     const lineaCapa = el('div', 'display:grid;grid-template-columns:3fr 3fr 3fr;gap:6px;align-items:stretch;');
-    for (const [nombre, cortos] of [['', ['niv', 'afi', 'ret']], ['Modulación', ['xmo', 'xmi']], ['Unísono', ['uvo', 'uaf', 'uan']]]) lineaCapa.append(conjunto(nombre ? t(nombre) : '', moldeado.crearGrupo(cortos, true)));
+    for (const [nombre, cortos] of [['', ['niv', 'afi', 'ret']], ['', ['xmo', 'xmi']], ['Unísono', ['uvo', 'uaf', 'uan']]]) lineaCapa.append(conjunto(nombre ? t(nombre) : '', moldeado.crearGrupo(cortos, true)));
     return marco(conjunto(t('Capa'), conjunto(t('Onda'), moldeado.crearGrupo(['opo', 'ope', 'obe', 'ofo', 'osy', 'ose'], true)), lineaCapa));
   };
 
