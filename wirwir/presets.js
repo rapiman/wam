@@ -213,6 +213,117 @@ export const FABRICA = [
     inst: TODO([osc(CUADRADA)]),
     capa1: { vat: 8, vrt: 150, ft: 1, fc: 3000, fr: 20 },
     general: { l1v: 5.5, l1p: 12, l1d: 0, dist: 6 },
+  },  // --- (2026-12-01, JP: «hay que hacer más preset») ---
+  {
+    // pad: cinco sierras al unísono por el cubo Vocales; el vaivén 1 pasea la vocal y la macro la abre
+    nombre: 'Coro de vocales',
+    inst: { ...TODO([osc(SIERRA)]), macros: ['Vocal'] },
+    capa1: { uvo: 5, uaf: 18, uan: 80, ft: 4, zcu: 0, zmo: 30, ztr: 40, vat: 400, vrt: 900 },
+    general: { l1v: 0.15, l1p: 0, m1f: 1, m1d: 11, m1c: 40, m2f: 11, m2d: 12, m2c: 60 },
+  },
+  {
+    // bajo: la envolvente del filtro abre el cubo de pasa bajos a pasa banda en cada nota
+    nombre: 'Bajo a banda',
+    inst: TODO([osc(SIERRA)]),
+    capa1: { ft: 4, zcu: 1, zmo: 0, ztr: 30, fat: 1, fal: 100, fdt: 250, fbp: 0, fsl: 0, vat: 1, vrt: 120 },
+    general: { mono: 1, sub: 25, m1f: 4, m1d: 11, m1c: 80 },
+  },
+  {
+    // el cubo Peine: el vaivén 2 corre las muescas media octava, como un flanger lento
+    nombre: 'Peine que gira',
+    inst: TODO([osc(SIERRA), osc(SIERRA, { afinar: 0.07 })]),
+    capa1: { ft: 4, zcu: 2, zmo: 60, ztr: 0, vat: 150, vrt: 600 },
+    capa2: { ft: 4, zcu: 2, zmo: 60, ztr: 0, vat: 150, vrt: 600 },
+    general: { vol: -3, l2v: 0.2, l2p: 0, m1f: 2, m1d: 12, m1c: 50 },
+  },
+  {
+    // el cubo Fase: siete muescas que se abren y se cierran despacio sobre un pulso al unísono
+    nombre: 'Fase lenta',
+    inst: TODO([osc(CUADRADA)]),
+    capa1: { uvo: 3, uaf: 12, uan: 70, ft: 4, zcu: 3, zmo: 50, ztr: 0, vat: 200, vrt: 800 },
+    general: { l1v: 0.12, l1p: 0, m1f: 1, m1d: 11, m1c: 50 },
+  },
+  {
+    // marimba: un triángulo corto por el cubo Madera y el cuerpo de madera de los modificadores
+    nombre: 'Marimba de madera',
+    inst: TODO([osc(1)]),
+    capa1: { ft: 4, zcu: 4, zmo: 30, ztr: 40, mcm: 60, mcy: 0, mct: 1, vat: 0.5, vdt: 500, vbp: 0, vst: 500, vsl: 0, vrt: 400 },
+  },
+  {
+    // campana: un seno por el cubo Metal con las resonancias encendidas y el resonador
+    nombre: 'Campana de metal',
+    inst: TODO([osc(SENO), osc(SENO, { afinar: 19.02, gan: -8 })]),
+    capa1: { ft: 4, zcu: 5, zmo: 40, ztr: 70, mrm: 30, mrf: 60, mrz: 1, vat: 0.5, vdt: 2500, vbp: 0, vst: 3000, vsl: 0, vrt: 2500 },
+    capa2: { vat: 0.5, vdt: 800, vbp: 0, vst: 1000, vsl: 0, vrt: 800 },
+  },
+  {
+    // una radio vieja: el cubo Teléfono, un poco de distorsión y ruido café
+    nombre: 'Radio vieja',
+    inst: TODO([osc(SIERRA)]),
+    capa1: { ft: 4, zcu: 6, zmo: 100, ztr: 60, vat: 5, vrt: 200 },
+    general: { dist: 10, dmez: 60, ruido: 12, ruidoColor: 2 },
+  },
+  {
+    // cuerdas: dos capas de sierras al unísono, ataque lento y un vibrato apenas
+    nombre: 'Cuerdas anchas',
+    inst: TODO([osc(SIERRA), osc(SIERRA, { afinar: -12, gan: -6 })]),
+    capa1: { uvo: 6, uaf: 25, uan: 90, ft: 1, fc: 3500, fr: 10, vat: 350, vrt: 900 },
+    capa2: { uvo: 4, uaf: 20, uan: 60, ft: 1, fc: 2000, fr: 10, vat: 450, vrt: 900 },
+    general: { vol: -5, l1v: 5.2, l1p: 6, l1d: 0 },
+  },
+  {
+    // metales: el filtro se abre rápido, la altura entra desde un poco abajo y los armónicos le dan brillo
+    nombre: 'Metales',
+    inst: TODO([osc(SIERRA), osc(SIERRA, { afinar: 0.1 })]),
+    capa1: { ft: 1, fc: 600, fr: 15, fi: 3, fat: 40, fal: 100, fdt: 300, fbp: 60, fsl: 60, pi: 1, pl0: -100, pat: 0.5, pdt: 60, mhm: 25, mhi: 20, mhz: 2, vat: 30, vrt: 200 },
+    capa2: { ft: 1, fc: 600, fr: 15, fi: 3, fat: 40, fal: 100, fdt: 300, fbp: 60, fsl: 60, vat: 30, vrt: 200 },
+  },
+  {
+    // los pasos a la altura: un arpegio menor (0, 3, 7 y 12 semitonos) en semicorcheas
+    nombre: 'Arpegio de pasos',
+    inst: TODO([osc(CUADRADA)]),
+    capa1: { ft: 1, fc: 2500, fr: 20, vat: 2, vrt: 150 },
+    general: { pav: 2, pal: 8, pas: 0, m1f: 15, m1d: 0, m1c: 100, pa1: 0, pa2: 25, pa3: 58.33, pa4: 100, pa5: 58.33, pa6: 25, pa7: 0, pa8: 25 },
+  },
+  {
+    // solo ruido rosa por un pasa banda que el vaivén 1 mueve despacio (el oscilador, callado en la
+    // zona: el ruido no pasa por ese volumen)
+    nombre: 'Viento',
+    inst: TODO([osc(SENO, { gan: -40 })]),
+    capa1: { ft: 3, fc: 900, fr: 55, vat: 600, vrt: 1500 },
+    general: { ruido: 90, ruidoColor: 1, l1v: 0.15, l1p: 70, l1d: 2 },
+  },
+  {
+    // el sync movido por el vaivén 1 y la rueda, en un solista ligado
+    nombre: 'Sync que canta',
+    inst: TODO([osc(SIERRA)]),
+    capa1: { osy: 2, ft: 1, fc: 4000, fr: 15, vat: 3, vrt: 200 },
+    general: { mono: 2, porta: 80, l1v: 0.8, l1p: 0, m1f: 1, m1d: 5, m1c: 30, m2f: 9, m2d: 5, m2c: 60 },
+  },
+  {
+    // un pad que respira: el vaivén 1 sube y baja el volumen, y la fila de ondas va de un seno a una sierra
+    nombre: 'Pad que respira',
+    inst: TODO([
+      { osc: { forma: 4, ancho: 50, n: 32, arm: [1], cual: 0, fila: [{ n: 32, arm: [1] }, { n: 32, arm: ARM((k) => 1 / k) }] } },
+      osc(SENO, { afinar: 12, gan: -10 }),
+    ]),
+    capa1: { opo: 30, uvo: 3, uaf: 15, uan: 70, vat: 600, vrt: 1200 },
+    capa2: { vat: 800, vrt: 1200 },
+    general: { vol: -3, l1v: 0.2, l1p: 35, l1d: 1, l2v: 0.07, l2p: 0, m1f: 2, m1d: 6, m1c: 50 },
+  },
+  {
+    // bajo cuadrado con el sub una octava abajo y el filtro que se cierra
+    nombre: 'Bajo con sub',
+    inst: TODO([osc(CUADRADA)]),
+    capa1: { ft: 1, fc: 250, fr: 25, fi: 2.5, fat: 1, fal: 100, fdt: 180, fbp: 0, fsl: 0, vat: 1, vrt: 100 },
+    general: { mono: 1, sub: 60, subOct: 0, subForma: 0 },
+  },
+  {
+    // un golpe de caja: triángulo muy corto, ruido blanco y el cuerpo de caja
+    nombre: 'Golpe de caja',
+    inst: TODO([osc(1, { afinar: -12 })]),
+    capa1: { mcm: 70, mcy: 2, mct: 1.2, pi: 12, pl0: 100, pat: 0.5, pdt: 40, vat: 0.5, vdt: 180, vbp: 0, vst: 180, vsl: 0, vrt: 150 },
+    general: { ruido: 35 },
   },
 ];
 

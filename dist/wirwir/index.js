@@ -3642,6 +3642,21 @@ var TEXTOS = {
   \u00D3rgano: ["Organ", "\xD3rg\xE3o", "Orgue", "Organoa", "\u041E\u0440\u0433\u0430\u043D", "\u30AA\u30EB\u30AC\u30F3", "\uC624\uB974\uAC04", "\u98CE\u7434", "\u0E2D\u0E2D\u0E23\u0E4C\u0E41\u0E01\u0E19"],
   Punteo: ["Pluck", "Dedilhado", "Pinc\xE9", "Punteatua", "\u0429\u0438\u043F\u043E\u043A", "\u30D7\u30E9\u30C3\u30AF", "\uD50C\uB7ED", "\u62E8\u5F26", "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E14\u0E35\u0E14"],
   "Solista cuadrado": ["Square lead", "Solo quadrado", "Lead carr\xE9", "Bakarlari karratua", "\u041A\u0432\u0430\u0434\u0440\u0430\u0442\u043D\u044B\u0439 \u043B\u0438\u0434", "\u77E9\u5F62\u6CE2\u30EA\u30FC\u30C9", "\uC0AC\uAC01\uD30C \uB9AC\uB4DC", "\u65B9\u6CE2\u4E3B\u97F3", "\u0E25\u0E35\u0E14\u0E04\u0E25\u0E37\u0E48\u0E19\u0E2A\u0E35\u0E48\u0E40\u0E2B\u0E25\u0E35\u0E48\u0E22\u0E21"],
+  "Coro de vocales": ["Vowel choir", "Coro de vogais", "Ch\u0153ur de voyelles", "Bokal-korua", "\u0425\u043E\u0440 \u0433\u043B\u0430\u0441\u043D\u044B\u0445", "\u6BCD\u97F3\u306E\u30B3\u30FC\u30E9\u30B9", "\uBAA8\uC74C \uD569\uCC3D", "\u5143\u97F3\u5408\u5531", "\u0E04\u0E2D\u0E23\u0E31\u0E2A\u0E2A\u0E23\u0E30"],
+  "Bajo a banda": ["Bass to band", "Baixo a banda", "Basse vers bande", "Baxua bandara", "\u0411\u0430\u0441 \u0432 \u043F\u043E\u043B\u043E\u0441\u0443", "\u30D9\u30FC\u30B9\u304B\u3089\u30D0\u30F3\u30C9\u3078", "\uBCA0\uC774\uC2A4\uC5D0\uC11C \uBC34\uB4DC\uB85C", "\u8D1D\u65AF\u5230\u5E26\u901A", "\u0E40\u0E1A\u0E2A\u0E2A\u0E39\u0E48\u0E41\u0E1A\u0E19\u0E14\u0E4C"],
+  "Peine que gira": ["Turning comb", "Pente que gira", "Peigne tournant", "Orrazi biraka", "\u0412\u0440\u0430\u0449\u0430\u044E\u0449\u0438\u0439\u0441\u044F \u0433\u0440\u0435\u0431\u0435\u043D\u044C", "\u56DE\u308B\u30B3\u30FC\u30E0", "\uB3C4\uB294 \uBE57", "\u65CB\u8F6C\u68B3\u72B6", "\u0E2B\u0E27\u0E35\u0E2B\u0E21\u0E38\u0E19"],
+  "Fase lenta": ["Slow phase", "Fase lenta", "Phase lente", "Fase motela", "\u041C\u0435\u0434\u043B\u0435\u043D\u043D\u0430\u044F \u0444\u0430\u0437\u0430", "\u30B9\u30ED\u30FC\u30D5\u30A7\u30A4\u30BA", "\uB290\uB9B0 \uC704\uC0C1", "\u6162\u76F8\u4F4D", "\u0E40\u0E1F\u0E2A\u0E0A\u0E49\u0E32"],
+  "Marimba de madera": ["Wooden marimba", "Marimba de madeira", "Marimba en bois", "Egurrezko marinba", "\u0414\u0435\u0440\u0435\u0432\u044F\u043D\u043D\u0430\u044F \u043C\u0430\u0440\u0438\u043C\u0431\u0430", "\u6728\u306E\u30DE\u30EA\u30F3\u30D0", "\uB098\uBB34 \uB9C8\uB9BC\uBC14", "\u6728\u7434\u9A6C\u6797\u5DF4", "\u0E21\u0E32\u0E23\u0E34\u0E21\u0E1A\u0E32\u0E44\u0E21\u0E49"],
+  "Campana de metal": ["Metal bell", "Sino de metal", "Cloche de m\xE9tal", "Metalezko kanpaia", "\u041C\u0435\u0442\u0430\u043B\u043B\u0438\u0447\u0435\u0441\u043A\u0438\u0439 \u043A\u043E\u043B\u043E\u043A\u043E\u043B", "\u91D1\u5C5E\u306E\u9418", "\uAE08\uC18D \uC885", "\u91D1\u5C5E\u949F", "\u0E23\u0E30\u0E06\u0E31\u0E07\u0E42\u0E25\u0E2B\u0E30"],
+  "Radio vieja": ["Old radio", "R\xE1dio velho", "Vieille radio", "Irrati zaharra", "\u0421\u0442\u0430\u0440\u043E\u0435 \u0440\u0430\u0434\u0438\u043E", "\u53E4\u3044\u30E9\u30B8\u30AA", "\uB0A1\uC740 \uB77C\uB514\uC624", "\u8001\u6536\u97F3\u673A", "\u0E27\u0E34\u0E17\u0E22\u0E38\u0E40\u0E01\u0E48\u0E32"],
+  "Cuerdas anchas": ["Wide strings", "Cordas largas", "Cordes larges", "Soka zabalak", "\u0428\u0438\u0440\u043E\u043A\u0438\u0435 \u0441\u0442\u0440\u0443\u043D\u043D\u044B\u0435", "\u30EF\u30A4\u30C9\u30B9\u30C8\u30EA\u30F3\u30B0\u30B9", "\uB113\uC740 \uD604\uC545", "\u5BBD\u5F26\u4E50", "\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2A\u0E32\u0E22\u0E01\u0E27\u0E49\u0E32\u0E07"],
+  Metales: ["Brass", "Metais", "Cuivres", "Metalak", "\u041C\u0435\u0434\u043D\u044B\u0435", "\u30D6\u30E9\u30B9", "\uAE08\uAD00", "\u94DC\u7BA1", "\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E40\u0E1B\u0E48\u0E32\u0E17\u0E2D\u0E07\u0E40\u0E2B\u0E25\u0E37\u0E2D\u0E07"],
+  "Arpegio de pasos": ["Step arpeggio", "Arpejo de passos", "Arp\xE8ge en pas", "Urratsen arpegioa", "\u0410\u0440\u043F\u0435\u0434\u0436\u0438\u043E \u043F\u043E \u0448\u0430\u0433\u0430\u043C", "\u30B9\u30C6\u30C3\u30D7\u306E\u30A2\u30EB\u30DA\u30B8\u30AA", "\uC2A4\uD15D \uC544\uB974\uD398\uC9C0\uC624", "\u6B65\u8FDB\u7436\u97F3", "\u0E2D\u0E32\u0E23\u0E4C\u0E40\u0E1B\u0E08\u0E08\u0E34\u0E42\u0E2D\u0E41\u0E1A\u0E1A\u0E2A\u0E40\u0E15\u0E47\u0E1B"],
+  Viento: ["Wind", "Vento", "Vent", "Haizea", "\u0412\u0435\u0442\u0435\u0440", "\u98A8", "\uBC14\uB78C", "\u98CE", "\u0E25\u0E21"],
+  "Sync que canta": ["Singing sync", "Sync que canta", "Sync qui chante", "Kantatzen duen sync", "\u041F\u043E\u044E\u0449\u0438\u0439 \u0441\u0438\u043D\u043A", "\u6B4C\u3046\u30B7\u30F3\u30AF", "\uB178\uB798\uD558\uB294 \uC2F1\uD06C", "\u6B4C\u5531\u540C\u6B65", "\u0E0B\u0E34\u0E07\u0E01\u0E4C\u0E17\u0E35\u0E48\u0E23\u0E49\u0E2D\u0E07\u0E40\u0E1E\u0E25\u0E07"],
+  "Pad que respira": ["Breathing pad", "Pad que respira", "Pad qui respire", "Arnasten duen pad-a", "\u0414\u044B\u0448\u0430\u0449\u0438\u0439 \u043F\u044D\u0434", "\u547C\u5438\u3059\u308B\u30D1\u30C3\u30C9", "\uC228\uC26C\uB294 \uD328\uB4DC", "\u547C\u5438\u7684\u94FA\u5E95", "\u0E41\u0E1E\u0E14\u0E17\u0E35\u0E48\u0E2B\u0E32\u0E22\u0E43\u0E08"],
+  "Bajo con sub": ["Sub bass", "Baixo com sub", "Basse avec sub", "Baxua sub-ekin", "\u0411\u0430\u0441 \u0441 \u0441\u0430\u0431\u043E\u043C", "\u30B5\u30D6\u4ED8\u304D\u30D9\u30FC\u30B9", "\uC11C\uBE0C \uBCA0\uC774\uC2A4", "\u5E26\u526F\u632F\u8361\u7684\u8D1D\u65AF", "\u0E40\u0E1A\u0E2A\u0E01\u0E31\u0E1A\u0E0B\u0E31\u0E1A"],
+  "Golpe de caja": ["Snare hit", "Golpe de caixa", "Coup de caisse claire", "Danbor-kolpea", "\u0423\u0434\u0430\u0440 \u043C\u0430\u043B\u043E\u0433\u043E \u0431\u0430\u0440\u0430\u0431\u0430\u043D\u0430", "\u30B9\u30CD\u30A2\u306E\u4E00\u6253", "\uC2A4\uB124\uC5B4 \uD0C0\uACA9", "\u519B\u9F13\u4E00\u51FB", "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E15\u0E35\u0E2A\u0E41\u0E19\u0E23\u0E4C"],
   // --- la onda dibujada de Wirwir (2026-11-29)
   Dibujada: ["Drawn", "Desenhada", "Dessin\xE9e", "Marraztua", "\u041D\u0430\u0440\u0438\u0441\u043E\u0432\u0430\u043D\u043D\u0430\u044F", "\u624B\u63CF\u304D", "\uC9C1\uC811 \uADF8\uB9AC\uAE30", "\u624B\u7ED8", "\u0E27\u0E32\u0E14\u0E40\u0E2D\u0E07"],
   Arm\u00F3nicos: ["Harmonics", "Harm\xF4nicos", "Harmoniques", "Harmonikoak", "\u0413\u0430\u0440\u043C\u043E\u043D\u0438\u043A\u0438", "\u500D\u97F3", "\uBC30\uC74C", "\u8C10\u6CE2", "\u0E2E\u0E32\u0E23\u0E4C\u0E21\u0E2D\u0E19\u0E34\u0E01"],
@@ -4860,6 +4875,118 @@ var FABRICA = [
     inst: TODO([osc(CUADRADA)]),
     capa1: { vat: 8, vrt: 150, ft: 1, fc: 3e3, fr: 20 },
     general: { l1v: 5.5, l1p: 12, l1d: 0, dist: 6 }
+  },
+  // --- (2026-12-01, JP: «hay que hacer más preset») ---
+  {
+    // pad: cinco sierras al unísono por el cubo Vocales; el vaivén 1 pasea la vocal y la macro la abre
+    nombre: "Coro de vocales",
+    inst: { ...TODO([osc(SIERRA)]), macros: ["Vocal"] },
+    capa1: { uvo: 5, uaf: 18, uan: 80, ft: 4, zcu: 0, zmo: 30, ztr: 40, vat: 400, vrt: 900 },
+    general: { l1v: 0.15, l1p: 0, m1f: 1, m1d: 11, m1c: 40, m2f: 11, m2d: 12, m2c: 60 }
+  },
+  {
+    // bajo: la envolvente del filtro abre el cubo de pasa bajos a pasa banda en cada nota
+    nombre: "Bajo a banda",
+    inst: TODO([osc(SIERRA)]),
+    capa1: { ft: 4, zcu: 1, zmo: 0, ztr: 30, fat: 1, fal: 100, fdt: 250, fbp: 0, fsl: 0, vat: 1, vrt: 120 },
+    general: { mono: 1, sub: 25, m1f: 4, m1d: 11, m1c: 80 }
+  },
+  {
+    // el cubo Peine: el vaivén 2 corre las muescas media octava, como un flanger lento
+    nombre: "Peine que gira",
+    inst: TODO([osc(SIERRA), osc(SIERRA, { afinar: 0.07 })]),
+    capa1: { ft: 4, zcu: 2, zmo: 60, ztr: 0, vat: 150, vrt: 600 },
+    capa2: { ft: 4, zcu: 2, zmo: 60, ztr: 0, vat: 150, vrt: 600 },
+    general: { vol: -3, l2v: 0.2, l2p: 0, m1f: 2, m1d: 12, m1c: 50 }
+  },
+  {
+    // el cubo Fase: siete muescas que se abren y se cierran despacio sobre un pulso al unísono
+    nombre: "Fase lenta",
+    inst: TODO([osc(CUADRADA)]),
+    capa1: { uvo: 3, uaf: 12, uan: 70, ft: 4, zcu: 3, zmo: 50, ztr: 0, vat: 200, vrt: 800 },
+    general: { l1v: 0.12, l1p: 0, m1f: 1, m1d: 11, m1c: 50 }
+  },
+  {
+    // marimba: un triángulo corto por el cubo Madera y el cuerpo de madera de los modificadores
+    nombre: "Marimba de madera",
+    inst: TODO([osc(1)]),
+    capa1: { ft: 4, zcu: 4, zmo: 30, ztr: 40, mcm: 60, mcy: 0, mct: 1, vat: 0.5, vdt: 500, vbp: 0, vst: 500, vsl: 0, vrt: 400 }
+  },
+  {
+    // campana: un seno por el cubo Metal con las resonancias encendidas y el resonador
+    nombre: "Campana de metal",
+    inst: TODO([osc(SENO), osc(SENO, { afinar: 19.02, gan: -8 })]),
+    capa1: { ft: 4, zcu: 5, zmo: 40, ztr: 70, mrm: 30, mrf: 60, mrz: 1, vat: 0.5, vdt: 2500, vbp: 0, vst: 3e3, vsl: 0, vrt: 2500 },
+    capa2: { vat: 0.5, vdt: 800, vbp: 0, vst: 1e3, vsl: 0, vrt: 800 }
+  },
+  {
+    // una radio vieja: el cubo Teléfono, un poco de distorsión y ruido café
+    nombre: "Radio vieja",
+    inst: TODO([osc(SIERRA)]),
+    capa1: { ft: 4, zcu: 6, zmo: 100, ztr: 60, vat: 5, vrt: 200 },
+    general: { dist: 10, dmez: 60, ruido: 12, ruidoColor: 2 }
+  },
+  {
+    // cuerdas: dos capas de sierras al unísono, ataque lento y un vibrato apenas
+    nombre: "Cuerdas anchas",
+    inst: TODO([osc(SIERRA), osc(SIERRA, { afinar: -12, gan: -6 })]),
+    capa1: { uvo: 6, uaf: 25, uan: 90, ft: 1, fc: 3500, fr: 10, vat: 350, vrt: 900 },
+    capa2: { uvo: 4, uaf: 20, uan: 60, ft: 1, fc: 2e3, fr: 10, vat: 450, vrt: 900 },
+    general: { vol: -5, l1v: 5.2, l1p: 6, l1d: 0 }
+  },
+  {
+    // metales: el filtro se abre rápido, la altura entra desde un poco abajo y los armónicos le dan brillo
+    nombre: "Metales",
+    inst: TODO([osc(SIERRA), osc(SIERRA, { afinar: 0.1 })]),
+    capa1: { ft: 1, fc: 600, fr: 15, fi: 3, fat: 40, fal: 100, fdt: 300, fbp: 60, fsl: 60, pi: 1, pl0: -100, pat: 0.5, pdt: 60, mhm: 25, mhi: 20, mhz: 2, vat: 30, vrt: 200 },
+    capa2: { ft: 1, fc: 600, fr: 15, fi: 3, fat: 40, fal: 100, fdt: 300, fbp: 60, fsl: 60, vat: 30, vrt: 200 }
+  },
+  {
+    // los pasos a la altura: un arpegio menor (0, 3, 7 y 12 semitonos) en semicorcheas
+    nombre: "Arpegio de pasos",
+    inst: TODO([osc(CUADRADA)]),
+    capa1: { ft: 1, fc: 2500, fr: 20, vat: 2, vrt: 150 },
+    general: { pav: 2, pal: 8, pas: 0, m1f: 15, m1d: 0, m1c: 100, pa1: 0, pa2: 25, pa3: 58.33, pa4: 100, pa5: 58.33, pa6: 25, pa7: 0, pa8: 25 }
+  },
+  {
+    // solo ruido rosa por un pasa banda que el vaivén 1 mueve despacio (el oscilador, callado en la
+    // zona: el ruido no pasa por ese volumen)
+    nombre: "Viento",
+    inst: TODO([osc(SENO, { gan: -40 })]),
+    capa1: { ft: 3, fc: 900, fr: 55, vat: 600, vrt: 1500 },
+    general: { ruido: 90, ruidoColor: 1, l1v: 0.15, l1p: 70, l1d: 2 }
+  },
+  {
+    // el sync movido por el vaivén 1 y la rueda, en un solista ligado
+    nombre: "Sync que canta",
+    inst: TODO([osc(SIERRA)]),
+    capa1: { osy: 2, ft: 1, fc: 4e3, fr: 15, vat: 3, vrt: 200 },
+    general: { mono: 2, porta: 80, l1v: 0.8, l1p: 0, m1f: 1, m1d: 5, m1c: 30, m2f: 9, m2d: 5, m2c: 60 }
+  },
+  {
+    // un pad que respira: el vaivén 1 sube y baja el volumen, y la fila de ondas va de un seno a una sierra
+    nombre: "Pad que respira",
+    inst: TODO([
+      { osc: { forma: 4, ancho: 50, n: 32, arm: [1], cual: 0, fila: [{ n: 32, arm: [1] }, { n: 32, arm: ARM((k) => 1 / k) }] } },
+      osc(SENO, { afinar: 12, gan: -10 })
+    ]),
+    capa1: { opo: 30, uvo: 3, uaf: 15, uan: 70, vat: 600, vrt: 1200 },
+    capa2: { vat: 800, vrt: 1200 },
+    general: { vol: -3, l1v: 0.2, l1p: 35, l1d: 1, l2v: 0.07, l2p: 0, m1f: 2, m1d: 6, m1c: 50 }
+  },
+  {
+    // bajo cuadrado con el sub una octava abajo y el filtro que se cierra
+    nombre: "Bajo con sub",
+    inst: TODO([osc(CUADRADA)]),
+    capa1: { ft: 1, fc: 250, fr: 25, fi: 2.5, fat: 1, fal: 100, fdt: 180, fbp: 0, fsl: 0, vat: 1, vrt: 100 },
+    general: { mono: 1, sub: 60, subOct: 0, subForma: 0 }
+  },
+  {
+    // un golpe de caja: triángulo muy corto, ruido blanco y el cuerpo de caja
+    nombre: "Golpe de caja",
+    inst: TODO([osc(1, { afinar: -12 })]),
+    capa1: { mcm: 70, mcy: 2, mct: 1.2, pi: 12, pl0: 100, pat: 0.5, pdt: 40, vat: 0.5, vdt: 180, vbp: 0, vst: 180, vsl: 0, vrt: 150 },
+    general: { ruido: 35 }
   }
 ];
 function estadoDeFabrica(P, params) {
