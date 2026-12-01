@@ -5940,7 +5940,12 @@ function crearCaratula(nodo) {
     const cuerpoC = el("div", "display:flex;align-items:center;gap:6px;");
     const pila = el("div", "flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;");
     pila.append(...listas.map((id) => pieza(id, true)));
-    cuerpoC.append(pila, ...perillas.map((id) => pieza(id)));
+    cuerpoC.append(pila, ...perillas.map((id) => {
+      const e = pieza(id);
+      e.style.flex = "none";
+      e.style.width = "64px";
+      return e;
+    }));
     return conjunto(nombre, cuerpoC);
   };
   const ayudaTec = el("div", `padding:6px 10px 0;color:${v("tinta2")};font-size:11px;`, t("Clic en el teclado: elegir la zona"));
@@ -5955,7 +5960,7 @@ function crearCaratula(nodo) {
       "control",
       "Control",
       () => {
-        const tres = el("div", "display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start;");
+        const tres = el("div", "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px;align-items:start;");
         tres.append(celdaListas(t("Vaiv\xE9n 1"), ["l1f", "l1d"], ["l1v", "l1p"]), celdaListas(t("Vaiv\xE9n 2"), ["l2f", "l2d"], ["l2v", "l2p"]), celdaListas(t("Pasos"), ["pav"], ["pal", "pas"]));
         return [marco(tres, marcoPasos)];
       }
@@ -5977,10 +5982,10 @@ function crearCaratula(nodo) {
       "efectos",
       "Efectos",
       () => {
-        const arriba = el("div", "display:grid;grid-template-columns:2fr 3fr 1fr;gap:8px;align-items:start;");
-        arriba.append(conjunto(t("Distorsi\xF3n"), fila(["dist", "dmez"])), conjunto(t("Ruido"), fila(["ruido", "ruidoColor"], 3)), conjunto("\xA0", fila(["desaf"])));
-        const sub = conjunto(t("Sub"), fila(["sub", "subOct", "subForma"], 5));
-        sub.style.width = "60%";
+        const arriba = el("div", "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px;align-items:start;");
+        arriba.append(conjunto(t("Distorsi\xF3n"), fila(["dist", "dmez"], 3)), conjunto(t("Ruido"), fila(["ruido", "ruidoColor"], 3)));
+        const sub = el("div", "display:grid;grid-template-columns:3fr 1fr;gap:0 8px;align-items:start;");
+        sub.append(conjunto(t("Sub"), fila(["sub", "subOct", "subForma"], 5)), conjunto("\xA0", fila(["desaf"])));
         const dos = el("div", "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;align-items:start;");
         for (const [nombre, cortos] of [["Arm\xF3nicos", ["mhm", "mhi", "mhz"]], ["Resonador", ["mrm", "mrf", "mrz"]], ["Cuerpo", ["mcm", "mct", "mcy"]]]) {
           const celda = el("div", "min-width:0;");
