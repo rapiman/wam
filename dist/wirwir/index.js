@@ -5790,37 +5790,38 @@ function crearCaratula(nodo) {
       }
     }
   };
-  const tablaMatriz = el("div", "display:grid;grid-template-columns:52px minmax(0,2fr) minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:4px 8px;align-items:center;");
-  tablaMatriz.append(el("div", ""), ...["Fuente", "Destino", "Capa", "Cantidad"].map((x) => el("div", `color:${v("tinta2")};font-size:11px;text-align:center;`, t(x))));
+  const tablaMatriz = el("div", "display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px;align-items:start;");
   for (let r = 1; r <= N.RUTAS; r++) {
-    tablaMatriz.append(el("div", `color:${v("tinta2")};font-size:11px;`, `${t("Ruta")} ${r}`));
+    const celda = el("div", `min-width:0;border:1px solid ${v("borde")};border-radius:3px;padding:4px 6px 2px;`);
+    celda.append(el("div", `color:${v("tinta2")};font-size:11px;margin-bottom:3px;`, `${t("Ruta")} ${r}`));
+    const cuerpoRuta = el("div", "display:flex;align-items:center;gap:6px;");
+    const pila = el("div", "flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;");
     for (const x of ["f", "d", "k"]) {
       const p = N.PARAMS.find((q) => q.id === `m${r}${x}`);
       const c = elegidor({ nombre: `${t("Ruta")} ${r}: ${t(p.corto)}`, opciones: p.opciones.map((o) => t(o)), alCambiar: (i) => mandar(p.id, i) });
       c.poner(p.defecto);
       c.el.style.width = "100%";
+      c.el.title = t(p.corto);
       generales[p.id] = { ...c, poner: (y) => c.poner(Math.round(y)) };
-      tablaMatriz.append(c.el);
+      pila.append(c.el);
     }
     const pc = N.PARAMS.find((q) => q.id === `m${r}c`);
-    const k = perilla({ nombre: `${t("Ruta")} ${r}: ${t(pc.corto)}`, min: pc.min, max: pc.max, paso: pc.paso || 1, porDefecto: pc.defecto, formato: (y) => textoDe(pc, y), alCambiar: (y) => mandar(pc.id, y) });
-    if (k.el.firstChild) k.el.firstChild.style.display = "none";
+    const k = perilla({ nombre: t(pc.corto), min: pc.min, max: pc.max, paso: pc.paso || 1, porDefecto: pc.defecto, formato: (y) => textoDe(pc, y), alCambiar: (y) => mandar(pc.id, y) });
+    k.el.style.flex = "none";
+    k.el.style.width = "56px";
     generales[pc.id] = k;
-    tablaMatriz.append(k.el);
+    cuerpoRuta.append(pila, k.el);
+    celda.append(cuerpoRuta);
+    tablaMatriz.append(celda);
   }
-  const filaRotulada = (rotulo, grilla) => {
-    const f = el("div", "display:flex;align-items:flex-start;gap:6px;margin-top:6px;");
-    grilla.style.flex = "1";
-    f.append(el("div", `width:70px;flex:none;color:${v("tinta2")};font-size:11px;padding-top:14px;`, rotulo), grilla);
-    return f;
-  };
-  const paginaOscilador = el("div", "padding:4px 10px 10px;");
-  paginaOscilador.append(
-    filaRotulada(t("Capa"), moldeado.crearGrupo(["niv", "afi", "ret"], true)),
-    filaRotulada(t("Onda"), moldeado.crearGrupo(["opo", "ope", "obe", "ofo", "osy", "ose"], true)),
-    filaRotulada(t("Modulaci\xF3n"), moldeado.crearGrupo(["xmo", "xmi"], true)),
-    filaRotulada(t("Un\xEDsono"), moldeado.crearGrupo(["uvo", "uaf", "uan"], true))
-  );
+  const filaCapaFuente = el("div", "padding:4px 10px 10px;");
+  const lineaCapa = el("div", "display:grid;grid-template-columns:3fr 3fr 3fr;gap:10px;align-items:start;margin-top:6px;");
+  for (const [nombre, cortos] of [["Capa", ["niv", "afi", "ret"]], ["Modulaci\xF3n por la capa anterior", ["xmo", "xmi"]], ["Un\xEDsono", ["uvo", "uaf", "uan"]]]) {
+    const celda = el("div", "min-width:0;");
+    celda.append(titulo(nombre === "Capa" ? t("Capa") : `${t("Capa")}: ${t(nombre)}`), moldeado.crearGrupo(cortos, true));
+    lineaCapa.append(celda);
+  }
+  filaCapaFuente.append(titulo(`${t("Capa")}: ${t("Onda")}`), moldeado.crearGrupo(["opo", "ope", "obe", "ofo", "osy", "ose"], true), lineaCapa);
   const NPASOS = 16;
   const valPasos = Array.from({ length: NPASOS }, () => 0);
   let largoPasos = 16;
@@ -5903,9 +5904,8 @@ function crearCaratula(nodo) {
   };
   const ayuda = el("div", `padding:6px 10px 0;color:${v("tinta2")};font-size:11px;`, t("Clic en el teclado: elegir la zona \xB7 arrastrar las marcas: d\xF3nde parte, el loop y el fin"));
   const CARPETAS = [
-    ["facil", "F\xE1cil", () => [marco(hojas.general, titulo(t("Filtro")), moldeado.crearCurva(), moldeado.crearGrupo(["ft", "fc", "fr", "fi"]))]],
-    ["fuente", "Fuente", () => [ayuda, marcoTec, filaZona, filaCapas, filaDir, marcoOnda, marcoArm, filaTajadas, filaCapa, filaEstirar]],
-    ["oscilador", "Oscilador", () => [paginaOscilador]],
+    ["facil", "F\xE1cil", () => [marcoTec, marco(hojas.general, titulo(t("Filtro")), moldeado.crearCurva(), moldeado.crearGrupo(["ft", "fc", "fr", "fi"]))]],
+    ["fuente", "Fuente", () => [ayuda, filaZona, filaCapas, filaDir, marcoOnda, marcoArm, filaTajadas, filaCapa, filaEstirar, filaCapaFuente]],
     ["filtro", "Filtro", () => (moldeado.ponerHoja("fil"), [moldeado.el])],
     ["volumen", "Volumen", () => (moldeado.ponerHoja("vol"), [moldeado.el])],
     ["altura", "Altura", () => (moldeado.ponerHoja("alt"), [moldeado.el])],
