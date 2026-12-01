@@ -71,6 +71,8 @@ export function procesadorWirwir(moduleId, nucleo, oscilador, filtroZ) {
       // (2026-11-30, para la matriz) la rueda de modulación y el aftertouch del canal y de cada nota
       else if (tipo === 0xb0) this._s.control(b[1], b[2]);
       else if (tipo === 0xd0) this._s.presion(b[1]);
+      // (2026-12-01) la rueda de pitch: 14 bits, 8192 al medio
+      else if (tipo === 0xe0) this._s.doblar((((b[2] << 7) | b[1]) - 8192) / 8192);
       else if (tipo === 0xa0) this._s.presion(b[2], b[1]);
     }
 

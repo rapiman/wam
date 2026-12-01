@@ -592,6 +592,8 @@ function dB24() {
   const sin = tocaM([seno], {});
   a.ver('rutas sin cantidad o sin fuente: suena igual que sin matriz', igual(sin, tocaM([seno], { m1f: 7, m1d: 0, m1c: 0, m2f: 0, m2d: 0, m2c: 100 })) ? 1 : 0, 1, 0);
   a.ver('la tecla a la altura: el La 4 sube 1,8 semitonos (Hz)', frecuencia(tocaM([seno], { m1f: 7, m1d: 0, m1c: 100 }).L, ...tramo(0.1, 0.5)), 440 * Math.pow(2, 1.8 / 12), 3);
+  a.ver('la rueda de pitch arriba: dos semitonos (Hz)', frecuencia(tocaM([seno], {}, 69, 0.5, (s) => s.doblar(1)).L, ...tramo(0.1, 0.5)), 440 * Math.pow(2, 2 / 12), 3);
+  a.ver('… con el RPN 0 en 12, una octava abajo (Hz)', frecuencia(tocaM([seno], {}, 69, 0.5, (s) => { s.control(101, 0); s.control(100, 0); s.control(6, 12); s.doblar(-1); }).L, ...tramo(0.1, 0.5)), 220, 3);
   a.ver('el aftertouch del canal a la altura: una octava (Hz)', frecuencia(tocaM([seno], { m1f: 10, m1d: 0, m1c: 100 }, 69, 0.5, (s) => s.presion(127)).L, ...tramo(0.1, 0.5)), 880, 5);
   {
     const p = P0({ m1f: 10, m1d: 0, m1c: 100 });

@@ -1801,6 +1801,9 @@ function nucleoWirwir(oscilador, filtroZ) {
     let mV2 = new Float32Array(128);
     let rueda = 0;
     let presionCanal = 0;
+    let doblez = 0;
+    let rangoDoblez = 2;
+    const rpn = [127, 127];
     let semillaN = 33333;
     const azarN = () => {
       semillaN = semillaN * 1664525 + 1013904223 >>> 0;
@@ -2309,6 +2312,7 @@ function nucleoWirwir(oscilador, filtroZ) {
       }
       const vol = dB(val(p, "vol", 0));
       const afinar = val(p, "afinar", 0);
+      const doblezSt = doblez * rangoDoblez;
       const g3 = [Math.pow(2, val(p, "gat", 0) / 12.5), Math.pow(2, val(p, "gdt", 0) / 12.5), Math.pow(2, val(p, "grt", 0) / 12.5)];
       const ruido = Math.pow(Math.max(0, val(p, "ruido", 0)) / 100, 2) * 0.5;
       const desaf = Math.max(0, val(p, "desaf", 0));
@@ -2500,7 +2504,7 @@ function nucleoWirwir(oscilador, filtroZ) {
               cap.xK = Math.max(0, Math.min(1, d.g.xmi / 100 + rXm));
               if (cap.eV.fase === 5 || cap.eV.fase === 3 && d.vol.L[3] <= 0) cap.fin = true;
               else if (cap.fin) cap.fin = false;
-              const st = afinar + altSt + d.afi + d.alt.int * lp + rAlt + v2.gl;
+              const st = afinar + altSt + d.afi + d.alt.int * lp + rAlt + v2.gl + doblezSt;
               if (c.osc) {
                 const sa = v2.nota - 69 + c.afinar + st;
                 if (cap.fKey !== sa) {
@@ -2792,7 +2796,15 @@ function nucleoWirwir(oscilador, filtroZ) {
       },
       // la rueda de modulación (CC 1), para la matriz
       control(cc, valor) {
-        if (cc === 1) rueda = Math.max(0, Math.min(1, (Number(valor) || 0) / 127));
+        const x = Number(valor) || 0;
+        if (cc === 1) rueda = Math.max(0, Math.min(1, x / 127));
+        else if (cc === 101) rpn[0] = x;
+        else if (cc === 100) rpn[1] = x;
+        else if (cc === 6 && rpn[0] === 0 && rpn[1] === 0) rangoDoblez = Math.max(0, Math.min(48, x));
+      },
+      // la rueda de pitch: de −1 a 1 (el procesador la saca de los 14 bits del MIDI)
+      doblar(x) {
+        doblez = Math.max(-1, Math.min(1, Number(x) || 0));
       },
       // el aftertouch: sin nota, el del canal; con nota, el de las voces de esa nota
       presion(valor, nota) {
@@ -3264,6 +3276,7 @@ function procesadorWirwir(moduleId, nucleo, oscilador, filtroZ) {
       else if (tipo === 176 && (b[1] === 120 || b[1] === 123)) this._s.callar();
       else if (tipo === 176) this._s.control(b[1], b[2]);
       else if (tipo === 208) this._s.presion(b[1]);
+      else if (tipo === 224) this._s.doblar(((b[2] << 7 | b[1]) - 8192) / 8192);
       else if (tipo === 160) this._s.presion(b[2], b[1]);
     }
     _process(desde, hasta, inputs, outputs) {
