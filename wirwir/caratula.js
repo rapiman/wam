@@ -1133,13 +1133,9 @@ export function crearCaratula(nodo) {
   // junto ordenando: capa / modulación / unísono pueden vivir en la misma línea»)
   // (se arma al abrir Fuente: `titulo` se declara más abajo)
   const armarCapaFuente = () => {
-    const lineaCapa = el('div', 'display:grid;grid-template-columns:3fr 3fr 3fr;gap:10px;align-items:start;');
-    for (const [nombre, cortos] of [['', ['niv', 'afi', 'ret']], ['Modulación', ['xmo', 'xmi']], ['Unísono', ['uvo', 'uaf', 'uan']]]) {
-      const celda = el('div', 'min-width:0;');
-      celda.append(titulo(nombre ? t(nombre) : '\u00a0'), moldeado.crearGrupo(cortos, true));
-      lineaCapa.append(celda);
-    }
-    return marco(conjunto(t('Capa'), titulo(t('Onda')), moldeado.crearGrupo(['opo', 'ope', 'obe', 'ofo', 'osy', 'ose'], true), lineaCapa));
+    const lineaCapa = el('div', 'display:grid;grid-template-columns:3fr 3fr 3fr;gap:6px;align-items:stretch;');
+    for (const [nombre, cortos] of [['', ['niv', 'afi', 'ret']], ['Modulación', ['xmo', 'xmi']], ['Unísono', ['uvo', 'uaf', 'uan']]]) lineaCapa.append(conjunto(nombre ? t(nombre) : '', moldeado.crearGrupo(cortos, true)));
+    return marco(conjunto(t('Capa'), conjunto(t('Onda'), moldeado.crearGrupo(['opo', 'ope', 'obe', 'ofo', 'osy', 'ose'], true)), lineaCapa));
   };
 
   // --- LOS PASOS (2026-11-30, el «Stepper» del Massive): dieciséis barras que se arrastran (los
@@ -1303,12 +1299,8 @@ export function crearCaratula(nodo) {
         arriba.append(conjunto('', fila(['dist', 'dmez'], 3)), conjunto('', fila(['ruido', 'ruidoColor'], 3)));
         const sub = el('div', 'display:grid;grid-template-columns:3fr 1fr;gap:0 8px;align-items:start;');
         sub.append(conjunto('', fila(['sub', 'subOct', 'subForma'], 5)), conjunto('', fila(['desaf'])));
-        const dos = el('div', 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;align-items:start;');
-        for (const [nombre, cortos] of [['Armónicos', ['mhm', 'mhi', 'mhz']], ['', ['mrm', 'mrf', 'mrz']], ['', ['mcm', 'mct', 'mcy']]]) {
-          const celda = el('div', 'min-width:0;');
-          celda.append(titulo(nombre ? t(nombre) : '\u00a0'), moldeado.crearGrupo(cortos, true));
-          dos.append(celda);
-        }
+        const dos = el('div', 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6px;align-items:stretch;');
+        for (const [nombre, cortos] of [['Armónicos', ['mhm', 'mhi', 'mhz']], ['', ['mrm', 'mrf', 'mrz']], ['', ['mcm', 'mct', 'mcy']]]) dos.append(conjunto(nombre ? t(nombre) : '', moldeado.crearGrupo(cortos, true)));
         return [marco(arriba, sub, conjunto(t('Capa'), dos))];
       },
     ],
