@@ -5917,7 +5917,8 @@ function crearCaratula(nodo) {
   };
   const conjunto = (nombre, ...hijos) => {
     const c = el("div", `border:1px solid ${v("borde")};border-radius:3px;padding:2px 8px 6px;min-width:0;margin-top:6px;`);
-    c.append(el("div", `color:${v("tinta2")};font-size:11px;margin-bottom:2px;`, nombre), ...hijos);
+    if (nombre) c.append(el("div", `color:${v("tinta2")};font-size:11px;margin-bottom:2px;`, nombre));
+    c.append(...hijos);
     return c;
   };
   const pieza = (id, sinNombre) => {
@@ -5983,13 +5984,13 @@ function crearCaratula(nodo) {
       "Efectos",
       () => {
         const arriba = el("div", "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px;align-items:start;");
-        arriba.append(conjunto(t("Distorsi\xF3n"), fila(["dist", "dmez"], 3)), conjunto(t("Ruido"), fila(["ruido", "ruidoColor"], 3)));
+        arriba.append(conjunto("", fila(["dist", "dmez"], 3)), conjunto("", fila(["ruido", "ruidoColor"], 3)));
         const sub = el("div", "display:grid;grid-template-columns:3fr 1fr;gap:0 8px;align-items:start;");
-        sub.append(conjunto(t("Sub"), fila(["sub", "subOct", "subForma"], 5)), conjunto("\xA0", fila(["desaf"])));
+        sub.append(conjunto("", fila(["sub", "subOct", "subForma"], 5)), conjunto("", fila(["desaf"])));
         const dos = el("div", "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;align-items:start;");
-        for (const [nombre, cortos] of [["Arm\xF3nicos", ["mhm", "mhi", "mhz"]], ["Resonador", ["mrm", "mrf", "mrz"]], ["Cuerpo", ["mcm", "mct", "mcy"]]]) {
+        for (const [nombre, cortos] of [["Arm\xF3nicos", ["mhm", "mhi", "mhz"]], ["", ["mrm", "mrf", "mrz"]], ["", ["mcm", "mct", "mcy"]]]) {
           const celda = el("div", "min-width:0;");
-          celda.append(titulo(t(nombre)), moldeado.crearGrupo(cortos, true));
+          celda.append(titulo(nombre ? t(nombre) : "\xA0"), moldeado.crearGrupo(cortos, true));
           dos.append(celda);
         }
         return [marco(arriba, sub, conjunto(t("Capa"), dos))];
