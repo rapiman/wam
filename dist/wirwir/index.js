@@ -5814,14 +5814,17 @@ function crearCaratula(nodo) {
     celda.append(cuerpoRuta);
     tablaMatriz.append(celda);
   }
-  const filaCapaFuente = el("div", "padding:4px 10px 10px;");
-  const lineaCapa = el("div", "display:grid;grid-template-columns:3fr 3fr 3fr;gap:10px;align-items:start;margin-top:6px;");
-  for (const [nombre, cortos] of [["Capa", ["niv", "afi", "ret"]], ["Modulaci\xF3n por la capa anterior", ["xmo", "xmi"]], ["Un\xEDsono", ["uvo", "uaf", "uan"]]]) {
-    const celda = el("div", "min-width:0;");
-    celda.append(titulo(nombre === "Capa" ? t("Capa") : `${t("Capa")}: ${t(nombre)}`), moldeado.crearGrupo(cortos, true));
-    lineaCapa.append(celda);
-  }
-  filaCapaFuente.append(titulo(`${t("Capa")}: ${t("Onda")}`), moldeado.crearGrupo(["opo", "ope", "obe", "ofo", "osy", "ose"], true), lineaCapa);
+  const armarCapaFuente = () => {
+    const filaCapaFuente = el("div", "padding:4px 10px 10px;");
+    const lineaCapa = el("div", "display:grid;grid-template-columns:3fr 3fr 3fr;gap:10px;align-items:start;margin-top:6px;");
+    for (const [nombre, cortos] of [["Capa", ["niv", "afi", "ret"]], ["Modulaci\xF3n por la capa anterior", ["xmo", "xmi"]], ["Un\xEDsono", ["uvo", "uaf", "uan"]]]) {
+      const celda = el("div", "min-width:0;");
+      celda.append(titulo(nombre === "Capa" ? t("Capa") : `${t("Capa")}: ${t(nombre)}`), moldeado.crearGrupo(cortos, true));
+      lineaCapa.append(celda);
+    }
+    filaCapaFuente.append(titulo(`${t("Capa")}: ${t("Onda")}`), moldeado.crearGrupo(["opo", "ope", "obe", "ofo", "osy", "ose"], true), lineaCapa);
+    return filaCapaFuente;
+  };
   const NPASOS = 16;
   const valPasos = Array.from({ length: NPASOS }, () => 0);
   let largoPasos = 16;
@@ -5905,7 +5908,7 @@ function crearCaratula(nodo) {
   const ayuda = el("div", `padding:6px 10px 0;color:${v("tinta2")};font-size:11px;`, t("Clic en el teclado: elegir la zona \xB7 arrastrar las marcas: d\xF3nde parte, el loop y el fin"));
   const CARPETAS = [
     ["facil", "F\xE1cil", () => [marcoTec, marco(hojas.general, titulo(t("Filtro")), moldeado.crearCurva(), moldeado.crearGrupo(["ft", "fc", "fr", "fi"]))]],
-    ["fuente", "Fuente", () => [ayuda, filaZona, filaCapas, filaDir, marcoOnda, marcoArm, filaTajadas, filaCapa, filaEstirar, filaCapaFuente]],
+    ["fuente", "Fuente", () => [ayuda, filaZona, filaCapas, filaDir, marcoOnda, marcoArm, filaTajadas, filaCapa, filaEstirar, armarCapaFuente()]],
     ["filtro", "Filtro", () => (moldeado.ponerHoja("fil"), [moldeado.el])],
     ["volumen", "Volumen", () => (moldeado.ponerHoja("vol"), [moldeado.el])],
     ["altura", "Altura", () => (moldeado.ponerHoja("alt"), [moldeado.el])],

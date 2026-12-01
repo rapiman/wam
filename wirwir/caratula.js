@@ -1125,6 +1125,8 @@ export function crearCaratula(nodo) {
 
   // --- EL OSCILADOR DE LA CAPA, AL FINAL DE FUENTE (2026-12-01, JP: «el osc vuelve a fuente, pero todo
   // junto ordenando: capa / modulación / unísono pueden vivir en la misma línea»)
+  // (se arma al abrir Fuente: `titulo` se declara más abajo)
+  const armarCapaFuente = () => {
   const filaCapaFuente = el('div', 'padding:4px 10px 10px;');
   const lineaCapa = el('div', 'display:grid;grid-template-columns:3fr 3fr 3fr;gap:10px;align-items:start;margin-top:6px;');
   for (const [nombre, cortos] of [['Capa', ['niv', 'afi', 'ret']], ['Modulación por la capa anterior', ['xmo', 'xmi']], ['Unísono', ['uvo', 'uaf', 'uan']]]) {
@@ -1133,6 +1135,8 @@ export function crearCaratula(nodo) {
     lineaCapa.append(celda);
   }
   filaCapaFuente.append(titulo(`${t('Capa')}: ${t('Onda')}`), moldeado.crearGrupo(['opo', 'ope', 'obe', 'ofo', 'osy', 'ose'], true), lineaCapa);
+  return filaCapaFuente;
+  };
 
   // --- LOS PASOS (2026-11-30, el «Stepper» del Massive): dieciséis barras que se arrastran (los
   // parámetros `pa1`…`pa16`); van al tempo y en la matriz son la fuente «Pasos». Las que quedan fuera
@@ -1223,7 +1227,7 @@ export function crearCaratula(nodo) {
   const ayuda = el('div', `padding:6px 10px 0;color:${v('tinta2')};font-size:11px;`, t('Clic en el teclado: elegir la zona · arrastrar las marcas: dónde parte, el loop y el fin'));
   const CARPETAS = [
     ['facil', 'Fácil', () => [marcoTec, marco(hojas.general, titulo(t('Filtro')), moldeado.crearCurva(), moldeado.crearGrupo(['ft', 'fc', 'fr', 'fi']))]],
-    ['fuente', 'Fuente', () => [ayuda, filaZona, filaCapas, filaDir, marcoOnda, marcoArm, filaTajadas, filaCapa, filaEstirar, filaCapaFuente]],
+    ['fuente', 'Fuente', () => [ayuda, filaZona, filaCapas, filaDir, marcoOnda, marcoArm, filaTajadas, filaCapa, filaEstirar, armarCapaFuente()]],
     ['filtro', 'Filtro', () => (moldeado.ponerHoja('fil'), [moldeado.el])],
     ['volumen', 'Volumen', () => (moldeado.ponerHoja('vol'), [moldeado.el])],
     ['altura', 'Altura', () => (moldeado.ponerHoja('alt'), [moldeado.el])],
