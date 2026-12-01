@@ -5383,9 +5383,9 @@ function crearCaratula(nodo) {
   barras.c.style.cursor = "ns-resize";
   const filaArm = el("div", "display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-bottom:4px;");
   const RAYA = "\u2014";
-  const selPartir = { el: el("select", `${estiloCampo}max-width:104px;`), poner: (x) => selPartir.el.value = x };
+  const selPartir = { el: el("select", `${estiloCampo}max-width:150px;`), poner: (x) => selPartir.el.value = x };
   selPartir.el.setAttribute("aria-label", t("Partir de:"));
-  const nombreOnda = el("input", `${estiloCampo}width:76px;`);
+  const nombreOnda = el("input", `${estiloCampo}width:110px;`);
   nombreOnda.placeholder = t("Nombre de la onda");
   nombreOnda.addEventListener("keydown", (ev) => ev.stopPropagation());
   let ondasCaja = [];
@@ -5574,7 +5574,7 @@ function crearCaratula(nodo) {
   bajarOnda.title = t("Bajar archivo");
   subirOnda.title = t("Subir archivo");
   filaArm.append(el("span", `color:${v("tinta2")};`, t("Arm\xF3nicos")), selCuantos.el, el("span", `color:${v("tinta2")};margin-left:8px;`, t("Partir de:")), selPartir.el);
-  filaArm.append(nombreOnda, ...enLaCaja ? [guardarOnda, borrarOnda] : [], bajarOnda, subirOnda, subidaOnda);
+  filaOndas.append(el("span", "flex:1;"), nombreOnda, ...enLaCaja ? [guardarOnda, borrarOnda] : [], bajarOnda, subirOnda, subidaOnda);
   void llenarOndas();
   const marcoArm = el("div", "padding:0 10px 6px;display:none;");
   marcoArm.append(filaOndas, filaArm, barras.c, el("div", `color:${v("tinta2")};font-size:11px;margin-top:3px;`, t("Arrastrar las barras: cu\xE1nto suena cada arm\xF3nico \xB7 dibujar sobre la onda: su forma")));
@@ -6007,7 +6007,10 @@ function crearCaratula(nodo) {
         filaZona.style.padding = "4px 0 2px";
         marcoTec.style.padding = "4px 0";
         ayudaTec.style.padding = "0";
-        return [marco(conjunto("", ayudaTec, marcoTec, filaZona), conjunto("", hojas.general), conjunto(t("Filtro"), moldeado.crearCurva(), moldeado.crearGrupo(["ft", "fc", "fr", "fi"])))];
+        ayudaTec.style.flex = "1";
+        const arribaZona = el("div", "display:flex;align-items:center;gap:4px;");
+        arribaZona.append(ayudaTec, ...[...filaZona.children].slice(-4));
+        return [marco(conjunto("", arribaZona, marcoTec, filaZona), conjunto("", hojas.general), conjunto(t("Filtro"), moldeado.crearCurva(), moldeado.crearGrupo(["ft", "fc", "fr", "fi"])))];
       }
     ],
     ["fuente", "Fuente", () => [ayuda, filaCapas, filaDir, marcoOnda, marcoArm, filaTajadas, (filaCapa.style.padding = "2px 0", marco(conjunto("", filaCapa))), filaEstirar, armarCapaFuente()]],
