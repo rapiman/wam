@@ -4284,10 +4284,10 @@ function crearMoldeado(nodo, N2, colores) {
       }
       const deFila = ps.filter((p) => (p.sub === sub || hoja === "alt" && sub === "env" && p.sub === "capa") && !(hoja === "vol" && sub === "capa"));
       if (!deFila.length) continue;
-      const fila = el("div", "display:flex;align-items:flex-start;gap:6px;margin-top:6px;");
-      if (rotulo) fila.append(el("div", `width:70px;flex:none;color:${v("tinta2")};font-size:11px;padding-top:14px;`, t(rotulo)));
+      const fila = el("div", `border:1px solid ${v("borde")};border-radius:3px;padding:2px 8px 6px;margin-top:6px;`);
+      if (rotulo) fila.append(el("div", `color:${v("tinta2")};font-size:11px;margin-bottom:2px;`, t(rotulo)));
       const lugares = deFila.reduce((n, p) => n + (p.tipo === "choice" && !p.angosto ? 2 : 1), 0);
-      const grilla = el("div", `flex:1;display:grid;grid-template-columns:repeat(${Math.max(lugares, rotulo ? 6 : 7)},minmax(0,1fr));gap:4px;align-items:start;`);
+      const grilla = el("div", `display:grid;grid-template-columns:repeat(${Math.max(lugares, 7)},minmax(0,1fr));gap:4px;align-items:start;`);
       for (const p of deFila) grilla.append(control(p, controles));
       fila.append(grilla);
       cuerpo.append(fila);
