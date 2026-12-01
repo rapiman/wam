@@ -248,6 +248,7 @@ const TEXTOS = {
   Vaivén: ['Sweep', 'Oscilação', 'Balayage', 'Kulunka', 'Качание', '揺れ幅', '흔들림', '摆动', 'การแกว่ง'],
   Mezcla: ['Mix', 'Mistura', 'Mélange', 'Nahasketa', 'Смесь', 'ミックス', '믹스', '混合', 'มิกซ์'],
   Retardo: ['Delay', 'Atraso', 'Retard', 'Atzerapena', 'Задержка', 'ディレイ', '딜레이', '延迟', 'ดีเลย์'],
+  Feedback: ['Feedback', 'Feedback', 'Feedback', 'Feedback', 'Обратная связь', 'フィードバック', '피드백', '反馈', 'ฟีดแบ็ก'],
   Realimentación: ['Feedback', 'Realimentação', 'Réinjection', 'Atzeraelikadura', 'Обратная связь', 'フィードバック', '피드백', '反馈', 'ฟีดแบ็ก'],
   Ancho: ['Width', 'Largura', 'Largeur', 'Zabalera', 'Ширина', '幅', '폭', '宽度', 'ความกว้าง'],
   Centro: ['Center', 'Centro', 'Centre', 'Erdigunea', 'Центр', '中心', '중심', '中心', 'จุดกลาง'],

@@ -1133,15 +1133,13 @@ export function crearCaratula(nodo) {
   // junto ordenando: capa / modulación / unísono pueden vivir en la misma línea»)
   // (se arma al abrir Fuente: `titulo` se declara más abajo)
   const armarCapaFuente = () => {
-  const filaCapaFuente = el('div', 'padding:4px 10px 10px;');
-  const lineaCapa = el('div', 'display:grid;grid-template-columns:3fr 3fr 3fr;gap:10px;align-items:start;margin-top:6px;');
-  for (const [nombre, cortos] of [['Capa', ['niv', 'afi', 'ret']], ['Modulación por la capa anterior', ['xmo', 'xmi']], ['Unísono', ['uvo', 'uaf', 'uan']]]) {
-    const celda = el('div', 'min-width:0;');
-    celda.append(titulo(nombre === 'Capa' ? t('Capa') : `${t('Capa')}: ${t(nombre)}`), moldeado.crearGrupo(cortos, true));
-    lineaCapa.append(celda);
-  }
-  filaCapaFuente.append(titulo(`${t('Capa')}: ${t('Onda')}`), moldeado.crearGrupo(['opo', 'ope', 'obe', 'ofo', 'osy', 'ose'], true), lineaCapa);
-  return filaCapaFuente;
+    const lineaCapa = el('div', 'display:grid;grid-template-columns:3fr 3fr 3fr;gap:10px;align-items:start;');
+    for (const [nombre, cortos] of [['', ['niv', 'afi', 'ret']], ['Modulación', ['xmo', 'xmi']], ['Unísono', ['uvo', 'uaf', 'uan']]]) {
+      const celda = el('div', 'min-width:0;');
+      celda.append(titulo(nombre ? t(nombre) : '\u00a0'), moldeado.crearGrupo(cortos, true));
+      lineaCapa.append(celda);
+    }
+    return marco(conjunto(t('Capa'), titulo(t('Onda')), moldeado.crearGrupo(['opo', 'ope', 'obe', 'ofo', 'osy', 'ose'], true), lineaCapa));
   };
 
   // --- LOS PASOS (2026-11-30, el «Stepper» del Massive): dieciséis barras que se arrastran (los
@@ -1230,6 +1228,37 @@ export function crearCaratula(nodo) {
     m.append(...hijos);
     return m;
   };
+  // un conjunto: recuadro con su nombre arriba (2026-12-01, JP: «que sean un conjunto»)
+  const conjunto = (nombre, ...hijos) => {
+    const c = el('div', `border:1px solid ${v('borde')};border-radius:3px;padding:2px 8px 6px;min-width:0;margin-top:6px;`);
+    c.append(el('div', `color:${v('tinta2')};font-size:11px;margin-bottom:2px;`, nombre), ...hijos);
+    return c;
+  };
+  // la pieza de un parámetro general (la perilla, o la lista con su nombre) para armarla aparte
+  const pieza = (id, sinNombre) => {
+    const e = generales[id].el;
+    if (e.tagName !== 'SELECT') return e;
+    if (sinNombre) {
+      e.style.width = '100%';
+      e.title = e.getAttribute('aria-label') || '';
+      return e;
+    }
+    e.parentElement.style.gridColumn = '';
+    return e.parentElement;
+  };
+  const fila = (ids, lugares) => {
+    const g = el('div', `display:grid;grid-template-columns:repeat(${lugares || ids.length},minmax(0,1fr));gap:4px;align-items:start;`);
+    g.append(...ids.map((id) => pieza(id)));
+    return g;
+  };
+  // como una ruta de la matriz: dos listas una sobre la otra y las perillas al lado
+  const celdaListas = (nombre, listas, perillas) => {
+    const cuerpoC = el('div', 'display:flex;align-items:center;gap:6px;');
+    const pila = el('div', 'flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;');
+    pila.append(...listas.map((id) => pieza(id, true)));
+    cuerpoC.append(pila, ...perillas.map((id) => pieza(id)));
+    return conjunto(nombre, cuerpoC);
+  };
   const ayudaTec = el('div', `padding:6px 10px 0;color:${v('tinta2')};font-size:11px;`, t('Clic en el teclado: elegir la zona'));
   const ayuda = el('div', `padding:6px 10px 0;color:${v('tinta2')};font-size:11px;`, t('Arrastrar las marcas: dónde parte, el loop y el fin'));
   const CARPETAS = [
@@ -1238,7 +1267,15 @@ export function crearCaratula(nodo) {
     ['filtro', 'Filtro', () => (moldeado.ponerHoja('fil'), [moldeado.el])],
     ['volumen', 'Volumen', () => (moldeado.ponerHoja('vol'), [moldeado.el])],
     ['altura', 'Altura', () => (moldeado.ponerHoja('alt'), [moldeado.el])],
-    ['control', 'Control', () => [marco(titulo(t('Vaivén 1')), hojas.v1, titulo(t('Vaivén 2')), hojas.v2, titulo(t('Pasos')), hojas.pasos, marcoPasos)]],
+    [
+      'control',
+      'Control',
+      () => {
+        const tres = el('div', 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start;');
+        tres.append(celdaListas(t('Vaivén 1'), ['l1f', 'l1d'], ['l1v', 'l1p']), celdaListas(t('Vaivén 2'), ['l2f', 'l2d'], ['l2v', 'l2p']), celdaListas(t('Pasos'), ['pav'], ['pal', 'pas']));
+        return [marco(tres, marcoPasos)];
+      },
+    ],
     [
       'matriz',
       'Matriz',
@@ -1256,14 +1293,17 @@ export function crearCaratula(nodo) {
       'efectos',
       'Efectos',
       () => {
-        // los tres modificadores de la capa en una sola línea (JP, 2026-12-01)
-        const linea = el('div', 'display:grid;grid-template-columns:3fr 3fr 4fr;gap:10px;align-items:start;');
-        for (const [nombre, cortos] of [['Realce de armónicos', ['mhm', 'mhi', 'mhz']], ['Resonador', ['mrm', 'mrf', 'mrz']], ['Cuerpo', ['mcm', 'mct', 'mcy']]]) {
+        const arriba = el('div', 'display:grid;grid-template-columns:2fr 3fr 1fr;gap:8px;align-items:start;');
+        arriba.append(conjunto(t('Distorsión'), fila(['dist', 'dmez'])), conjunto(t('Ruido'), fila(['ruido', 'ruidoColor'], 3)), conjunto('\u00a0', fila(['desaf'])));
+        const sub = conjunto(t('Sub'), fila(['sub', 'subOct', 'subForma'], 5));
+        sub.style.width = '60%';
+        const dos = el('div', 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;align-items:start;');
+        for (const [nombre, cortos] of [['Armónicos', ['mhm', 'mhi', 'mhz']], ['Resonador', ['mrm', 'mrf', 'mrz']], ['Cuerpo', ['mcm', 'mct', 'mcy']]]) {
           const celda = el('div', 'min-width:0;');
-          celda.append(titulo(`${t('Capa')}: ${t(nombre)}`), moldeado.crearGrupo(cortos, true));
-          linea.append(celda);
+          celda.append(titulo(t(nombre)), moldeado.crearGrupo(cortos, true));
+          dos.append(celda);
         }
-        return [marco(hojas.color, linea)];
+        return [marco(arriba, sub, conjunto(t('Capa'), dos))];
       },
     ],
   ];

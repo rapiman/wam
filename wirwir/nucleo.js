@@ -236,7 +236,7 @@ export function nucleoWirwir(oscilador, filtroZ) {
           { id: 'mhi', nombre: 'Índice del realce', corto: 'Índice', sub: 'mdf1', min: 0, max: 100, defecto: 30, unidad: '%', paso: 1 },
           { id: 'mhz', nombre: 'Razón del realce', corto: 'Razón', sub: 'mdf1', min: 0.5, max: 8, defecto: 2, paso: 0.01, dec: 2 },
           { id: 'mrm', nombre: 'Resonador', sub: 'mdf2', min: 0, max: 100, defecto: 0, unidad: '%', paso: 1 },
-          { id: 'mrf', nombre: 'Realimentación del resonador', corto: 'Realimentación', sub: 'mdf2', min: 0, max: 99, defecto: 70, unidad: '%', paso: 1 },
+          { id: 'mrf', nombre: 'Realimentación del resonador', corto: 'Feedback', sub: 'mdf2', min: 0, max: 99, defecto: 70, unidad: '%', paso: 1 },
           { id: 'mrz', nombre: 'Razón del resonador', corto: 'Razón', sub: 'mdf2', min: 0.25, max: 4, defecto: 1, paso: 0.01, dec: 2 },
           { id: 'mcm', nombre: 'Cuerpo', sub: 'mdf3', min: 0, max: 100, defecto: 0, unidad: '%', paso: 1 },
           { id: 'mct', nombre: 'Tamaño del cuerpo', corto: 'Tamaño', sub: 'mdf3', min: 0.5, max: 2, defecto: 1, paso: 0.01, dec: 2 },

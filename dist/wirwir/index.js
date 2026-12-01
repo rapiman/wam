@@ -1726,7 +1726,7 @@ function nucleoWirwir(oscilador, filtroZ) {
           { id: "mhi", nombre: "\xCDndice del realce", corto: "\xCDndice", sub: "mdf1", min: 0, max: 100, defecto: 30, unidad: "%", paso: 1 },
           { id: "mhz", nombre: "Raz\xF3n del realce", corto: "Raz\xF3n", sub: "mdf1", min: 0.5, max: 8, defecto: 2, paso: 0.01, dec: 2 },
           { id: "mrm", nombre: "Resonador", sub: "mdf2", min: 0, max: 100, defecto: 0, unidad: "%", paso: 1 },
-          { id: "mrf", nombre: "Realimentaci\xF3n del resonador", corto: "Realimentaci\xF3n", sub: "mdf2", min: 0, max: 99, defecto: 70, unidad: "%", paso: 1 },
+          { id: "mrf", nombre: "Realimentaci\xF3n del resonador", corto: "Feedback", sub: "mdf2", min: 0, max: 99, defecto: 70, unidad: "%", paso: 1 },
           { id: "mrz", nombre: "Raz\xF3n del resonador", corto: "Raz\xF3n", sub: "mdf2", min: 0.25, max: 4, defecto: 1, paso: 0.01, dec: 2 },
           { id: "mcm", nombre: "Cuerpo", sub: "mdf3", min: 0, max: 100, defecto: 0, unidad: "%", paso: 1 },
           { id: "mct", nombre: "Tama\xF1o del cuerpo", corto: "Tama\xF1o", sub: "mdf3", min: 0.5, max: 2, defecto: 1, paso: 0.01, dec: 2 },
@@ -3818,6 +3818,7 @@ var TEXTOS = {
   Vaiv\u00E9n: ["Sweep", "Oscila\xE7\xE3o", "Balayage", "Kulunka", "\u041A\u0430\u0447\u0430\u043D\u0438\u0435", "\u63FA\u308C\u5E45", "\uD754\uB4E4\uB9BC", "\u6446\u52A8", "\u0E01\u0E32\u0E23\u0E41\u0E01\u0E27\u0E48\u0E07"],
   Mezcla: ["Mix", "Mistura", "M\xE9lange", "Nahasketa", "\u0421\u043C\u0435\u0441\u044C", "\u30DF\u30C3\u30AF\u30B9", "\uBBF9\uC2A4", "\u6DF7\u5408", "\u0E21\u0E34\u0E01\u0E0B\u0E4C"],
   Retardo: ["Delay", "Atraso", "Retard", "Atzerapena", "\u0417\u0430\u0434\u0435\u0440\u0436\u043A\u0430", "\u30C7\u30A3\u30EC\u30A4", "\uB51C\uB808\uC774", "\u5EF6\u8FDF", "\u0E14\u0E35\u0E40\u0E25\u0E22\u0E4C"],
+  Feedback: ["Feedback", "Feedback", "Feedback", "Feedback", "\u041E\u0431\u0440\u0430\u0442\u043D\u0430\u044F \u0441\u0432\u044F\u0437\u044C", "\u30D5\u30A3\u30FC\u30C9\u30D0\u30C3\u30AF", "\uD53C\uB4DC\uBC31", "\u53CD\u9988", "\u0E1F\u0E35\u0E14\u0E41\u0E1A\u0E47\u0E01"],
   Realimentaci\u00F3n: ["Feedback", "Realimenta\xE7\xE3o", "R\xE9injection", "Atzeraelikadura", "\u041E\u0431\u0440\u0430\u0442\u043D\u0430\u044F \u0441\u0432\u044F\u0437\u044C", "\u30D5\u30A3\u30FC\u30C9\u30D0\u30C3\u30AF", "\uD53C\uB4DC\uBC31", "\u53CD\u9988", "\u0E1F\u0E35\u0E14\u0E41\u0E1A\u0E47\u0E01"],
   Ancho: ["Width", "Largura", "Largeur", "Zabalera", "\u0428\u0438\u0440\u0438\u043D\u0430", "\u5E45", "\uD3ED", "\u5BBD\u5EA6", "\u0E04\u0E27\u0E32\u0E21\u0E01\u0E27\u0E49\u0E32\u0E07"],
   Centro: ["Center", "Centro", "Centre", "Erdigunea", "\u0426\u0435\u043D\u0442\u0440", "\u4E2D\u5FC3", "\uC911\uC2EC", "\u4E2D\u5FC3", "\u0E08\u0E38\u0E14\u0E01\u0E25\u0E32\u0E07"],
@@ -5826,15 +5827,13 @@ function crearCaratula(nodo) {
     tablaMatriz.append(celda);
   }
   const armarCapaFuente = () => {
-    const filaCapaFuente = el("div", "padding:4px 10px 10px;");
-    const lineaCapa = el("div", "display:grid;grid-template-columns:3fr 3fr 3fr;gap:10px;align-items:start;margin-top:6px;");
-    for (const [nombre, cortos] of [["Capa", ["niv", "afi", "ret"]], ["Modulaci\xF3n por la capa anterior", ["xmo", "xmi"]], ["Un\xEDsono", ["uvo", "uaf", "uan"]]]) {
+    const lineaCapa = el("div", "display:grid;grid-template-columns:3fr 3fr 3fr;gap:10px;align-items:start;");
+    for (const [nombre, cortos] of [["", ["niv", "afi", "ret"]], ["Modulaci\xF3n", ["xmo", "xmi"]], ["Un\xEDsono", ["uvo", "uaf", "uan"]]]) {
       const celda = el("div", "min-width:0;");
-      celda.append(titulo(nombre === "Capa" ? t("Capa") : `${t("Capa")}: ${t(nombre)}`), moldeado.crearGrupo(cortos, true));
+      celda.append(titulo(nombre ? t(nombre) : "\xA0"), moldeado.crearGrupo(cortos, true));
       lineaCapa.append(celda);
     }
-    filaCapaFuente.append(titulo(`${t("Capa")}: ${t("Onda")}`), moldeado.crearGrupo(["opo", "ope", "obe", "ofo", "osy", "ose"], true), lineaCapa);
-    return filaCapaFuente;
+    return marco(conjunto(t("Capa"), titulo(t("Onda")), moldeado.crearGrupo(["opo", "ope", "obe", "ofo", "osy", "ose"], true), lineaCapa));
   };
   const NPASOS = 16;
   const valPasos = Array.from({ length: NPASOS }, () => 0);
@@ -5916,6 +5915,34 @@ function crearCaratula(nodo) {
     m.append(...hijos);
     return m;
   };
+  const conjunto = (nombre, ...hijos) => {
+    const c = el("div", `border:1px solid ${v("borde")};border-radius:3px;padding:2px 8px 6px;min-width:0;margin-top:6px;`);
+    c.append(el("div", `color:${v("tinta2")};font-size:11px;margin-bottom:2px;`, nombre), ...hijos);
+    return c;
+  };
+  const pieza = (id, sinNombre) => {
+    const e = generales[id].el;
+    if (e.tagName !== "SELECT") return e;
+    if (sinNombre) {
+      e.style.width = "100%";
+      e.title = e.getAttribute("aria-label") || "";
+      return e;
+    }
+    e.parentElement.style.gridColumn = "";
+    return e.parentElement;
+  };
+  const fila = (ids, lugares) => {
+    const g = el("div", `display:grid;grid-template-columns:repeat(${lugares || ids.length},minmax(0,1fr));gap:4px;align-items:start;`);
+    g.append(...ids.map((id) => pieza(id)));
+    return g;
+  };
+  const celdaListas = (nombre, listas, perillas) => {
+    const cuerpoC = el("div", "display:flex;align-items:center;gap:6px;");
+    const pila = el("div", "flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;");
+    pila.append(...listas.map((id) => pieza(id, true)));
+    cuerpoC.append(pila, ...perillas.map((id) => pieza(id)));
+    return conjunto(nombre, cuerpoC);
+  };
   const ayudaTec = el("div", `padding:6px 10px 0;color:${v("tinta2")};font-size:11px;`, t("Clic en el teclado: elegir la zona"));
   const ayuda = el("div", `padding:6px 10px 0;color:${v("tinta2")};font-size:11px;`, t("Arrastrar las marcas: d\xF3nde parte, el loop y el fin"));
   const CARPETAS = [
@@ -5924,7 +5951,15 @@ function crearCaratula(nodo) {
     ["filtro", "Filtro", () => (moldeado.ponerHoja("fil"), [moldeado.el])],
     ["volumen", "Volumen", () => (moldeado.ponerHoja("vol"), [moldeado.el])],
     ["altura", "Altura", () => (moldeado.ponerHoja("alt"), [moldeado.el])],
-    ["control", "Control", () => [marco(titulo(t("Vaiv\xE9n 1")), hojas.v1, titulo(t("Vaiv\xE9n 2")), hojas.v2, titulo(t("Pasos")), hojas.pasos, marcoPasos)]],
+    [
+      "control",
+      "Control",
+      () => {
+        const tres = el("div", "display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start;");
+        tres.append(celdaListas(t("Vaiv\xE9n 1"), ["l1f", "l1d"], ["l1v", "l1p"]), celdaListas(t("Vaiv\xE9n 2"), ["l2f", "l2d"], ["l2v", "l2p"]), celdaListas(t("Pasos"), ["pav"], ["pal", "pas"]));
+        return [marco(tres, marcoPasos)];
+      }
+    ],
     [
       "matriz",
       "Matriz",
@@ -5942,13 +5977,17 @@ function crearCaratula(nodo) {
       "efectos",
       "Efectos",
       () => {
-        const linea = el("div", "display:grid;grid-template-columns:3fr 3fr 4fr;gap:10px;align-items:start;");
-        for (const [nombre, cortos] of [["Realce de arm\xF3nicos", ["mhm", "mhi", "mhz"]], ["Resonador", ["mrm", "mrf", "mrz"]], ["Cuerpo", ["mcm", "mct", "mcy"]]]) {
+        const arriba = el("div", "display:grid;grid-template-columns:2fr 3fr 1fr;gap:8px;align-items:start;");
+        arriba.append(conjunto(t("Distorsi\xF3n"), fila(["dist", "dmez"])), conjunto(t("Ruido"), fila(["ruido", "ruidoColor"], 3)), conjunto("\xA0", fila(["desaf"])));
+        const sub = conjunto(t("Sub"), fila(["sub", "subOct", "subForma"], 5));
+        sub.style.width = "60%";
+        const dos = el("div", "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;align-items:start;");
+        for (const [nombre, cortos] of [["Arm\xF3nicos", ["mhm", "mhi", "mhz"]], ["Resonador", ["mrm", "mrf", "mrz"]], ["Cuerpo", ["mcm", "mct", "mcy"]]]) {
           const celda = el("div", "min-width:0;");
-          celda.append(titulo(`${t("Capa")}: ${t(nombre)}`), moldeado.crearGrupo(cortos, true));
-          linea.append(celda);
+          celda.append(titulo(t(nombre)), moldeado.crearGrupo(cortos, true));
+          dos.append(celda);
         }
-        return [marco(hojas.color, linea)];
+        return [marco(arriba, sub, conjunto(t("Capa"), dos))];
       }
     ]
   ];
