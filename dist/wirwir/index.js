@@ -4249,8 +4249,39 @@ function crearMoldeado(nodo, N2, colores) {
     cuerpo.textContent = "";
     for (const k of Object.keys(controles)) delete controles[k];
     const ps = N2.PARAMS.filter((p) => p.grupo === `c1${hoja}`);
+    let lado = null;
     for (const [sub, rotulo] of FILAS) {
       if (hoja === "alt" && sub === "capa") continue;
+      if (sub === "vel" || sub === "tec") {
+        const deCaja = ps.filter((p) => p.sub === sub);
+        if (!deCaja.length) continue;
+        if (!lado) {
+          lado = el("div", "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px;align-items:stretch;");
+          cuerpo.append(lado);
+        }
+        const caja2 = el("div", `border:1px solid ${v("borde")};border-radius:3px;padding:2px 8px 6px;min-width:0;`);
+        caja2.append(el("div", `color:${v("tinta2")};font-size:11px;margin-bottom:2px;`, t(rotulo)));
+        const dentro = el("div", "display:flex;align-items:center;gap:6px;");
+        const pila = el("div", "flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;");
+        for (const p of deCaja) {
+          const e = control(p, controles);
+          if (p.tipo === "choice") {
+            e.style.flexDirection = "row";
+            e.style.gap = "4px";
+            e.style.gridColumn = "";
+            e.firstChild.style.width = "12px";
+            pila.append(e);
+          } else {
+            e.style.flex = "none";
+            e.style.width = "64px";
+            dentro.append(e);
+          }
+        }
+        dentro.append(pila);
+        caja2.append(dentro);
+        lado.append(caja2);
+        continue;
+      }
       const deFila = ps.filter((p) => (p.sub === sub || hoja === "alt" && sub === "env" && p.sub === "capa") && !(hoja === "vol" && sub === "capa"));
       if (!deFila.length) continue;
       const fila = el("div", "display:flex;align-items:flex-start;gap:6px;margin-top:6px;");
