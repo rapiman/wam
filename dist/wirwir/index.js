@@ -1776,7 +1776,7 @@ function nucleoWirwir(oscilador, filtroZ) {
   const val = (p, id, def) => p[id] === void 0 ? def : p[id];
   const POL = [1, 0, -1];
   const porTiempo = (pol, cant, x) => Math.pow(2, POL[Math.round(pol)] * cant * x * 3);
-  const { armonicosDeOsc, tablasDibujadas, tablasDeFila, tablaPara, cicloDibujado, armonicosDeCiclo, cruda, oscilar } = oscilador();
+  const { armonicosDeOsc, tablasDibujadas, tablasDeFila, tablaPara, cicloDibujado, armonicosDeCiclo, cruda, onda, oscilar } = oscilador();
   function crear(fm) {
     const muestras = /* @__PURE__ */ new Map();
     let zonas = [];
@@ -1822,6 +1822,10 @@ function nucleoWirwir(oscilador, filtroZ) {
       if (uN <= 1) return 0;
       const ab = Math.max(0, g.uaf + rUni) / 2400;
       const es = Math.max(0, Math.min(100, g.uan)) / 100;
+      if (cap.uKN === uN && cap.uKA === ab && cap.uKE === es) return cap.uKR;
+      cap.uKN = uN;
+      cap.uKA = ab;
+      cap.uKE = es;
       for (let u = 0; u < uN; u++) {
         const o = 2 * u / (uN - 1) - 1;
         cap.uRa[u] = Math.pow(2, o * ab);
@@ -1830,7 +1834,8 @@ function nucleoWirwir(oscilador, filtroZ) {
         cap.uGR[u] = Math.sin(a) * Math.SQRT2;
       }
       cap.uS = 1 / Math.sqrt(uN);
-      return Math.pow(2, ab);
+      cap.uKR = Math.pow(2, ab);
+      return cap.uKR;
     };
     const svf = (s, o, x, gg, kk, tipo) => {
       const a1 = 1 / (1 + gg * (gg + kk));
@@ -2193,8 +2198,12 @@ function nucleoWirwir(oscilador, filtroZ) {
     const DEFECTO = {};
     for (const q of PARAMS) if (q.id.startsWith("c1")) DEFECTO[q.id.slice(2)] = q.defecto;
     const IDS = [1, 2, 3].map((k) => CLAVES.map((c) => [c, `c${k}${c}`]));
+    const LEIDAS = [{}, {}, {}];
+    const VERSION = [NaN, NaN, NaN];
     const leerCapa = (p, k) => {
-      const o = {};
+      const o = LEIDAS[k - 1];
+      if (p._v !== void 0 && VERSION[k - 1] === p._v && o.firma !== void 0) return o;
+      VERSION[k - 1] = p._v;
       for (const [c, id] of IDS[k - 1]) o[c] = p[id] === void 0 ? DEFECTO[c] : p[id];
       o.firma = firmaDe(o);
       o.ganBase = dB(o.niv);
@@ -2224,7 +2233,11 @@ function nucleoWirwir(oscilador, filtroZ) {
           tv: [1, 1, 1, 1],
           tf: [1, 1, 1, 1],
           pt: 1,
-          firma: NaN
+          firma: NaN,
+          hayMod: false,
+          f2t: 0,
+          f2b: 0,
+          f2ser: true
         };
       }
       if (d.firma !== g.firma) {
@@ -2246,6 +2259,10 @@ function nucleoWirwir(oscilador, filtroZ) {
       V.L[2] = g.vbp / 100;
       V.L[3] = v2.golpe && cap.c.osc ? 0 : g.vsl / 100;
       d.g = g;
+      d.hayMod = g.mhm > 0 || g.mrm > 0 || g.mcm > 0;
+      d.f2t = g.f2tipo;
+      d.f2b = Math.max(0, Math.min(1, g.f2b / 100));
+      d.f2ser = g.f2m < 0.5;
       const F = d.fil;
       F.T[0] = ms(g.fat) * fa * d.tf[0];
       F.T[1] = ms(g.fdt) * fd * d.tf[1];
@@ -2274,6 +2291,8 @@ function nucleoWirwir(oscilador, filtroZ) {
       d.fK = g.fK;
       return d;
     };
+    const S = [null, null, null, null];
+    const DS = [];
     function procesar(sL, sR, desde, hasta, p) {
       const n = hasta - desde;
       if (n <= 0) return;
@@ -2371,7 +2390,9 @@ function nucleoWirwir(oscilador, filtroZ) {
           if (pasoFase >= largo) pasoFase -= largo;
         }
       }
-      const S = [null, leerCapa(p, 1), leerCapa(p, 2), leerCapa(p, 3)];
+      S[1] = leerCapa(p, 1);
+      S[2] = leerCapa(p, 2);
+      S[3] = leerCapa(p, 3);
       const ruidoColor = Math.round(val(p, "ruidoColor", 0));
       const dA = Math.pow(2, -desaf / 2400);
       const dB2 = Math.pow(2, desaf / 2400);
@@ -2385,7 +2406,8 @@ function nucleoWirwir(oscilador, filtroZ) {
             soltar(cap.eP);
           }
         }
-        const ds = v2.capas.map((cap) => describir(v2, cap, S[cap.k], g3));
+        const ds = DS;
+        for (let q = 0; q < v2.capas.length; q++) ds[q] = describir(v2, v2.capas[q], S[v2.capas[q].k], g3);
         if (v2.gl) {
           v2.gl *= Math.exp(-n / v2.glT);
           if (Math.abs(v2.gl) < 1e-3) v2.gl = 0;
@@ -2480,7 +2502,12 @@ function nucleoWirwir(oscilador, filtroZ) {
               else if (cap.fin) cap.fin = false;
               const st = afinar + altSt + d.afi + d.alt.int * lp + rAlt + v2.gl;
               if (c.osc) {
-                const f = 440 * Math.pow(2, (v2.nota - 69 + c.afinar + st) / 12) / fm;
+                const sa = v2.nota - 69 + c.afinar + st;
+                if (cap.fKey !== sa) {
+                  cap.fKey = sa;
+                  cap.fVal = 440 * Math.pow(2, sa / 12) / fm;
+                }
+                const f = cap.fVal;
                 cap.r[0] = cap.r[1] = cap.r[2] = f;
                 if (rAnc !== 0 || c.ancho !== c.ancho0) c.ancho = Math.max(0.05, Math.min(0.95, c.ancho0 + rAnc));
                 const be = Math.max(-1, Math.min(1, d.g.obe / 100 + rBe));
@@ -2502,6 +2529,7 @@ function nucleoWirwir(oscilador, filtroZ) {
                   cap.vPo = W2 > 0 ? po / W2 : 0;
                 } else if (c.tablas) c.tab = tablaPara(c.tablas, f * alto * cap.sy * cap.foF);
                 cap.syJ = cap.sy > 1 ? cruda(c, 0) - cruda(c, cap.sy - Math.floor(cap.sy)) : 0;
+                cap.simple = (cap.beE === 1 || !cap.beE) && !(cap.foF > 1) && !(cap.sy > 1);
               } else {
                 const base = c.mu.fm / fm;
                 const conNota = Math.pow(2, (v2.nota - v2.raiz + c.afinar + st) / 12);
@@ -2537,9 +2565,10 @@ function nucleoWirwir(oscilador, filtroZ) {
             let xR = 0;
             const fmF = cap.xm === 2 && cap.xK ? cap.xK * (mL + mR) * 1.5 : 0;
             if (c.osc && cap.uN > 1) {
+              const directo = cap.simple && !fmF;
               for (let u = 0; u < cap.uN; u++) {
                 const pu = cap.r[0] * cap.uRa[u];
-                const x = oscilar(cap, fmF ? frac(cap.uF[u] + fmF) : cap.uF[u], pu) * cap.uS;
+                const x = (directo ? onda(c, cap.uF[u], pu) : oscilar(cap, fmF ? frac(cap.uF[u] + fmF) : cap.uF[u], pu)) * cap.uS;
                 xL += x * cap.uGL[u];
                 xR += x * cap.uGR[u];
                 cap.uF[u] += pu;
@@ -2550,8 +2579,13 @@ function nucleoWirwir(oscilador, filtroZ) {
             } else if (c.osc) {
               const pa = cap.r[0] * dA;
               const pb = cap.r[0] * dB2;
-              xL = oscilar(cap, fmF ? frac(cap.pos + fmF) : cap.pos, pa) * c.gL;
-              xR = oscilar(cap, fmF ? frac(cap.pos2 + fmF) : cap.pos2, pb) * c.gR;
+              if (cap.simple && !fmF) {
+                xL = onda(c, cap.pos, pa) * c.gL;
+                xR = onda(c, cap.pos2, pb) * c.gR;
+              } else {
+                xL = oscilar(cap, fmF ? frac(cap.pos + fmF) : cap.pos, pa) * c.gL;
+                xR = oscilar(cap, fmF ? frac(cap.pos2 + fmF) : cap.pos2, pb) * c.gR;
+              }
               cap.pos += pa;
               if (cap.pos >= 1) cap.pos -= 1;
               cap.pos2 += pb;
@@ -2615,8 +2649,8 @@ function nucleoWirwir(oscilador, filtroZ) {
                 if (v2.subFase >= 1) v2.subFase -= 1;
               }
             }
-            const g = d.g;
-            if (g.mhm > 0 || g.mrm > 0 || g.mcm > 0) {
+            if (d.hayMod) {
+              const g = d.g;
               const m = cap.m || (cap.m = nuevoMod());
               const fN = cap.fN || 440;
               if (g.mhm > 0) {
@@ -2673,12 +2707,11 @@ function nucleoWirwir(oscilador, filtroZ) {
                 else xR = y;
               }
             }
-            if (d.g.f2tipo > 0) {
-              const g2 = d.g;
-              const ser = g2.f2m < 0.5;
-              const b = Math.max(0, Math.min(1, g2.f2b / 100));
-              const yL = svf(cap.f2s, 0, ser ? xL : x0L, cap.g2G, g2.f2K, g2.f2tipo);
-              const yR = svf(cap.f2s, 2, ser ? xR : x0R, cap.g2G, g2.f2K, g2.f2tipo);
+            if (d.f2t > 0) {
+              const ser = d.f2ser;
+              const b = d.f2b;
+              const yL = svf(cap.f2s, 0, ser ? xL : x0L, cap.g2G, d.g.f2K, d.f2t);
+              const yR = svf(cap.f2s, 2, ser ? xR : x0R, cap.g2G, d.g.f2K, d.f2t);
               xL = xL * (1 - b) + yL * b;
               xR = xR * (1 - b) + yR * b;
             }
@@ -3237,7 +3270,15 @@ function procesadorWirwir(moduleId, nucleo, oscilador, filtroZ) {
       const sal = outputs[0];
       if (!sal || !sal.length) return;
       const I = this._parameterInterpolators;
-      for (let k = 0; k < ids.length; k++) this._p[ids[k]] = I[ids[k]].values[desde];
+      let cambio = false;
+      for (let k = 0; k < ids.length; k++) {
+        const x = I[ids[k]].values[desde];
+        if (this._p[ids[k]] !== x) {
+          this._p[ids[k]] = x;
+          cambio = true;
+        }
+      }
+      if (cambio || this._p._v === void 0) this._p._v = (this._p._v || 0) + 1;
       const L = sal[0];
       const R = sal[1] || this._tmpR;
       if (!sal[1]) this._tmpR.fill(0);

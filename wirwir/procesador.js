@@ -78,7 +78,16 @@ export function procesadorWirwir(moduleId, nucleo, oscilador, filtroZ) {
       const sal = outputs[0];
       if (!sal || !sal.length) return;
       const I = this._parameterInterpolators;
-      for (let k = 0; k < ids.length; k++) this._p[ids[k]] = I[ids[k]].values[desde];
+      // (`_v` cuenta los cambios: así el corazón no relee lo de cada capa si nada cambió)
+      let cambio = false;
+      for (let k = 0; k < ids.length; k++) {
+        const x = I[ids[k]].values[desde];
+        if (this._p[ids[k]] !== x) {
+          this._p[ids[k]] = x;
+          cambio = true;
+        }
+      }
+      if (cambio || this._p._v === undefined) this._p._v = (this._p._v || 0) + 1;
       const L = sal[0];
       // Con una sola salida, la oreja derecha va a un borrador y se suma a la izquierda.
       const R = sal[1] || this._tmpR;
