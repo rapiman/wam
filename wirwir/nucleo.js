@@ -156,7 +156,7 @@ export function nucleoWirwir(oscilador, filtroZ) {
           { id: 'osy', nombre: 'Sync', sub: 'capa', min: 1, max: 16, defecto: 1, paso: 0.01, dec: 2 },
           { id: 'ose', nombre: 'Sync por la envolvente de altura', corto: 'Sync por altura', sub: 'capa', min: -15, max: 15, defecto: 0, paso: 0.01, dec: 2 },
           { id: 'opo', nombre: 'Posición de la onda', corto: 'Posición', sub: 'capa', min: 0, max: 100, defecto: 0, unidad: '%', paso: 0.1, dec: 1 },
-          { id: 'uvo', nombre: 'Voces del unísono', corto: 'Voces', sub: 'capa', min: 1, max: 8, defecto: 1, paso: 1 },
+          { id: 'uvo', nombre: 'Voces del unísono', corto: 'Unísono', sub: 'capa', min: 1, max: 8, defecto: 1, paso: 1 },
           { id: 'uaf', nombre: 'Apertura de afinación del unísono', corto: 'Apertura', sub: 'capa', min: 0, max: 100, defecto: 20, unidad: 'ct', paso: 0.1, dec: 1 },
           { id: 'uan', nombre: 'Apertura estéreo del unísono', corto: 'Estéreo', sub: 'capa', min: 0, max: 100, defecto: 50, unidad: '%', paso: 1 },
           { id: 'ope', nombre: 'Posición de la onda por la envolvente de altura', corto: 'Posición por altura', sub: 'capa', min: -100, max: 100, defecto: 0, unidad: '%', paso: 0.1, dec: 1 },
@@ -232,7 +232,7 @@ export function nucleoWirwir(oscilador, filtroZ) {
       ),
       ...P(
         [
-          { id: 'mhm', nombre: 'Realce de armónicos', corto: 'Realce', sub: 'mdf1', min: 0, max: 100, defecto: 0, unidad: '%', paso: 1 },
+          { id: 'mhm', nombre: 'Realce de armónicos', corto: 'Armónicos', sub: 'mdf1', min: 0, max: 100, defecto: 0, unidad: '%', paso: 1 },
           { id: 'mhi', nombre: 'Índice del realce', corto: 'Índice', sub: 'mdf1', min: 0, max: 100, defecto: 30, unidad: '%', paso: 1 },
           { id: 'mhz', nombre: 'Razón del realce', corto: 'Razón', sub: 'mdf1', min: 0.5, max: 8, defecto: 2, paso: 0.01, dec: 2 },
           { id: 'mrm', nombre: 'Resonador', sub: 'mdf2', min: 0, max: 100, defecto: 0, unidad: '%', paso: 1 },

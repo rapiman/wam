@@ -1646,7 +1646,7 @@ function nucleoWirwir(oscilador, filtroZ) {
           { id: "osy", nombre: "Sync", sub: "capa", min: 1, max: 16, defecto: 1, paso: 0.01, dec: 2 },
           { id: "ose", nombre: "Sync por la envolvente de altura", corto: "Sync por altura", sub: "capa", min: -15, max: 15, defecto: 0, paso: 0.01, dec: 2 },
           { id: "opo", nombre: "Posici\xF3n de la onda", corto: "Posici\xF3n", sub: "capa", min: 0, max: 100, defecto: 0, unidad: "%", paso: 0.1, dec: 1 },
-          { id: "uvo", nombre: "Voces del un\xEDsono", corto: "Voces", sub: "capa", min: 1, max: 8, defecto: 1, paso: 1 },
+          { id: "uvo", nombre: "Voces del un\xEDsono", corto: "Un\xEDsono", sub: "capa", min: 1, max: 8, defecto: 1, paso: 1 },
           { id: "uaf", nombre: "Apertura de afinaci\xF3n del un\xEDsono", corto: "Apertura", sub: "capa", min: 0, max: 100, defecto: 20, unidad: "ct", paso: 0.1, dec: 1 },
           { id: "uan", nombre: "Apertura est\xE9reo del un\xEDsono", corto: "Est\xE9reo", sub: "capa", min: 0, max: 100, defecto: 50, unidad: "%", paso: 1 },
           { id: "ope", nombre: "Posici\xF3n de la onda por la envolvente de altura", corto: "Posici\xF3n por altura", sub: "capa", min: -100, max: 100, defecto: 0, unidad: "%", paso: 0.1, dec: 1 },
@@ -1722,7 +1722,7 @@ function nucleoWirwir(oscilador, filtroZ) {
       ),
       ...P(
         [
-          { id: "mhm", nombre: "Realce de arm\xF3nicos", corto: "Realce", sub: "mdf1", min: 0, max: 100, defecto: 0, unidad: "%", paso: 1 },
+          { id: "mhm", nombre: "Realce de arm\xF3nicos", corto: "Arm\xF3nicos", sub: "mdf1", min: 0, max: 100, defecto: 0, unidad: "%", paso: 1 },
           { id: "mhi", nombre: "\xCDndice del realce", corto: "\xCDndice", sub: "mdf1", min: 0, max: 100, defecto: 30, unidad: "%", paso: 1 },
           { id: "mhz", nombre: "Raz\xF3n del realce", corto: "Raz\xF3n", sub: "mdf1", min: 0.5, max: 8, defecto: 2, paso: 0.01, dec: 2 },
           { id: "mrm", nombre: "Resonador", sub: "mdf2", min: 0, max: 100, defecto: 0, unidad: "%", paso: 1 },
@@ -5828,7 +5828,7 @@ function crearCaratula(nodo) {
   }
   const armarCapaFuente = () => {
     const lineaCapa = el("div", "display:grid;grid-template-columns:3fr 3fr 3fr;gap:6px;align-items:stretch;");
-    for (const [nombre, cortos] of [["", ["niv", "afi", "ret"]], ["", ["xmo", "xmi"]], ["Un\xEDsono", ["uvo", "uaf", "uan"]]]) lineaCapa.append(conjunto(nombre ? t(nombre) : "", moldeado.crearGrupo(cortos, true)));
+    for (const [nombre, cortos] of [["", ["niv", "afi", "ret"]], ["", ["xmo", "xmi"]], ["", ["uvo", "uaf", "uan"]]]) lineaCapa.append(conjunto(nombre ? t(nombre) : "", moldeado.crearGrupo(cortos, true)));
     return marco(conjunto(t("Capa"), conjunto(t("Onda"), moldeado.crearGrupo(["opo", "ope", "obe", "ofo", "osy", "ose"], true)), lineaCapa));
   };
   const NPASOS = 16;
@@ -5984,7 +5984,7 @@ function crearCaratula(nodo) {
         const sub = el("div", "display:grid;grid-template-columns:3fr 1fr;gap:0 8px;align-items:start;");
         sub.append(conjunto("", fila(["sub", "subOct", "subForma"], 5)), conjunto("", fila(["desaf"])));
         const dos = el("div", "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6px;align-items:stretch;");
-        for (const [nombre, cortos] of [["Arm\xF3nicos", ["mhm", "mhi", "mhz"]], ["", ["mrm", "mrf", "mrz"]], ["", ["mcm", "mct", "mcy"]]]) dos.append(conjunto(nombre ? t(nombre) : "", moldeado.crearGrupo(cortos, true)));
+        for (const [nombre, cortos] of [["", ["mhm", "mhi", "mhz"]], ["", ["mrm", "mrf", "mrz"]], ["", ["mcm", "mct", "mcy"]]]) dos.append(conjunto(nombre ? t(nombre) : "", moldeado.crearGrupo(cortos, true)));
         return [marco(arriba, sub, conjunto(t("Capa"), dos))];
       }
     ]
