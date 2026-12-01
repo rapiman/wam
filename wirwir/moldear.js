@@ -125,7 +125,9 @@ export function crearMoldeado(nodo, N, colores) {
     for (const k of Object.keys(controles)) delete controles[k];
     const ps = N.PARAMS.filter((p) => p.grupo === `c1${hoja}`);
     for (const [sub, rotulo] of FILAS) {
-      const deFila = ps.filter((p) => p.sub === sub && !(hoja === 'vol' && sub === 'capa'));
+      // (en Altura, la intensidad va en la misma fila que la envolvente: JP, 2026-12-01)
+      if (hoja === 'alt' && sub === 'capa') continue;
+      const deFila = ps.filter((p) => (p.sub === sub || (hoja === 'alt' && sub === 'env' && p.sub === 'capa')) && !(hoja === 'vol' && sub === 'capa'));
       if (!deFila.length) continue;
       const fila = el('div', 'display:flex;align-items:flex-start;gap:6px;margin-top:6px;');
       if (rotulo) fila.append(el('div', `width:70px;flex:none;color:${v('tinta2')};font-size:11px;padding-top:14px;`, t(rotulo)));
@@ -450,11 +452,12 @@ export function crearMoldeado(nodo, N, colores) {
     // 'vol' | 'fil' | 'alt'
     ponerHoja,
     // Controles de la capa elegida para otra carpeta: una fila con estos parámetros (cortos).
-    crearGrupo(cortos) {
+    // `llenar`: que los controles se repartan todo el ancho (si no, van en una grilla de siete lugares)
+    crearGrupo(cortos, llenar) {
       const mapa = {};
       const ps = cortos.map(paramDe).filter(Boolean);
       const lugares = ps.reduce((n, p) => n + (p.tipo === 'choice' && !p.angosto ? 2 : 1), 0);
-      const grilla = el('div', `display:grid;grid-template-columns:repeat(${Math.max(lugares, 7)},minmax(0,1fr));gap:4px;align-items:start;`);
+      const grilla = el('div', `display:grid;grid-template-columns:repeat(${llenar ? lugares : Math.max(lugares, 7)},minmax(0,1fr));gap:4px;align-items:start;`);
       for (const p of ps) grilla.append(control(p, mapa));
       extras.push(mapa);
       for (const [corto, c] of Object.entries(mapa)) c.poner(leer(corto));
