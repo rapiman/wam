@@ -3793,6 +3793,11 @@ var TEXTOS = {
   "Bajar archivo": ["Download file", "Baixar arquivo", "T\xE9l\xE9charger le fichier", "Deskargatu fitxategia", "\u0421\u043A\u0430\u0447\u0430\u0442\u044C \u0444\u0430\u0439\u043B", "\u30D5\u30A1\u30A4\u30EB\u3092\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9", "\uD30C\uC77C \uB0B4\uB824\uBC1B\uAE30", "\u4E0B\u8F7D\u6587\u4EF6", "\u0E14\u0E32\u0E27\u0E19\u0E4C\u0E42\u0E2B\u0E25\u0E14\u0E44\u0E1F\u0E25\u0E4C"],
   "Subir archivo": ["Upload file", "Enviar arquivo", "Importer un fichier", "Igo fitxategia", "\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0444\u0430\u0439\u043B", "\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u307F\u8FBC\u3080", "\uD30C\uC77C \uC62C\uB9AC\uAE30", "\u4E0A\u4F20\u6587\u4EF6", "\u0E2D\u0E31\u0E1B\u0E42\u0E2B\u0E25\u0E14\u0E44\u0E1F\u0E25\u0E4C"],
   "En la caja": ["In the drum machine", "Na caixa de ritmos", "Dans la bo\xEEte \xE0 rythmes", "Kutxan", "\u0412 \u0434\u0440\u0430\u043C-\u043C\u0430\u0448\u0438\u043D\u0435", "\u30EA\u30BA\u30E0\u30DC\u30C3\u30AF\u30B9\u5185", "\uB4DC\uB7FC \uBA38\uC2E0\uC5D0", "\u5728\u9F13\u673A\u91CC", "\u0E43\u0E19\u0E01\u0E25\u0E48\u0E2D\u0E07\u0E08\u0E31\u0E07\u0E2B\u0E27\u0E30"],
+  Guardar: ["Save", "Salvar", "Enregistrer", "Gorde", "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C", "\u4FDD\u5B58", "\uC800\uC7A5", "\u4FDD\u5B58", "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01"],
+  Bajar: ["Download", "Baixar", "T\xE9l\xE9charger", "Deskargatu", "\u0421\u043A\u0430\u0447\u0430\u0442\u044C", "\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9", "\uB0B4\uB824\uBC1B\uAE30", "\u4E0B\u8F7D", "\u0E14\u0E32\u0E27\u0E19\u0E4C\u0E42\u0E2B\u0E25\u0E14"],
+  Subir: ["Upload", "Enviar", "Importer", "Igo", "\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C", "\u8AAD\u307F\u8FBC\u3080", "\uC62C\uB9AC\uAE30", "\u4E0A\u4F20", "\u0E2D\u0E31\u0E1B\u0E42\u0E2B\u0E25\u0E14"],
+  "Clic en el teclado: elegir la zona": ["Click the keyboard: choose the zone", "Clique no teclado: escolher a zona", "Clic sur le clavier : choisir la zone", "Klik teklatuan: aukeratu eremua", "\u0429\u0435\u043B\u0447\u043E\u043A \u043F\u043E \u043A\u043B\u0430\u0432\u0438\u0430\u0442\u0443\u0440\u0435: \u0432\u044B\u0431\u0440\u0430\u0442\u044C \u0437\u043E\u043D\u0443", "\u9375\u76E4\u3092\u30AF\u30EA\u30C3\u30AF\uFF1A\u30BE\u30FC\u30F3\u3092\u9078\u3076", "\uAC74\uBC18 \uD074\uB9AD: \uC874 \uC120\uD0DD", "\u70B9\u51FB\u952E\u76D8\uFF1A\u9009\u62E9\u533A\u57DF", "\u0E04\u0E25\u0E34\u0E01\u0E17\u0E35\u0E48\u0E04\u0E35\u0E22\u0E4C\u0E1A\u0E2D\u0E23\u0E4C\u0E14: \u0E40\u0E25\u0E37\u0E2D\u0E01\u0E42\u0E0B\u0E19"],
+  "Arrastrar las marcas: d\xF3nde parte, el loop y el fin": ["Drag the markers: start, loop and end", "Arrastar as marcas: in\xEDcio, loop e fim", "Faire glisser les rep\xE8res : d\xE9but, boucle et fin", "Arrastatu markak: hasiera, begizta eta amaiera", "\u041F\u0435\u0440\u0435\u0442\u0430\u0441\u043A\u0438\u0432\u0430\u0442\u044C \u043C\u0435\u0442\u043A\u0438: \u043D\u0430\u0447\u0430\u043B\u043E, \u043F\u0435\u0442\u043B\u044F \u0438 \u043A\u043E\u043D\u0435\u0446", "\u30DE\u30FC\u30AB\u30FC\u3092\u30C9\u30E9\u30C3\u30B0\uFF1A\u958B\u59CB\u3001\u30EB\u30FC\u30D7\u3001\u7D42\u4E86", "\uB9C8\uCEE4 \uB04C\uAE30: \uC2DC\uC791, \uB8E8\uD504, \uB05D", "\u62D6\u52A8\u6807\u8BB0\uFF1A\u5F00\u59CB\u3001\u5FAA\u73AF\u548C\u7ED3\u675F", "\u0E25\u0E32\u0E01\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2B\u0E21\u0E32\u0E22: \u0E08\u0E38\u0E14\u0E40\u0E23\u0E34\u0E48\u0E21 \u0E25\u0E39\u0E1B \u0E41\u0E25\u0E30\u0E08\u0E38\u0E14\u0E08\u0E1A"],
   "Guardar en la caja": ["Save in the drum machine", "Salvar na caixa", "Enregistrer dans la bo\xEEte", "Gorde kutxan", "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0432 \u0434\u0440\u0430\u043C-\u043C\u0430\u0448\u0438\u043D\u0435", "\u30EA\u30BA\u30E0\u30DC\u30C3\u30AF\u30B9\u306B\u4FDD\u5B58", "\uB4DC\uB7FC \uBA38\uC2E0\uC5D0 \uC800\uC7A5", "\u5B58\u5230\u9F13\u673A", "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E43\u0E19\u0E01\u0E25\u0E48\u0E2D\u0E07\u0E08\u0E31\u0E07\u0E2B\u0E27\u0E30"],
   "Guardado en la caja": ["Saved in the drum machine", "Salvo na caixa", "Enregistr\xE9 dans la bo\xEEte", "Kutxan gordeta", "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u043E \u0432 \u0434\u0440\u0430\u043C-\u043C\u0430\u0448\u0438\u043D\u0435", "\u30EA\u30BA\u30E0\u30DC\u30C3\u30AF\u30B9\u306B\u4FDD\u5B58\u3057\u307E\u3057\u305F", "\uB4DC\uB7FC \uBA38\uC2E0\uC5D0 \uC800\uC7A5\uB428", "\u5DF2\u5B58\u5230\u9F13\u673A", "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E43\u0E19\u0E01\u0E25\u0E48\u0E2D\u0E07\u0E08\u0E31\u0E07\u0E2B\u0E27\u0E30\u0E41\u0E25\u0E49\u0E27"],
   "No se pudo guardar en la caja": ["Could not save in the drum machine", "N\xE3o foi poss\xEDvel salvar na caixa", "Impossible d\u2019enregistrer dans la bo\xEEte", "Ezin izan da kutxan gorde", "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0432 \u0434\u0440\u0430\u043C-\u043C\u0430\u0448\u0438\u043D\u0435", "\u30EA\u30BA\u30E0\u30DC\u30C3\u30AF\u30B9\u306B\u4FDD\u5B58\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F", "\uB4DC\uB7FC \uBA38\uC2E0\uC5D0 \uC800\uC7A5\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4", "\u65E0\u6CD5\u5B58\u5230\u9F13\u673A", "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E43\u0E19\u0E01\u0E25\u0E48\u0E2D\u0E07\u0E08\u0E31\u0E07\u0E2B\u0E27\u0E30\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49"],
@@ -4908,7 +4913,7 @@ function crearCaratula(nodo) {
     return nombre;
   };
   const enLaCaja = typeof pz.guardarPreset === "function";
-  const botonGuardar = boton(t("Guardar en la caja"), async () => {
+  const botonGuardar = boton(t("Guardar"), async () => {
     const nombre = nombreOAvisar();
     if (!nombre) return;
     const r = await pz.guardarPreset({ nombre, datos: empaquetar(nombre, await estadoActual()) });
@@ -4923,7 +4928,7 @@ function crearCaratula(nodo) {
     await llenarPresets();
     nombrePreset.value = "";
   });
-  const botonBajar = boton(t("Bajar archivo"), async () => {
+  const botonBajar = boton(t("Bajar"), async () => {
     const nombre = nombrePreset.value.trim() || "Wirwir";
     const blob = new Blob([JSON.stringify(empaquetar(nombre, await estadoActual()), null, 1)], { type: "application/json" });
     const a = el("a");
@@ -4951,7 +4956,10 @@ function crearCaratula(nodo) {
     nombrePreset.value = d.nombre;
     selPreset.value = "";
   });
-  const botonSubir = boton(t("Subir archivo"), () => subida.click());
+  const botonSubir = boton(t("Subir"), () => subida.click());
+  botonGuardar.title = t("Guardar en la caja");
+  botonBajar.title = t("Bajar archivo");
+  botonSubir.title = t("Subir archivo");
   filaPresets.append(selPreset, nombrePreset, ...enLaCaja ? [botonGuardar, botonBorrar] : [], botonBajar, botonSubir, subida);
   filaPresets.append(avisoPreset);
   void llenarPresets();
@@ -5463,7 +5471,7 @@ function crearCaratula(nodo) {
     }
     return nombre;
   };
-  const guardarOnda = boton(t("Guardar en la caja"), async () => {
+  const guardarOnda = boton(t("Guardar"), async () => {
     const c = capa();
     const nombre = nombreDeOnda();
     if (!nombre || !esDibujada(c)) return;
@@ -5480,7 +5488,7 @@ function crearCaratula(nodo) {
     await llenarOndas();
     nombreOnda.value = "";
   });
-  const bajarOnda = boton(t("Bajar archivo"), () => {
+  const bajarOnda = boton(t("Bajar"), () => {
     const c = capa();
     if (!esDibujada(c)) return;
     const nombre = nombreOnda.value.trim() || t("Onda");
@@ -5509,7 +5517,10 @@ function crearCaratula(nodo) {
     ponerOnda(d.onda);
     nombreOnda.value = d.nombre;
   });
-  const subirOnda = boton(t("Subir archivo"), () => subidaOnda.click());
+  const subirOnda = boton(t("Subir"), () => subidaOnda.click());
+  guardarOnda.title = t("Guardar en la caja");
+  bajarOnda.title = t("Bajar archivo");
+  subirOnda.title = t("Subir archivo");
   filaArm.append(el("span", `color:${v("tinta2")};`, t("Arm\xF3nicos")), selCuantos.el, el("span", `color:${v("tinta2")};margin-left:8px;`, t("Partir de:")), selPartir.el);
   filaArm.append(nombreOnda, ...enLaCaja ? [guardarOnda, borrarOnda] : [], bajarOnda, subirOnda, subidaOnda);
   void llenarOndas();
@@ -5905,10 +5916,11 @@ function crearCaratula(nodo) {
     m.append(...hijos);
     return m;
   };
-  const ayuda = el("div", `padding:6px 10px 0;color:${v("tinta2")};font-size:11px;`, t("Clic en el teclado: elegir la zona \xB7 arrastrar las marcas: d\xF3nde parte, el loop y el fin"));
+  const ayudaTec = el("div", `padding:6px 10px 0;color:${v("tinta2")};font-size:11px;`, t("Clic en el teclado: elegir la zona"));
+  const ayuda = el("div", `padding:6px 10px 0;color:${v("tinta2")};font-size:11px;`, t("Arrastrar las marcas: d\xF3nde parte, el loop y el fin"));
   const CARPETAS = [
-    ["facil", "F\xE1cil", () => [marcoTec, marco(hojas.general, titulo(t("Filtro")), moldeado.crearCurva(), moldeado.crearGrupo(["ft", "fc", "fr", "fi"]))]],
-    ["fuente", "Fuente", () => [ayuda, filaZona, filaCapas, filaDir, marcoOnda, marcoArm, filaTajadas, filaCapa, filaEstirar, armarCapaFuente()]],
+    ["facil", "F\xE1cil", () => [ayudaTec, marcoTec, filaZona, marco(hojas.general, titulo(t("Filtro")), moldeado.crearCurva(), moldeado.crearGrupo(["ft", "fc", "fr", "fi"]))]],
+    ["fuente", "Fuente", () => [ayuda, filaCapas, filaDir, marcoOnda, marcoArm, filaTajadas, filaCapa, filaEstirar, armarCapaFuente()]],
     ["filtro", "Filtro", () => (moldeado.ponerHoja("fil"), [moldeado.el])],
     ["volumen", "Volumen", () => (moldeado.ponerHoja("vol"), [moldeado.el])],
     ["altura", "Altura", () => (moldeado.ponerHoja("alt"), [moldeado.el])],
@@ -5917,11 +5929,8 @@ function crearCaratula(nodo) {
       "matriz",
       "Matriz",
       () => [
-        el("div", `padding:6px 10px 0;color:${v("tinta2")};font-size:11px;`, t("Cada ruta lleva una fuente a un destino, en una capa o en las tres; la cantidad puede ser negativa")),
-        el("div", `padding:2px 10px 0;color:${v("tinta2")};font-size:11px;`, t("La velocidad de los vaivenes solo la mueven el otro vaiv\xE9n, la rueda y el aftertouch del canal")),
         marco(
           titulo(t("Macros")),
-          el("div", `color:${v("tinta2")};font-size:11px;margin-bottom:4px;`, t("Las macros no mueven nada solas: se eligen como fuente en las rutas, y una misma macro puede ir a varias")),
           filaNombresMacro,
           hojas.macros,
           titulo(t("Matriz")),
@@ -5947,13 +5956,13 @@ function crearCaratula(nodo) {
   const paginas = el("div", "height:450px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;");
   let carpeta = "fuente";
   const botonesCarpeta = {};
+  cabecera.append(el("span", `color:${v("tinta2")};margin-right:2px;`, t("Capa")), ...botonesCapa, el("span", "width:8px;"));
   for (const [k, nombre, armar] of CARPETAS) {
     const b = boton(t(nombre), () => ponerCarpeta(k));
     b.style.padding = "1px 4px";
     botonesCarpeta[k] = { b, armar };
     cabecera.append(b);
   }
-  cabecera.append(el("span", "flex:1;"), el("span", `color:${v("tinta2")};margin-right:2px;`, t("Capa")), ...botonesCapa);
   for (const b of botonesCapa) b.textContent = b.textContent.replace(/^.* (\d)$/, "$1");
   for (const b of botonesCapa) b.style.padding = "1px 5px";
   const ponerCarpeta = (k) => {

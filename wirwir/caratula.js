@@ -142,7 +142,7 @@ export function crearCaratula(nodo) {
   // «Guardar» y «Borrar»: en la caja, si se puede (dentro de Pizarrita, con permiso). Fuera de
   // Pizarrita no hay dónde guardar: queda el archivo (JP, 2026-11-29).
   const enLaCaja = typeof pz.guardarPreset === 'function';
-  const botonGuardar = boton(t('Guardar en la caja'), async () => {
+  const botonGuardar = boton(t('Guardar'), async () => {
     const nombre = nombreOAvisar();
     if (!nombre) return;
     const r = await pz.guardarPreset({ nombre, datos: empaquetar(nombre, await estadoActual()) });
@@ -157,7 +157,7 @@ export function crearCaratula(nodo) {
     await llenarPresets();
     nombrePreset.value = '';
   });
-  const botonBajar = boton(t('Bajar archivo'), async () => {
+  const botonBajar = boton(t('Bajar'), async () => {
     const nombre = nombrePreset.value.trim() || 'Wirwir';
     const blob = new Blob([JSON.stringify(empaquetar(nombre, await estadoActual()), null, 1)], { type: 'application/json' });
     const a = el('a');
@@ -185,7 +185,10 @@ export function crearCaratula(nodo) {
     nombrePreset.value = d.nombre;
     selPreset.value = '';
   });
-  const botonSubir = boton(t('Subir archivo'), () => subida.click());
+  const botonSubir = boton(t('Subir'), () => subida.click());
+  botonGuardar.title = t('Guardar en la caja');
+  botonBajar.title = t('Bajar archivo');
+  botonSubir.title = t('Subir archivo');
   filaPresets.append(selPreset, nombrePreset, ...(enLaCaja ? [botonGuardar, botonBorrar] : []), botonBajar, botonSubir, subida);
   filaPresets.append(avisoPreset);
   void llenarPresets();
@@ -743,7 +746,7 @@ export function crearCaratula(nodo) {
     }
     return nombre;
   };
-  const guardarOnda = boton(t('Guardar en la caja'), async () => {
+  const guardarOnda = boton(t('Guardar'), async () => {
     const c = capa();
     const nombre = nombreDeOnda();
     if (!nombre || !esDibujada(c)) return;
@@ -761,7 +764,7 @@ export function crearCaratula(nodo) {
     await llenarOndas();
     nombreOnda.value = '';
   });
-  const bajarOnda = boton(t('Bajar archivo'), () => {
+  const bajarOnda = boton(t('Bajar'), () => {
     const c = capa();
     if (!esDibujada(c)) return;
     const nombre = nombreOnda.value.trim() || t('Onda');
@@ -790,7 +793,10 @@ export function crearCaratula(nodo) {
     ponerOnda(d.onda);
     nombreOnda.value = d.nombre;
   });
-  const subirOnda = boton(t('Subir archivo'), () => subidaOnda.click());
+  const subirOnda = boton(t('Subir'), () => subidaOnda.click());
+  guardarOnda.title = t('Guardar en la caja');
+  bajarOnda.title = t('Bajar archivo');
+  subirOnda.title = t('Subir archivo');
   filaArm.append(el('span', `color:${v('tinta2')};`, t('Armónicos')), selCuantos.el, el('span', `color:${v('tinta2')};margin-left:8px;`, t('Partir de:')), selPartir.el);
   filaArm.append(nombreOnda, ...(enLaCaja ? [guardarOnda, borrarOnda] : []), bajarOnda, subirOnda, subidaOnda);
   void llenarOndas();
@@ -1224,10 +1230,11 @@ export function crearCaratula(nodo) {
     m.append(...hijos);
     return m;
   };
-  const ayuda = el('div', `padding:6px 10px 0;color:${v('tinta2')};font-size:11px;`, t('Clic en el teclado: elegir la zona · arrastrar las marcas: dónde parte, el loop y el fin'));
+  const ayudaTec = el('div', `padding:6px 10px 0;color:${v('tinta2')};font-size:11px;`, t('Clic en el teclado: elegir la zona'));
+  const ayuda = el('div', `padding:6px 10px 0;color:${v('tinta2')};font-size:11px;`, t('Arrastrar las marcas: dónde parte, el loop y el fin'));
   const CARPETAS = [
-    ['facil', 'Fácil', () => [marcoTec, marco(hojas.general, titulo(t('Filtro')), moldeado.crearCurva(), moldeado.crearGrupo(['ft', 'fc', 'fr', 'fi']))]],
-    ['fuente', 'Fuente', () => [ayuda, filaZona, filaCapas, filaDir, marcoOnda, marcoArm, filaTajadas, filaCapa, filaEstirar, armarCapaFuente()]],
+    ['facil', 'Fácil', () => [ayudaTec, marcoTec, filaZona, marco(hojas.general, titulo(t('Filtro')), moldeado.crearCurva(), moldeado.crearGrupo(['ft', 'fc', 'fr', 'fi']))]],
+    ['fuente', 'Fuente', () => [ayuda, filaCapas, filaDir, marcoOnda, marcoArm, filaTajadas, filaCapa, filaEstirar, armarCapaFuente()]],
     ['filtro', 'Filtro', () => (moldeado.ponerHoja('fil'), [moldeado.el])],
     ['volumen', 'Volumen', () => (moldeado.ponerHoja('vol'), [moldeado.el])],
     ['altura', 'Altura', () => (moldeado.ponerHoja('alt'), [moldeado.el])],
@@ -1236,11 +1243,8 @@ export function crearCaratula(nodo) {
       'matriz',
       'Matriz',
       () => [
-        el('div', `padding:6px 10px 0;color:${v('tinta2')};font-size:11px;`, t('Cada ruta lleva una fuente a un destino, en una capa o en las tres; la cantidad puede ser negativa')),
-        el('div', `padding:2px 10px 0;color:${v('tinta2')};font-size:11px;`, t('La velocidad de los vaivenes solo la mueven el otro vaivén, la rueda y el aftertouch del canal')),
         marco(
           titulo(t('Macros')),
-          el('div', `color:${v('tinta2')};font-size:11px;margin-bottom:4px;`, t('Las macros no mueven nada solas: se eligen como fuente en las rutas, y una misma macro puede ir a varias')),
           filaNombresMacro,
           hojas.macros,
           titulo(t('Matriz')),
@@ -1268,13 +1272,13 @@ export function crearCaratula(nodo) {
   const paginas = el('div', 'height:450px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;');
   let carpeta = 'fuente';
   const botonesCarpeta = {};
+  cabecera.append(el('span', `color:${v('tinta2')};margin-right:2px;`, t('Capa')), ...botonesCapa, el('span', 'width:8px;'));
   for (const [k, nombre, armar] of CARPETAS) {
     const b = boton(t(nombre), () => ponerCarpeta(k));
     b.style.padding = '1px 4px';
     botonesCarpeta[k] = { b, armar };
     cabecera.append(b);
   }
-  cabecera.append(el('span', 'flex:1;'), el('span', `color:${v('tinta2')};margin-right:2px;`, t('Capa')), ...botonesCapa);
   for (const b of botonesCapa) b.textContent = b.textContent.replace(/^.* (\d)$/, '$1');
   for (const b of botonesCapa) b.style.padding = '1px 5px';
   const ponerCarpeta = (k) => {
