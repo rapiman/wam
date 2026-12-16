@@ -552,6 +552,8 @@ const TEXTOS = {
   "Fuerza": ["Force", "Força", "Force", "Indarra", "Сила", "強さ", "세기", "力度", "แรง"],
   "Roce": ["Scrape", "Roçar", "Frottement", "Igurtzia", "Шорох", "擦れ", "마찰", "摩擦", "เสียดสี"],
   "Tonos": ["Tones", "Tons", "Tons", "Tonuak", "Тоны", "トーン", "톤", "音分", "โทน"],
+  "Finos": ["Fine", "Finos", "Fins", "Finak", "Тонкие", "詳細", "세부", "精细", "ละเอียด"],
+  "Pasar el puntero sobre una perilla para ver qué hace.": ["Hover over a knob to see what it does.", "Passe o ponteiro sobre um botão para ver o que ele faz.", "Survolez un bouton pour voir ce qu’il fait.", "Pasatu erakuslea botoi baten gainetik zer egiten duen ikusteko.", "Наведите указатель на ручку, чтобы узнать, что она делает.", "ノブにポインタを合わせると説明が表示されます。", "노브에 포인터를 올리면 기능이 표시됩니다.", "将指针悬停在旋钮上即可查看其作用。", "วางเคอร์เซอร์บนปุ่มหมุนเพื่อดูว่าทำอะไร"],
   "Probar": ["Try", "Testar", "Essayer", "Probatu", "Проба", "試す", "시험", "试听", "ลอง"],
   "Restaurar este tambor": ["Restore this drum", "Restaurar este tambor", "Restaurer ce tambour", "Danbor hau berrezarri", "Вернуть этот барабан", "このドラムを元に戻す", "이 드럼 복원", "恢复此鼓", "คืนค่ากลองนี้"],
   "Restaurar todos": ["Restore all", "Restaurar todos", "Tout restaurer", "Denak berrezarri", "Вернуть все", "すべて元に戻す", "모두 복원", "全部恢复", "คืนค่าทั้งหมด"],
