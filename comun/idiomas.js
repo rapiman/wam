@@ -537,6 +537,8 @@ const TEXTOS = {
   "Kultrun viejo": ["Old kultrun", "Kultrun antigo", "Vieux kultrun", "Kultrun zaharra", "Старый култрун", "古いクルトゥン", "오래된 쿨트룬", "旧库尔特伦鼓", "กุลตรุนเก่า"],
   "Kultrun físico, con lana": ["Physical kultrun, with wool", "Kultrun físico, com lã", "Kultrun physique, avec laine", "Kultrun fisikoa, artilearekin", "Физический култрун, с шерстью", "物理モデルのクルトゥン、ウールあり", "물리 모델 쿨트룬, 양모 있음", "物理模型库尔特伦鼓，有羊毛", "กุลตรุนแบบจำลองกายภาพ มีขนแกะ"],
   "Kultrun físico, sin lana": ["Physical kultrun, without wool", "Kultrun físico, sem lã", "Kultrun physique, sans laine", "Kultrun fisikoa, artilerik gabe", "Физический култрун, без шерсти", "物理モデルのクルトゥン、ウールなし", "물리 모델 쿨트룬, 양모 없음", "物理模型库尔特伦鼓，无羊毛", "กุลตรุนแบบจำลองกายภาพ ไม่มีขนแกะ"],
+  "Kultrun físico": ["Physical kultrun", "Kultrun físico", "Kultrun physique", "Kultrun fisikoa", "Физический култрун", "物理モデルのクルトゥン", "물리 모델 쿨트룬", "物理模型库尔特伦鼓", "กุลตรุนแบบจำลองกายภาพ"],
+  "Lana": ["Wool", "Lã", "Laine", "Artilea", "Шерсть", "ウール", "양모", "羊毛", "ขนแกะ"],
   "Tumba larga 1": ["Long tumba 1", "Tumba longa 1", "Tumba longue 1", "Tumba luzea 1", "Длинная тумба 1", "ロングトゥンバ 1", "롱 툼바 1", "长通巴鼓 1", "ทุมบายาว 1"],
   "Supertumba": ["Supertumba", "Supertumba", "Supertumba", "Supertumba", "Супертумба", "スーパートゥンバ", "슈퍼툼바", "超大通巴鼓", "ซูเปอร์ทุมบา"],
   "Tumba": ["Tumba", "Tumba", "Tumba", "Tumba", "Тумба", "トゥンバ", "툼바", "通巴鼓", "ทุมบา"],
