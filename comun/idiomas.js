@@ -539,6 +539,7 @@ const TEXTOS = {
   "Kultrun físico, sin lana": ["Physical kultrun, without wool", "Kultrun físico, sem lã", "Kultrun physique, sans laine", "Kultrun fisikoa, artilerik gabe", "Физический култрун, без шерсти", "物理モデルのクルトゥン、ウールなし", "물리 모델 쿨트룬, 양모 없음", "物理模型库尔特伦鼓，无羊毛", "กุลตรุนแบบจำลองกายภาพ ไม่มีขนแกะ"],
   "Kultrun físico": ["Physical kultrun", "Kultrun físico", "Kultrun physique", "Kultrun fisikoa", "Физический култрун", "物理モデルのクルトゥン", "물리 모델 쿨트룬", "物理模型库尔特伦鼓", "กุลตรุนแบบจำลองกายภาพ"],
   "Lana": ["Wool", "Lã", "Laine", "Artilea", "Шерсть", "ウール", "양모", "羊毛", "ขนแกะ"],
+  "Lugar": ["Spot", "Lugar", "Endroit", "Lekua", "Место", "叩く位置", "위치", "位置", "ตำแหน่ง"],
   "Batería completa": ["Full drum kit", "Bateria completa", "Batterie complète", "Bateria osoa", "Полная установка", "フルドラムキット", "전체 드럼 세트", "完整鼓组", "กลองชุดเต็ม"],
   "Kultrun físico, vara pelada": ["Physical kultrun, bare stick", "Kultrun físico, baqueta nua", "Kultrun physique, baguette nue", "Kultrun fisikoa, makila biluzia", "Физический култрун, голая палочка", "物理モデルのクルトゥン、素のばち", "물리 모델 쿨트룬, 맨 채", "物理模型库尔特伦鼓，光鼓槌", "กุลตรุนแบบจำลองกายภาพ ไม้เปล่า"],
   "Kultrun físico, media lana": ["Physical kultrun, half wool", "Kultrun físico, meia lã", "Kultrun physique, mi-laine", "Kultrun fisikoa, artile erdia", "Физический култрун, полшерсти", "物理モデルのクルトゥン、ウール半分", "물리 모델 쿨트룬, 양모 반", "物理模型库尔特伦鼓，半羊毛", "กุลตรุนแบบจำลองกายภาพ ขนแกะครึ่งหนึ่ง"],
