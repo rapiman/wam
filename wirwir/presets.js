@@ -334,21 +334,6 @@ const BAJO = VCSL('bajo', [
   [70, 'as4', 0, 1.4504, 6.309, 6.739],
   [74, 'd5', 0, 1.5472, 5.2541, 5.5541]
 ]);
-// El fagot (VSCO 2 CE): sus, capa v2, de Sib1 a Re#5. Vibrato medido en sus 21 tomas con vibrato: 5,6 Hz,
-// ±4,6 cents (6 %), ±1 dB (20 %).
-const FAGOT = VCSL('fagot', [
-  [34, 'as1', 0, 1.4546, 6.3802, 7.2002],
-  [37, 'cs2', 0, 1.5264, 5.2498, 5.8698],
-  [41, 'f2', 0, 1.5393, 7.2661, 7.7261],
-  [45, 'a2', 0, 1.544, 6.2531, 6.7031],
-  [48, 'c3', 0, 1.4527, 5.4736, 5.9736],
-  [55, 'g3', 0, 1.4513, 6.2763, 7.0363],
-  [60, 'c4', 0, 1.4568, 7.0829, 7.7129],
-  [63, 'ds4', 0, 1.5442, 5.4668, 6.0768],
-  [68, 'gs4', 0, 1.5007, 6.2609, 7.0509],
-  [72, 'c5', 0, 1.4502, 8.998, 9.618],
-  [75, 'ds5', 0, 1.5445, 6.5788, 7.2888]
-]);
 const MBIRA = VCSL('mbira', [[58, 'as3', 54], [61, 'cs4', -43], [63, 'ds4', 42], [65, 'f4', 54], [67, 'g4', 11], [75, 'ds5', 10], [77, 'f5', 50], [83, 'b5', -44], [90, 'fs6', -24], [92, 'gs6', 8]]);
 export const FABRICA = [
   {
@@ -672,7 +657,6 @@ export const FABRICA = [
   { nombre: 'Flauta dulce soprano', ...SOPRANO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: 2.5, l1f: 0, l1v: 5.15, l1p: 7, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.15, l2p: 42, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Flauta dulce tenor', ...TENOR, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, ligaT: 10, vol: -2.5, l1f: 0, l1v: 5.6, l1p: 8, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.6, l2p: 45, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Flauta dulce bajo', ...BAJO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -4.5, l1f: 0, l1v: 5.45, l1p: 11, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.45, l2p: 45, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
-  { nombre: 'Fagot', ...FAGOT, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -4, l1f: 0, l1v: 5.6, l1p: 6, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.6, l2p: 20, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Mbira', ...MBIRA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 400 }, general: { vol: -2 } },
   // (2026-12-30, JP: «si es eléctrico, ¿no se puede simular desde la onda?») el piano FM del TX81Z,
   // hecho con osciladores, medido contra las muestras del TX81Z de VCSL (JP eligió este y no las

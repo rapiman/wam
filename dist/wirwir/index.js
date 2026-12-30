@@ -4149,7 +4149,6 @@ var TEXTOS = {
   "Flauta dulce bajo": ["Bass recorder", "Flauta doce baixo", "Fl\xFBte \xE0 bec basse", "Txirula baxua", "\u0411\u0430\u0441\u043E\u0432\u0430\u044F \u0431\u043B\u043E\u043A\u0444\u043B\u0435\u0439\u0442\u0430", "\u30D0\u30B9\u30EA\u30B3\u30FC\u30C0\u30FC", "\uBCA0\uC774\uC2A4 \uB9AC\uCF54\uB354", "\u4F4E\u97F3\u7AD6\u7B1B", "\u0E40\u0E1A\u0E2A\u0E23\u0E35\u0E04\u0E2D\u0E23\u0E4C\u0E40\u0E14\u0E2D\u0E23\u0E4C"],
   Ocarina: ["Ocarina", "Ocarina", "Ocarina", "Okarina", "\u041E\u043A\u0430\u0440\u0438\u043D\u0430", "\u30AA\u30AB\u30EA\u30CA", "\uC624\uCE74\uB9AC\uB098", "\u9676\u7B1B", "\u0E42\u0E2D\u0E04\u0E32\u0E23\u0E34\u0E19\u0E32"],
   "Ocarina peque\xF1a": ["Small ocarina", "Ocarina pequena", "Petite ocarina", "Okarina txikia", "\u041C\u0430\u043B\u0435\u043D\u044C\u043A\u0430\u044F \u043E\u043A\u0430\u0440\u0438\u043D\u0430", "\u5C0F\u3055\u306A\u30AA\u30AB\u30EA\u30CA", "\uC791\uC740 \uC624\uCE74\uB9AC\uB098", "\u5C0F\u9676\u7B1B", "\u0E42\u0E2D\u0E04\u0E32\u0E23\u0E34\u0E19\u0E32\u0E40\u0E25\u0E47\u0E01"],
-  Fagot: ["Bassoon", "Fagote", "Basson", "Fagota", "\u0424\u0430\u0433\u043E\u0442", "\u30D5\u30A1\u30B4\u30C3\u30C8", "\uBC14\uC21C", "\u5927\u7BA1", "\u0E1A\u0E32\u0E2A\u0E0B\u0E39\u0E19"],
   Tuba: ["Tuba", "Tuba", "Tuba", "Tuba", "\u0422\u0443\u0431\u0430", "\u30C1\u30E5\u30FC\u30D0", "\uD29C\uBC14", "\u5927\u53F7", "\u0E17\u0E39\u0E1A\u0E32"],
   "P\xEDccolo": ["Piccolo", "Flautim", "Piccolo", "Pikoloa", "\u0424\u043B\u0435\u0439\u0442\u0430-\u043F\u0438\u043A\u043A\u043E\u043B\u043E", "\u30D4\u30C3\u30B3\u30ED", "\uD53C\uCF5C\uB85C", "\u77ED\u7B1B", "\u0E1E\u0E34\u0E04\u0E42\u0E04\u0E42\u0E25"],
   Saxello: ["Saxello", "Saxello", "Saxello", "Saxelloa", "\u0421\u0430\u043A\u0441\u044D\u043B\u043B\u043E", "\u30B5\u30AF\u30BB\u30ED", "\uC0C9\uC140\uB85C", "\u5F2F\u7BA1\u9AD8\u97F3\u8428\u514B\u65AF", "\u0E41\u0E0B\u0E01\u0E40\u0E0B\u0E25\u0E42\u0E25"],
@@ -5215,19 +5214,6 @@ var BAJO = VCSL("bajo", [
   [70, "as4", 0, 1.4504, 6.309, 6.739],
   [74, "d5", 0, 1.5472, 5.2541, 5.5541]
 ]);
-var FAGOT = VCSL("fagot", [
-  [34, "as1", 0, 1.4546, 6.3802, 7.2002],
-  [37, "cs2", 0, 1.5264, 5.2498, 5.8698],
-  [41, "f2", 0, 1.5393, 7.2661, 7.7261],
-  [45, "a2", 0, 1.544, 6.2531, 6.7031],
-  [48, "c3", 0, 1.4527, 5.4736, 5.9736],
-  [55, "g3", 0, 1.4513, 6.2763, 7.0363],
-  [60, "c4", 0, 1.4568, 7.0829, 7.7129],
-  [63, "ds4", 0, 1.5442, 5.4668, 6.0768],
-  [68, "gs4", 0, 1.5007, 6.2609, 7.0509],
-  [72, "c5", 0, 1.4502, 8.998, 9.618],
-  [75, "ds5", 0, 1.5445, 6.5788, 7.2888]
-]);
 var MBIRA = VCSL("mbira", [[58, "as3", 54], [61, "cs4", -43], [63, "ds4", 42], [65, "f4", 54], [67, "g4", 11], [75, "ds5", 10], [77, "f5", 50], [83, "b5", -44], [90, "fs6", -24], [92, "gs6", 8]]);
 var FABRICA = [
   {
@@ -5552,7 +5538,6 @@ var FABRICA = [
   { nombre: "Flauta dulce soprano", ...SOPRANO, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { mono: 2, porta: 40, liga: 1, vol: 2.5, l1f: 0, l1v: 5.15, l1p: 7, l1d: 0, l1e: 300, l1s: 150, l1t: 5e3, l2f: 0, l2v: 5.15, l2p: 42, l2d: 1, l2e: 300, l2s: 150, l2t: 5e3 } },
   { nombre: "Flauta dulce tenor", ...TENOR, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { mono: 2, porta: 40, liga: 1, ligaT: 10, vol: -2.5, l1f: 0, l1v: 5.6, l1p: 8, l1d: 0, l1e: 300, l1s: 150, l1t: 5e3, l2f: 0, l2v: 5.6, l2p: 45, l2d: 1, l2e: 300, l2s: 150, l2t: 5e3 } },
   { nombre: "Flauta dulce bajo", ...BAJO, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { mono: 2, porta: 40, liga: 1, vol: -4.5, l1f: 0, l1v: 5.45, l1p: 11, l1d: 0, l1e: 300, l1s: 150, l1t: 5e3, l2f: 0, l2v: 5.45, l2p: 45, l2d: 1, l2e: 300, l2s: 150, l2t: 5e3 } },
-  { nombre: "Fagot", ...FAGOT, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { mono: 2, porta: 40, liga: 1, vol: -4, l1f: 0, l1v: 5.6, l1p: 6, l1d: 0, l1e: 300, l1s: 150, l1t: 5e3, l2f: 0, l2v: 5.6, l2p: 20, l2d: 1, l2e: 300, l2s: 150, l2t: 5e3 } },
   { nombre: "Mbira", ...MBIRA, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 400 }, general: { vol: -2 } },
   // (2026-12-30, JP: «si es eléctrico, ¿no se puede simular desde la onda?») el piano FM del TX81Z,
   // hecho con osciladores, medido contra las muestras del TX81Z de VCSL (JP eligió este y no las
