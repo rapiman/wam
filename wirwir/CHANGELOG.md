@@ -5,7 +5,8 @@ decisión está en `DISENO.md`; lo que viene, en `ROADMAP.md`. Versión del desc
 
 ## Sin publicar en Pizarrita (2026-12-30)
 
-- Onda **SYNTH90_Digital1** en «Partir de», y los presets **Habladora** (la usa), **Saxo digital** y
+- Ondas **SYNTH90_Digital1**, **SYNTH90_TenorSax** y **SYNTH90_SawWave** en «Partir de», y los presets
+  **Habladora** (usa la primera), **Saxo digital** y
   **Mono ancho**: sonidos de sintetizador de los noventa hechos solo con osciladores, ajustados a
   grabaciones de JP. Sale el preset «Digital brillante» (era esa onda con cuatro armónicos).
 - Al soltar, una capa con loop y release pasa al release enseguida (fundido de 30 ms), sin esperar el

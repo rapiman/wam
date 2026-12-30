@@ -173,6 +173,8 @@ const TEXTOS = {
   ],
   'Órgano clásico': ['Classic organ', 'Órgão clássico', 'Orgue classique', 'Organo klasikoa', 'Классический орган', 'クラシックオルガン', '클래식 오르간', '经典风琴', 'ออร์แกนคลาสสิก'],
   SYNTH90_Digital1: ['SYNTH90_Digital1', 'SYNTH90_Digital1', 'SYNTH90_Digital1', 'SYNTH90_Digital1', 'SYNTH90_Digital1', 'SYNTH90_Digital1', 'SYNTH90_Digital1', 'SYNTH90_Digital1', 'SYNTH90_Digital1'],
+  SYNTH90_TenorSax: ['SYNTH90_TenorSax', 'SYNTH90_TenorSax', 'SYNTH90_TenorSax', 'SYNTH90_TenorSax', 'SYNTH90_TenorSax', 'SYNTH90_TenorSax', 'SYNTH90_TenorSax', 'SYNTH90_TenorSax', 'SYNTH90_TenorSax'],
+  SYNTH90_SawWave: ['SYNTH90_SawWave', 'SYNTH90_SawWave', 'SYNTH90_SawWave', 'SYNTH90_SawWave', 'SYNTH90_SawWave', 'SYNTH90_SawWave', 'SYNTH90_SawWave', 'SYNTH90_SawWave', 'SYNTH90_SawWave'],
   Habladora: ['Talker', 'Faladora', 'Bavarde', 'Hizlaria', 'Болтушка', 'おしゃべり', '수다쟁이', '话匣子', 'ช่างพูด'],
   'Saxo digital': ['Digital sax', 'Sax digital', 'Saxo numérique', 'Saxo digitala', 'Цифровой саксофон', 'デジタルサックス', '디지털 색소폰', '数字萨克斯', 'แซกโซโฟนดิจิทัล'],
   'Mono ancho': ['Wide mono', 'Mono largo', 'Mono large', 'Mono zabala', 'Широкое моно', 'ワイドモノ', '와이드 모노', '宽阔单音', 'โมโนกว้าง'],

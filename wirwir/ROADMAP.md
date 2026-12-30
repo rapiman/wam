@@ -77,7 +77,8 @@ muestras de 48 kHz, todas con raíz Do4, sin loops ni tramos de teclado. Lo medi
   se busca una muestra CC0 del instrumento en vez de insistir.
 - POR DECIDIR (JP): osciladores o muestras CC0; cuáles de los cinco; los nombres (ya hay un «Arpa»).
 
-Hechos, a partir de grabaciones del M1 de JP: la onda **SYNTH90_Digital1** y los presets **Habladora**,
+Hechos, a partir de grabaciones del M1 de JP: las ondas **SYNTH90_Digital1**, **SYNTH90_TenorSax** y
+**SYNTH90_SawWave**, y los presets **Habladora**,
 **Saxo digital** y **Mono ancho**. El prefijo SYNTH90_ es solo para las ondas (las de «Partir de»). Lo que
 sigue en esta línea:
 

@@ -13,7 +13,7 @@ import { osciladorWirwir } from './oscilador.js';
 import { filtroZWirwir } from './filtroz.js';
 import { parejos } from './tajadas.js';
 import { crearMoldeado } from './moldear.js';
-import { FABRICA, DIGITAL1, estadoDeFabrica, empaquetar, desempaquetar, sinDireccion, empaquetarOnda, desempaquetarOnda, EN_CAJA_ONDA } from './presets.js';
+import { FABRICA, DIGITAL1, SAXO90, estadoDeFabrica, empaquetar, desempaquetar, sinDireccion, empaquetarOnda, desempaquetarOnda, EN_CAJA_ONDA } from './presets.js';
 
 const N = nucleoWirwir(osciladorWirwir, filtroZWirwir);
 const NOTA_BAJA = 24; // C1
@@ -576,7 +576,11 @@ export function crearCaratula(nodo) {
     // (un bulto en el 5.º armónico, como una nariz: lo que hace sonar a caña)
     ['Saxo', (k) => [0.3, 0.25, 0.1, 0.4, 1, 0.3, 0.1, 0.1, 0.1, 0.2, 0.1, 0.1, 0.08, 0.08, 0.06, 0.06][k - 1] || 0],
     // (2026-12-30) las SYNTH90_: ondas de los sintetizadores de los noventa; con 64 armónicos van enteras
+    // (JP eligió los nombres, los de las ondas del M1; la del saxo es el ciclo de la zona grave, y la sierra
+    // del M1 es exacta: igual a «Sierra»)
     ['SYNTH90_Digital1', (k) => DIGITAL1[k - 1] || 0],
+    ['SYNTH90_TenorSax', (k) => SAXO90.grave[k - 1] || 0],
+    ['SYNTH90_SawWave', (k) => 1 / k],
   ];
   // los armónicos de la capa, limpios (lo que no viene queda en un seno)
   const armDe = (c) => {

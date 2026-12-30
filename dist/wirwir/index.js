@@ -3936,6 +3936,8 @@ var TEXTOS = {
   ],
   "\xD3rgano cl\xE1sico": ["Classic organ", "\xD3rg\xE3o cl\xE1ssico", "Orgue classique", "Organo klasikoa", "\u041A\u043B\u0430\u0441\u0441\u0438\u0447\u0435\u0441\u043A\u0438\u0439 \u043E\u0440\u0433\u0430\u043D", "\u30AF\u30E9\u30B7\u30C3\u30AF\u30AA\u30EB\u30AC\u30F3", "\uD074\uB798\uC2DD \uC624\uB974\uAC04", "\u7ECF\u5178\u98CE\u7434", "\u0E2D\u0E2D\u0E23\u0E4C\u0E41\u0E01\u0E19\u0E04\u0E25\u0E32\u0E2A\u0E2A\u0E34\u0E01"],
   SYNTH90_Digital1: ["SYNTH90_Digital1", "SYNTH90_Digital1", "SYNTH90_Digital1", "SYNTH90_Digital1", "SYNTH90_Digital1", "SYNTH90_Digital1", "SYNTH90_Digital1", "SYNTH90_Digital1", "SYNTH90_Digital1"],
+  SYNTH90_TenorSax: ["SYNTH90_TenorSax", "SYNTH90_TenorSax", "SYNTH90_TenorSax", "SYNTH90_TenorSax", "SYNTH90_TenorSax", "SYNTH90_TenorSax", "SYNTH90_TenorSax", "SYNTH90_TenorSax", "SYNTH90_TenorSax"],
+  SYNTH90_SawWave: ["SYNTH90_SawWave", "SYNTH90_SawWave", "SYNTH90_SawWave", "SYNTH90_SawWave", "SYNTH90_SawWave", "SYNTH90_SawWave", "SYNTH90_SawWave", "SYNTH90_SawWave", "SYNTH90_SawWave"],
   Habladora: ["Talker", "Faladora", "Bavarde", "Hizlaria", "\u0411\u043E\u043B\u0442\u0443\u0448\u043A\u0430", "\u304A\u3057\u3083\u3079\u308A", "\uC218\uB2E4\uC7C1\uC774", "\u8BDD\u5323\u5B50", "\u0E0A\u0E48\u0E32\u0E07\u0E1E\u0E39\u0E14"],
   "Saxo digital": ["Digital sax", "Sax digital", "Saxo num\xE9rique", "Saxo digitala", "\u0426\u0438\u0444\u0440\u043E\u0432\u043E\u0439 \u0441\u0430\u043A\u0441\u043E\u0444\u043E\u043D", "\u30C7\u30B8\u30BF\u30EB\u30B5\u30C3\u30AF\u30B9", "\uB514\uC9C0\uD138 \uC0C9\uC18C\uD3F0", "\u6570\u5B57\u8428\u514B\u65AF", "\u0E41\u0E0B\u0E01\u0E42\u0E0B\u0E42\u0E1F\u0E19\u0E14\u0E34\u0E08\u0E34\u0E17\u0E31\u0E25"],
   "Mono ancho": ["Wide mono", "Mono largo", "Mono large", "Mono zabala", "\u0428\u0438\u0440\u043E\u043A\u043E\u0435 \u043C\u043E\u043D\u043E", "\u30EF\u30A4\u30C9\u30E2\u30CE", "\uC640\uC774\uB4DC \uBAA8\uB178", "\u5BBD\u9614\u5355\u97F3", "\u0E42\u0E21\u0E42\u0E19\u0E01\u0E27\u0E49\u0E32\u0E07"],
@@ -6380,7 +6382,11 @@ function crearCaratula(nodo) {
     // (un bulto en el 5.º armónico, como una nariz: lo que hace sonar a caña)
     ["Saxo", (k) => [0.3, 0.25, 0.1, 0.4, 1, 0.3, 0.1, 0.1, 0.1, 0.2, 0.1, 0.1, 0.08, 0.08, 0.06, 0.06][k - 1] || 0],
     // (2026-12-30) las SYNTH90_: ondas de los sintetizadores de los noventa; con 64 armónicos van enteras
-    ["SYNTH90_Digital1", (k) => DIGITAL1[k - 1] || 0]
+    // (JP eligió los nombres, los de las ondas del M1; la del saxo es el ciclo de la zona grave, y la sierra
+    // del M1 es exacta: igual a «Sierra»)
+    ["SYNTH90_Digital1", (k) => DIGITAL1[k - 1] || 0],
+    ["SYNTH90_TenorSax", (k) => SAXO90.grave[k - 1] || 0],
+    ["SYNTH90_SawWave", (k) => 1 / k]
   ];
   const armDe = (c) => {
     const A = N.armonicosDeOsc(c.osc);
