@@ -1,6 +1,6 @@
 # Vientos de VSCO 2 CE
 
-Las muestras de las carpetas de vientos (`flauta/`, `clarinete/`, `oboe/`, `trompeta/`, `trombon/`, `corno/`, `tuba/`, `piccolo/`, `harmon/`, `recta/`, `cornosord/`, `viejo/`), para los presets de fábrica del mismo nombre.
+Las muestras de las carpetas de vientos (`flauta/`, `clarinete/`, `oboe/`, `trompeta/`, `trombon/`, `corno/`, `tuba/`, `piccolo/`, `viejo/`), para los presets de fábrica del mismo nombre.
 
 - Origen: **VSCO 2: Community Edition**, de Versilian Studios, https://github.com/sgossner/VSCO-2-CE
 - Licencia: **CC0 1.0** (dominio público), https://creativecommons.org/publicdomain/zero/1.0/
@@ -20,9 +20,6 @@ Las muestras de las carpetas de vientos (`flauta/`, `clarinete/`, `oboe/`, `trom
   - Tuba: `sus`, capa `v2` (Re4, `v1`), de Sib1 a Re4. Sin vibrato.
   - Píccolo: `Sus`, cinco notas de Sol5 a Sol7. VSCO no trae tomas con vibrato del píccolo: lleva
     el de la flauta traversa.
-  - Trompeta con sordina harmon y con sordina recta: harmonM-sus y straightM-sus, capa `v3`, de Sib3 a
-    La5; sin tomas con vibrato: llevan el de la trompeta abierta.
-  - Corno con sordina: `mute`, capa `v2` (Re5 y Fa5, `v1`), de Sib2 a Fa5. Sin vibrato.
   - Trombón antiguo (OldTrombone): `Sustain`, capa `v3`, de Fa2 a Fa4. Vibrato: 5,05 Hz, ±9,7 cents, ±2 dB.
   Todos nombrados una octava bajo lo que suenan (se midió).
 - El piano vertical (`vertical/`): «Upright Nr1», mf, un Do y un Sol por octava de Do1 a Sol7 (estos sí

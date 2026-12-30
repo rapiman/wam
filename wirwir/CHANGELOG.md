@@ -19,8 +19,7 @@ decisión está en `DISENO.md`; lo que viene, en `ROADMAP.md`. Versión del desc
   (6 dB de pendiente del grave al agudo).
 - **Trompeta**, **Trombón**, **Corno** (VSCO 2 CE), **Saxo tenor** y **Flauta dulce** (VCSL).
 - **Tuba**, **Píccolo** (VSCO 2 CE) y **Saxello** (VCSL).
-- **Trompeta con sordina harmon**, **Trompeta con sordina recta**, **Corno con sordina** y **Trombón
-  antiguo** (VSCO 2 CE).
+- **Trombón antiguo** (VSCO 2 CE). Las trompetas con sordina y el corno con sordina se probaron y salieron.
 - **Piano vertical** (VSCO 2 CE).
 - **Ocarina**, **Ocarina pequeña**, **Flauta dulce soprano**, **tenor** y **bajo** (VCSL).
   «Flauta dulce» pasa a llamarse «Flauta dulce contralto». La armónica y el fagot se probaron y salieron.

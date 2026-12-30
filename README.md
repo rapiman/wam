@@ -130,5 +130,5 @@ Los audios de `wirwir/muestras/` no son código y tienen su propia licencia, dic
 cada carpeta: `piano/` y `piano12/` (los presets «Piano» y «Piano 12bit») vienen del Salamander Grand Piano de Alexander
 Holm, CC-BY-3.0; `marimba/`, `vibrafono/`, `xilofono/`, `glockenspiel/`, `clavecin/`, `arpa/` y `mbira/` vienen de la Versilian
 Community Sample Library, CC0, y `organo/` de VCSL, grabado por Simon Dalzell (Ivy Audio), con
-derecho a redistribuirlo (ver `vcsl/LEEME.md`). Los vientos `flauta/`, `clarinete/`, `oboe/`, `trompeta/`, `trombon/`, `corno/`, `tuba/`, `piccolo/`, `harmon/`, `recta/`, `cornosord/`, `viejo/` y el piano `vertical/` vienen de VSCO 2: Community
+derecho a redistribuirlo (ver `vcsl/LEEME.md`). Los vientos `flauta/`, `clarinete/`, `oboe/`, `trompeta/`, `trombon/`, `corno/`, `tuba/`, `piccolo/`, `viejo/` y el piano `vertical/` vienen de VSCO 2: Community
 Edition, de Versilian Studios, CC0 (ver `vsco/LEEME.md`); `saxo/`, `saxello/`, `dulce/`, `soprano/`, `tenor/`, `bajo/`, `ocarina/` y `ocachica/`, de VCSL, CC0.
