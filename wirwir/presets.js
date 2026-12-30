@@ -6,7 +6,8 @@
 //
 // Dónde quedan (2026-11-29, JP: «el preset de en este navegador no va, debería funcionar igual en la
 // pizarrita o un archivo»):
-// - de fábrica: los de abajo (hechos con osciladores);
+// - de fábrica: los de abajo (hechos con osciladores; desde el 2026-12-30 también con audios que van
+//   junto al plugin, en `muestras/`);
 // - en un archivo .json que se baja y se sube (para guardarlo aparte o pasarlo);
 // - en la caja de ritmos, si el anfitrión lo ofrece (2026-11-27, JP eligió la caja): `nodo.pz.presets()`
 //   → [{ nombre, datos }], `nodo.pz.guardarPreset({ nombre, datos })` y `nodo.pz.borrarPreset(nombre)`.
@@ -38,6 +39,22 @@ const SENO = 0;
 const ARM = (f, n = 32) => Array.from({ length: n }, (_, k) => Math.round(f(k + 1) * 1000) / 1000);
 const SIERRA = 2;
 const CUADRADA = 3;
+// Un preset de fábrica con audios (2026-12-30): `muestras` dice, por cada id, el archivo que va en
+// la carpeta `muestras/` junto al plugin; `estadoDeFabrica` lo deja como dirección relativa
+// (`muestras/…`) y el nodo la resuelve contra el lugar de donde se cargó el plugin.
+// El piano de 12 bits: una muestra cada tercera menor de La0 (21) a Do8 (108), cada una en su nota
+// y la de cada lado; los archivos se llaman como la nota (`ds` = Re#, `fs` = Fa#).
+const PIANO12 = (() => {
+  const NOMBRE = { 0: 'c', 3: 'ds', 6: 'fs', 9: 'a' };
+  const zonas = [];
+  const muestras = {};
+  for (let m = 21; m <= 108; m += 3) {
+    const n = `${NOMBRE[m % 12]}${Math.floor(m / 12) - 1}`;
+    muestras[`piano12-${n}`] = `piano12/${n}.flac`;
+    zonas.push({ baja: m === 21 ? 0 : m - 1, alta: m === 108 ? 127 : m + 1, raiz: m, capas: [{ m: `piano12-${n}`, ini: 0, loop: false }] });
+  }
+  return { inst: { zonas }, muestras };
+})();
 export const FABRICA = [
   {
     nombre: 'Bajo de sierra',
@@ -325,6 +342,13 @@ export const FABRICA = [
     capa1: { mcm: 70, mcy: 2, mct: 1.2, pi: 12, pl0: 100, pat: 0.5, pdt: 40, vat: 0.5, vdt: 180, vbp: 0, vst: 180, vsl: 0, vrt: 150 },
     general: { ruido: 35 },
   },
+  // (2026-12-30, JP: «ponele Piano 12bit»): el primero con audios, el Salamander Grand Piano
+  // en 12 bits (ver `muestras/piano12/LEEME.md`).
+  {
+    nombre: 'Piano 12bit',
+    ...PIANO12,
+    capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 350 },
+  },
 ];
 
 // El estado (como el de `getState`) de un preset de fábrica: todos los parámetros como vienen,
@@ -339,7 +363,9 @@ export function estadoDeFabrica(P, params) {
     }
   // (los parámetros de todo el instrumento, como los vaivenes: sin prefijo de capa)
   for (const [k, x] of Object.entries(P.general || {})) if (parameterValues[k]) parameterValues[k].value = x;
-  return { parameterValues, inst: JSON.parse(JSON.stringify(P.inst)), muestras: {} };
+  const muestras = {};
+  for (const [m, archivo] of Object.entries(P.muestras || {})) muestras[m] = { url: `muestras/${archivo}`, nombre: archivo.split('/').pop() };
+  return { parameterValues, inst: JSON.parse(JSON.stringify(P.inst)), muestras };
 }
 
 // El paquete que va en un archivo o en la caja.

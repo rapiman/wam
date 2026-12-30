@@ -125,3 +125,7 @@ ofrezca una versión modificada a usuarios a través de una red debe poner a su
 disposición el código fuente correspondiente (sección 13 de la licencia).
 
 Lo armado en `dist/` incluye `@webaudiomodules/sdk` (licencia MIT).
+
+Los audios de `wirwir/muestras/` no son código y tienen su propia licencia, dicha en el LEEME de
+cada carpeta: `piano12/` (el preset «Piano 12bit») viene del Salamander Grand Piano de Alexander
+Holm, CC-BY-3.0.

@@ -269,7 +269,10 @@ export class NodoWirwir extends WamNode {
     this.muestras[m] = { url, nombre: nombre || decodeURIComponent(String(url).split('/').pop() || 'audio'), estado: 'bajando' };
     this._avisar();
     try {
-      const r = await fetch(url);
+      // (2026-12-30) una dirección relativa —la de un audio de un preset de fábrica, `muestras/…`—
+      // se busca junto al plugin; en el estado queda tal cual, para que el preset siga sirviendo
+      // donde sea que esté el plugin
+      const r = await fetch(new URL(url, import.meta.url));
       if (!r.ok) throw new Error(String(r.status));
       await this._decodificar(m, await r.arrayBuffer());
     } catch (e) {

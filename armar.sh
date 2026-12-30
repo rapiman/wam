@@ -38,6 +38,12 @@ for dir in "$AQUI"/*/; do
     fi
     mkdir -p "$DESTINO/$id"
     cp "$AQUI/dist/$id/"* "$DESTINO/$id/"
+    # Los audios de los presets de fábrica (2026-12-30, Wirwir: `muestras/`) van al sitio tal cual,
+    # sin pasar por dist/.
+    if [ -d "$dir/muestras" ]; then
+      rm -rf "$DESTINO/$id/muestras"
+      cp -r "$dir/muestras" "$DESTINO/$id/muestras"
+    fi
     echo "   copiado a $DESTINO/$id"
   fi
 done

@@ -1,5 +1,6 @@
 // PRUEBA DEL CORAZÓN DE WIRWIR (Node): las zonas, la altura, el loop y sus tres partes, el golpe
 // de batería, las capas y la envolvente.   node wirwir/prueba.mjs
+import { existsSync } from 'node:fs';
 import { nucleoWirwir } from './nucleo.js';
 import { osciladorWirwir } from './oscilador.js';
 import { filtroZWirwir } from './filtroz.js';
@@ -349,6 +350,14 @@ function dB24() {
     a.ver(`preset «${P.nombre}»: trae todos los parámetros`, Object.keys(e.parameterValues).length, N.PARAMS.length, 0);
     const suyos = [1, 2, 3].flatMap((n) => Object.keys(P[`capa${n}`] || {}).map((k) => `c${n}${k}`)).concat(Object.keys(P.general || {}));
     a.ver('… y todos sus ajustes son parámetros de verdad', suyos.every((id) => id in e.parameterValues) ? 1 : 0, 1, 0);
+    if (P.muestras) {
+      // (2026-12-30) uno con audios: acá no se decodifican; cada capa nombra un audio del preset y
+      // cada audio está en `muestras/`
+      const ids = e.inst.zonas.flatMap((z) => z.capas.map((c) => c.m));
+      a.ver('… cada capa usa un audio del preset', ids.every((m) => m in e.muestras) ? 1 : 0, 1, 0);
+      a.ver('… y cada audio está en muestras/', Object.values(e.muestras).every((m) => existsSync(new URL(m.url, import.meta.url))) ? 1 : 0, 1, 0);
+      continue;
+    }
     const p = {};
     for (const [id, x] of Object.entries(e.parameterValues)) p[id] = x.value;
     const x = correr(nuevo(e.inst.zonas, []), 0.8, [[0, 'on', 57, 110]], p).L;
