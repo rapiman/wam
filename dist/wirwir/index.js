@@ -4142,9 +4142,7 @@ var TEXTOS = {
   "Sigue la muestra": ["Keep the sample", "Segue a amostra", "Garde l'\xE9chantillon", "Lagina mantendu", "\u0422\u043E\u0442 \u0436\u0435 \u0441\u044D\u043C\u043F\u043B", "\u540C\u3058\u30B5\u30F3\u30D7\u30EB", "\uAC19\uC740 \uC0D8\uD50C \uC720\uC9C0", "\u4FDD\u6301\u91C7\u6837", "\u0E43\u0E0A\u0E49\u0E41\u0E0B\u0E21\u0E40\u0E1B\u0E34\u0E25\u0E40\u0E14\u0E34\u0E21"],
   "Fundido del ligado": ["Legato crossfade", "Fus\xE3o do ligado", "Fondu du legato", "Loturaren nahasketa", "\u041A\u0440\u043E\u0441\u0441\u0444\u0435\u0439\u0434 \u043B\u0435\u0433\u0430\u0442\u043E", "\u30EC\u30AC\u30FC\u30C8\u306E\u30AF\u30ED\u30B9\u30D5\u30A7\u30FC\u30C9", "\uB808\uAC00\uD1A0 \uD06C\uB85C\uC2A4\uD398\uC774\uB4DC", "\u8FDE\u594F\u6E10\u53D8", "\u0E04\u0E23\u0E2D\u0E2A\u0E40\u0E1F\u0E14\u0E40\u0E25\u0E01\u0E32\u0E42\u0E15"],
   Fundido: ["Fade", "Fus\xE3o", "Fondu", "Nahasketa", "\u041F\u0435\u0440\u0435\u0445\u043E\u0434", "\u30D5\u30A7\u30FC\u30C9", "\uD398\uC774\uB4DC", "\u6E10\u53D8", "\u0E40\u0E1F\u0E14"],
-  Trompeta: ["Trumpet", "Trompete", "Trompette", "Tronpeta", "\u0422\u0440\u0443\u0431\u0430", "\u30C8\u30E9\u30F3\u30DA\u30C3\u30C8", "\uD2B8\uB7FC\uD3AB", "\u5C0F\u53F7", "\u0E17\u0E23\u0E31\u0E21\u0E40\u0E1B\u0E47\u0E15"],
   "Tromb\xF3n": ["Trombone", "Trombone", "Trombone", "Tronboia", "\u0422\u0440\u043E\u043C\u0431\u043E\u043D", "\u30C8\u30ED\u30F3\u30DC\u30FC\u30F3", "\uD2B8\uB86C\uBCF8", "\u957F\u53F7", "\u0E17\u0E23\u0E2D\u0E21\u0E42\u0E1A\u0E19"],
-  Corno: ["French horn", "Trompa", "Cor", "Tronpa", "\u0412\u0430\u043B\u0442\u043E\u0440\u043D\u0430", "\u30DB\u30EB\u30F3", "\uD638\uB978", "\u5706\u53F7", "\u0E40\u0E1F\u0E23\u0E19\u0E0A\u0E4C\u0E2E\u0E2D\u0E23\u0E4C\u0E19"],
   "Saxo tenor": ["Tenor sax", "Sax tenor", "Saxo t\xE9nor", "Saxo tenorra", "\u0422\u0435\u043D\u043E\u0440-\u0441\u0430\u043A\u0441\u043E\u0444\u043E\u043D", "\u30C6\u30CA\u30FC\u30B5\u30C3\u30AF\u30B9", "\uD14C\uB108 \uC0C9\uC18C\uD3F0", "\u6B21\u4E2D\u97F3\u8428\u514B\u65AF", "\u0E40\u0E17\u0E40\u0E19\u0E2D\u0E23\u0E4C\u0E41\u0E0B\u0E01\u0E42\u0E0B\u0E42\u0E1F\u0E19"],
   "Flauta dulce contralto": ["Alto recorder", "Flauta doce contralto", "Fl\xFBte \xE0 bec alto", "Txirula altua", "\u0410\u043B\u044C\u0442\u043E\u0432\u0430\u044F \u0431\u043B\u043E\u043A\u0444\u043B\u0435\u0439\u0442\u0430", "\u30A2\u30EB\u30C8\u30EA\u30B3\u30FC\u30C0\u30FC", "\uC54C\uD1A0 \uB9AC\uCF54\uB354", "\u4E2D\u97F3\u7AD6\u7B1B", "\u0E2D\u0E31\u0E25\u0E42\u0E15\u0E23\u0E35\u0E04\u0E2D\u0E23\u0E4C\u0E40\u0E14\u0E2D\u0E23\u0E4C"],
   "Flauta dulce soprano": ["Soprano recorder", "Flauta doce soprano", "Fl\xFBte \xE0 bec soprano", "Txirula sopranoa", "\u0421\u043E\u043F\u0440\u0430\u043D\u043E\u0432\u0430\u044F \u0431\u043B\u043E\u043A\u0444\u043B\u0435\u0439\u0442\u0430", "\u30BD\u30D7\u30E9\u30CE\u30EA\u30B3\u30FC\u30C0\u30FC", "\uC18C\uD504\uB77C\uB178 \uB9AC\uCF54\uB354", "\u9AD8\u97F3\u7AD6\u7B1B", "\u0E42\u0E0B\u0E1B\u0E23\u0E32\u0E42\u0E19\u0E23\u0E35\u0E04\u0E2D\u0E23\u0E4C\u0E40\u0E14\u0E2D\u0E23\u0E4C"],
@@ -4152,7 +4150,6 @@ var TEXTOS = {
   "Flauta dulce bajo": ["Bass recorder", "Flauta doce baixo", "Fl\xFBte \xE0 bec basse", "Txirula baxua", "\u0411\u0430\u0441\u043E\u0432\u0430\u044F \u0431\u043B\u043E\u043A\u0444\u043B\u0435\u0439\u0442\u0430", "\u30D0\u30B9\u30EA\u30B3\u30FC\u30C0\u30FC", "\uBCA0\uC774\uC2A4 \uB9AC\uCF54\uB354", "\u4F4E\u97F3\u7AD6\u7B1B", "\u0E40\u0E1A\u0E2A\u0E23\u0E35\u0E04\u0E2D\u0E23\u0E4C\u0E40\u0E14\u0E2D\u0E23\u0E4C"],
   Ocarina: ["Ocarina", "Ocarina", "Ocarina", "Okarina", "\u041E\u043A\u0430\u0440\u0438\u043D\u0430", "\u30AA\u30AB\u30EA\u30CA", "\uC624\uCE74\uB9AC\uB098", "\u9676\u7B1B", "\u0E42\u0E2D\u0E04\u0E32\u0E23\u0E34\u0E19\u0E32"],
   "Ocarina peque\xF1a": ["Small ocarina", "Ocarina pequena", "Petite ocarina", "Okarina txikia", "\u041C\u0430\u043B\u0435\u043D\u044C\u043A\u0430\u044F \u043E\u043A\u0430\u0440\u0438\u043D\u0430", "\u5C0F\u3055\u306A\u30AA\u30AB\u30EA\u30CA", "\uC791\uC740 \uC624\uCE74\uB9AC\uB098", "\u5C0F\u9676\u7B1B", "\u0E42\u0E2D\u0E04\u0E32\u0E23\u0E34\u0E19\u0E32\u0E40\u0E25\u0E47\u0E01"],
-  "Tromb\xF3n antiguo": ["Old trombone", "Trombone antigo", "Trombone ancien", "Tronboi zaharra", "\u0421\u0442\u0430\u0440\u0438\u043D\u043D\u044B\u0439 \u0442\u0440\u043E\u043C\u0431\u043E\u043D", "\u30AA\u30FC\u30EB\u30C9\u30FB\u30C8\u30ED\u30F3\u30DC\u30FC\u30F3", "\uC62C\uB4DC \uD2B8\uB86C\uBCF8", "\u8001\u5F0F\u957F\u53F7", "\u0E17\u0E23\u0E2D\u0E21\u0E42\u0E1A\u0E19\u0E42\u0E1A\u0E23\u0E32\u0E13"],
   "Piano vertical": ["Upright piano", "Piano vertical", "Piano droit", "Piano bertikala", "\u041F\u0438\u0430\u043D\u0438\u043D\u043E", "\u30A2\u30C3\u30D7\u30E9\u30A4\u30C8\u30D4\u30A2\u30CE", "\uC5C5\uB77C\uC774\uD2B8 \uD53C\uC544\uB178", "\u7ACB\u5F0F\u94A2\u7434", "\u0E2D\u0E31\u0E1B\u0E44\u0E23\u0E15\u0E4C\u0E40\u0E1B\u0E35\u0E22\u0E42\u0E19"],
   Tuba: ["Tuba", "Tuba", "Tuba", "Tuba", "\u0422\u0443\u0431\u0430", "\u30C1\u30E5\u30FC\u30D0", "\uD29C\uBC14", "\u5927\u53F7", "\u0E17\u0E39\u0E1A\u0E32"],
   "P\xEDccolo": ["Piccolo", "Flautim", "Piccolo", "Pikoloa", "\u0424\u043B\u0435\u0439\u0442\u0430-\u043F\u0438\u043A\u043A\u043E\u043B\u043E", "\u30D4\u30C3\u30B3\u30ED", "\uD53C\uCF5C\uB85C", "\u77ED\u7B1B", "\u0E1E\u0E34\u0E04\u0E42\u0E04\u0E42\u0E25"],
@@ -5081,18 +5078,6 @@ var OBOE = VCSL("oboe", [
   [86, "d6", 0, 1.5409, 8.6987, 9.3187],
   [89, "f6", 0, 1.5498, 9.13, 9.76]
 ]);
-var TROMPETA = VCSL("trompeta", [
-  [53, "f3", 0, 1.4657, 4.4305, 5.5505],
-  [57, "a3", 0, 1.5472, 4.8948, 5.8848],
-  [60, "c4", 0, 1.5069, 5.9472, 6.9872],
-  [63, "ds4", 0, 1.5485, 8.05, 9.38],
-  [67, "g4", 0, 1.4978, 8.05, 9.28],
-  [70, "as4", 0, 1.5037, 8.3688, 9.4488],
-  [74, "d5", 0, 1.5488, 6.76, 8.04],
-  [77, "f5", 0, 1.5112, 5.7854, 7.1654],
-  [81, "a5", 0, 1.4503, 8.5112, 9.7912],
-  [84, "c6", 0, 1.4762, 6.3373, 7.5573]
-]);
 var TROMBON = VCSL("trombon", [
   [34, "as1", 0, 1.4976, 3.0765, 4.1265],
   [37, "cs2", 0, 1.5462, 3.6675, 4.2575],
@@ -5104,18 +5089,6 @@ var TROMBON = VCSL("trombon", [
   [60, "c4", 0, 1.5488, 8.0159, 8.4359],
   [63, "ds4", 0, 1.4598, 11.8384, 13.0284],
   [65, "f4", 0, 1.5469, 10.0974, 11.0974]
-]);
-var CORNO = VCSL("corno", [
-  [36, "c2", 0, 1.469, 3.6515, 4.5615],
-  [39, "ds2", 0, 1.5107, 4.7969, 5.4869],
-  [43, "g2", 0, 1.4555, 6.3896, 7.2996],
-  [46, "as2", 0, 1.4937, 14.74, 15.53],
-  [50, "d3", 0, 1.4513, 13.4325, 14.6025],
-  [53, "f3", 0, 1.5494, 13.5195, 14.4695],
-  [57, "a3", 0, 1.4524, 13.2975, 14.3375],
-  [60, "c4", 0, 1.5497, 11.3386, 12.4786],
-  [74, "d5", 0, 1.451, 7.1714, 8.0614],
-  [77, "f5", 0, 1.5496, 7.4333, 8.1933]
 ]);
 var SAXO = VCSL("saxo", [
   [46, "as2", 0, 1.4646, 7.36, 7.91],
@@ -5218,16 +5191,6 @@ var BAJO = VCSL("bajo", [
   [66, "fs4", 0, 1.4522, 6.8277, 7.4077],
   [70, "as4", 0, 1.4504, 6.309, 6.739],
   [74, "d5", 0, 1.5472, 5.2541, 5.5541]
-]);
-var VIEJO = VCSL("viejo", [
-  [41, "f2", 0, 1.4593, 6.98, 7.29],
-  [45, "a2", 0, 1.5484, 7.7554, 8.2754],
-  [48, "c3", 0, 1.4552, 9.964, 10.464],
-  [51, "ds3", 0, 1.5388, 8.1281, 8.5281],
-  [55, "g3", 0, 1.5469, 9.8126, 10.9926],
-  [58, "as3", 0, 1.5231, 8.6496, 9.2296],
-  [62, "d4", 0, 1.4654, 8.9601, 9.2601],
-  [65, "f4", 0, 1.5421, 10.1641, 10.4541]
 ]);
 var VERTICAL = VCSL("vertical", [[24, "c1", -6], [31, "g1", -11], [36, "c2", -6], [43, "g2", 3], [48, "c3", 5], [55, "g3", 6], [60, "c4", 1], [67, "g4", 9], [72, "c5", -2], [79, "g5", 2], [84, "c6", 4], [91, "g6", 2], [96, "c7", 12], [103, "g7", -6]]);
 var MBIRA = VCSL("mbira", [[58, "as3", 54], [61, "cs4", -43], [63, "ds4", 42], [65, "f4", 54], [67, "g4", 11], [75, "ds5", 10], [77, "f5", 50], [83, "b5", -44], [90, "fs6", -24], [92, "gs6", 8]]);
@@ -5809,9 +5772,7 @@ var FABRICA = [
   { nombre: "Flauta traversa", ...FLAUTA, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { mono: 2, porta: 40, liga: 1, vol: -2.5, l1f: 0, l1v: 5.15, l1p: 8, l1d: 0, l1e: 300, l1s: 150, l1t: 5e3, l2f: 0, l2v: 5.15, l2p: 37, l2d: 1, l2e: 300, l2s: 150, l2t: 5e3 } },
   { nombre: "Clarinete", ...CLARINETE, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { mono: 2, porta: 40, liga: 1, vol: -1.5 } },
   { nombre: "Oboe", ...OBOE, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { mono: 2, porta: 40, liga: 1, vol: -2, l1f: 0, l1v: 4.7, l1p: 7, l1d: 0, l1e: 300, l1s: 150, l1t: 5e3, l2f: 0, l2v: 4.7, l2p: 37, l2d: 1, l2e: 300, l2s: 150, l2t: 5e3 } },
-  { nombre: "Trompeta", ...TROMPETA, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { mono: 2, porta: 40, liga: 1, vol: -1, l1f: 0, l1v: 5.7, l1p: 11, l1d: 0, l1e: 300, l1s: 150, l1t: 5e3, l2f: 0, l2v: 5.7, l2p: 44, l2d: 1, l2e: 300, l2s: 150, l2t: 5e3 } },
   { nombre: "Tromb\xF3n", ...TROMBON, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { mono: 2, porta: 40, liga: 1, vol: 1, l1f: 0, l1v: 4.75, l1p: 9, l1d: 0, l1e: 300, l1s: 150, l1t: 5e3, l2f: 0, l2v: 4.75, l2p: 32, l2d: 1, l2e: 300, l2s: 150, l2t: 5e3 } },
-  { nombre: "Corno", ...CORNO, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { mono: 2, porta: 40, liga: 1, vol: -2.5 } },
   { nombre: "Saxo tenor", ...SAXO, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { mono: 2, porta: 40, liga: 1, vol: 0, l1f: 0, l1v: 4.9, l1p: 10, l1d: 0, l1e: 300, l1s: 150, l1t: 5e3, l2f: 0, l2v: 4.9, l2p: 27, l2d: 1, l2e: 300, l2s: 150, l2t: 5e3 } },
   { nombre: "Flauta dulce contralto", ...DULCE, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { mono: 2, porta: 40, liga: 1, vol: -4.5, l1f: 0, l1v: 5.15, l1p: 7, l1d: 0, l1e: 300, l1s: 150, l1t: 5e3, l2f: 0, l2v: 5.15, l2p: 42, l2d: 1, l2e: 300, l2s: 150, l2t: 5e3 } },
   { nombre: "Tuba", ...TUBA, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { mono: 2, porta: 40, liga: 1, vol: -2.5 } },
@@ -5822,7 +5783,6 @@ var FABRICA = [
   { nombre: "Flauta dulce soprano", ...SOPRANO, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { mono: 2, porta: 40, liga: 1, vol: 2.5, l1f: 0, l1v: 5.15, l1p: 7, l1d: 0, l1e: 300, l1s: 150, l1t: 5e3, l2f: 0, l2v: 5.15, l2p: 42, l2d: 1, l2e: 300, l2s: 150, l2t: 5e3 } },
   { nombre: "Flauta dulce tenor", ...TENOR, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { mono: 2, porta: 40, liga: 1, ligaT: 10, vol: -2.5, l1f: 0, l1v: 5.6, l1p: 8, l1d: 0, l1e: 300, l1s: 150, l1t: 5e3, l2f: 0, l2v: 5.6, l2p: 45, l2d: 1, l2e: 300, l2s: 150, l2t: 5e3 } },
   { nombre: "Flauta dulce bajo", ...BAJO, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { mono: 2, porta: 40, liga: 1, vol: -4.5, l1f: 0, l1v: 5.45, l1p: 11, l1d: 0, l1e: 300, l1s: 150, l1t: 5e3, l2f: 0, l2v: 5.45, l2p: 45, l2d: 1, l2e: 300, l2s: 150, l2t: 5e3 } },
-  { nombre: "Tromb\xF3n antiguo", ...VIEJO, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { mono: 2, porta: 40, liga: 1, vol: 1, l1f: 0, l1v: 5.05, l1p: 9, l1d: 0, l1e: 300, l1s: 150, l1t: 5e3, l2f: 0, l2v: 5.05, l2p: 36, l2d: 1, l2e: 300, l2s: 150, l2t: 5e3 } },
   { nombre: "Piano vertical", ...VERTICAL, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 350 }, general: { vol: -3.5 } },
   { nombre: "Mbira", ...MBIRA, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 400 }, general: { vol: -2 } },
   // (2026-12-30, JP: «si es eléctrico, ¿no se puede simular desde la onda?») el piano FM del TX81Z,
