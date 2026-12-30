@@ -34,7 +34,6 @@ Las muestras de las carpetas `marimba/`, `vibrafono/`, `xilofono/`, `glockenspie
   Do7, sin tomas con vibrato: lleva el de la contralto), tenor (`tenor/`, Do4–Do6; vibrato 5,6 Hz, ±7,9
   cents, ±2,6 dB) y bajo (`bajo/`, Fa#3–Re5; 5,45 Hz, ±15,1 cents, ±2,6 dB); la ocarina (`ocarina/`,
   La4–Do#6 sin el La5; 4,75 Hz, ±13,9 cents, ±2 dB) y la pequeña (`ocachica/`, La#5–Si6 sin el Mi6, con
-  el vibrato de la otra); la armónica Hohner Special 20 en Do (`armonica/`, Do4–Do7; vibrato de mano,
-  5,05 Hz, ±1,8 cents, ±2,6 dB). En la ocarina la altura se mueve a lo largo de la toma: el loop se
+  el vibrato de la otra). En la ocarina la altura se mueve a lo largo de la toma: el loop se
   busca en todo el sostenido. Las tomas sostenidas ya traen su final; los releases aparte de VCSL no
   se usaron.

@@ -301,19 +301,6 @@ const OCACHICA = VCSL('ocachica', [
   [93, 'a6', 0, 11.2459, 17.2178, 17.2778],
   [95, 'b6', 0, 13.4896, 17.8779, 17.9379]
 ]);
-// La armónica Hohner Special 20 en Do (VCSL, CC0): Sustains/Normal, de Do4 a Do7. Su vibrato es de la mano
-// (casi todo volumen), medido en sus 10 tomas con vibrato: 5,05 Hz, ±1,8 cents (4 %), ±2,6 dB (45 %).
-const ARMONICA = VCSL('armonica', [
-  [60, 'c4', 0, 1.4501, 4.49, 4.81],
-  [64, 'e4', 0, 1.4542, 4.3, 4.64],
-  [72, 'c5', 0, 1.4508, 4.6734, 5.0334],
-  [76, 'e5', 0, 1.5488, 5.25, 5.63],
-  [79, 'g5', 0, 1.53, 4.06, 4.38],
-  [84, 'c6', 0, 1.4751, 4.35, 4.66],
-  [88, 'e6', 0, 1.5405, 3.5998, 3.9498],
-  [91, 'g6', 0, 1.4518, 4.21, 4.58],
-  [96, 'c7', 0, 1.4871, 3.07, 4.21]
-]);
 // La flauta dulce soprano barroca (VCSL, CC0): Sustain, de Do5 a Do7. No trae tomas con vibrato: lleva el
 // de la contralto.
 const SOPRANO = VCSL('soprano', [
@@ -682,7 +669,6 @@ export const FABRICA = [
   { nombre: 'Saxello', ...SAXELLO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -5, l1f: 0, l1v: 5.25, l1p: 11, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.25, l2p: 19, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Ocarina', ...OCARINA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -5, l1f: 0, l1v: 4.75, l1p: 11, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 4.75, l2p: 38, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Ocarina pequeña', ...OCACHICA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -6.5, l1f: 0, l1v: 4.75, l1p: 11, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 4.75, l2p: 38, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
-  { nombre: 'Armónica', ...ARMONICA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -2, l1f: 0, l1v: 5.05, l1p: 4, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.05, l2p: 45, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Flauta dulce soprano', ...SOPRANO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: 2.5, l1f: 0, l1v: 5.15, l1p: 7, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.15, l2p: 42, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Flauta dulce tenor', ...TENOR, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -2.5, l1f: 0, l1v: 5.6, l1p: 8, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.6, l2p: 45, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Flauta dulce bajo', ...BAJO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -4.5, l1f: 0, l1v: 5.45, l1p: 11, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.45, l2p: 45, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },

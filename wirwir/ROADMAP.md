@@ -79,8 +79,8 @@ muestras de 48 kHz, todas con raíz Do4, sin loops ni tramos de teclado. Lo medi
 
 Hechos de los vientos: Flauta traversa, Clarinete, Oboe, Trompeta, Trombón, Corno, Saxo tenor,
 Flauta dulce; una nota a la vez, ligado que funde entre muestras, nivel igualado. Y Tuba, Píccolo,
-Saxello, Ocarina, Ocarina pequeña, Armónica, Flauta dulce soprano, tenor y bajo, Fagot: todos los
-vientos de VCSL y VSCO 2 CE (quedan otras armónicas, la Super 64 y la Special 20 en Fa, si se piden).
+Saxello, Ocarina, Ocarina pequeña, Flauta dulce soprano, tenor y bajo, Fagot: todos los
+vientos de VCSL y VSCO 2 CE (las armónicas no: JP, «no funciona bien»).
 
 ## Después
 
