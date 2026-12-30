@@ -49,6 +49,31 @@ el **release real de la muestra** (`lFin…fin`, suena al soltar; el diseño de 
 Cada instrumento: prueba en WAV → JP aprueba → preset de fábrica con volumen igualado, LEEME de
 la fuente, README (créditos), DISENO, CHANGELOG, traducciones → commit y push.
 
+## En paralelo: sonidos del Korg X5DR (pedido 2026-12-30)
+
+JP: «quiero que repliquemos algunos sampler del korg, pero hacerlo en nuestro esquema». No cambia el
+orden de «Ahora».
+
+El soundfont que pasó JP («Korg X5DR PCM», de Owen Deane, sin terminar) es solo **referencia para
+medir y comparar**: sus muestras no entran al repositorio (regla de la ROM). Trae cinco sonidos en 12
+muestras de 48 kHz, todas con raíz Do4, sin loops ni tramos de teclado. Lo medido (sin oírlo):
+
+| Sonido | Qué se midió | Camino propuesto |
+|---|---|---|
+| Music Box | 4 muestras, Do4 a Do7. Casi un seno: el 2.º armónico a unos −30 dB; en las tres más graves, un parcial breve a 9,3 veces, a unos −35 dB | osciladores |
+| Harp | Do4. Parciales a 1, 4 y 9,5 veces (0, −18 y −28 dB): proporción de lámina de marimba, no de cuerda. Las dos orejas, iguales | osciladores |
+| High Harp | Los mismos parciales, una octava arriba | la misma receta de Harp, si al oído calza |
+| Snow | Ruido de 0,2 s, con zonas fuertes en 2,2–2,7 kHz y 7,7 kHz | ruido con filtro de banda |
+| Drum | Un solo golpe metálico de 7 s, no una batería: 538, 1311, 2393, 2908, 3500 y 5507 Hz | el más difícil: FM o anillo entre capas, o una muestra CC0 |
+
+- Las caídas no sirven tal cual: Harp y High Harp se cortan entre 1 y 2 s, como si se hubiera soltado
+  la tecla al grabar.
+- Orden propuesto: Music Box, Harp y High Harp, Snow, Drum. Uno por vez, con la referencia y la
+  réplica en WAV separados.
+- Precaución: la mbira con osciladores se descartó por parecer «un vibráfono FM». Si pasa lo mismo,
+  se busca una muestra CC0 del instrumento en vez de insistir.
+- POR DECIDIR (JP): osciladores o muestras CC0; cuáles de los cinco; los nombres (ya hay un «Arpa»).
+
 ## Después
 
 - **Piano eléctrico** de Greg Sullivan (CC-BY).
