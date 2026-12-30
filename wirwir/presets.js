@@ -276,6 +276,92 @@ const SAXELLO = VCSL('saxello', [
   [82, 'as5', 0, 1.5309, 4.8, 5.36],
   [88, 'e6', 0, 1.5499, 4.8739, 5.6039]
 ]);
+// La ocarina (VCSL, CC0): Sustains/Sus, de La4 a Do#6 (nombrada una octava abajo; el La5 queda fuera: su
+// loop no empalma). La altura se le mueve a lo largo de la toma: el loop se busca en todo el sostenido.
+// Vibrato medido en sus 10 tomas con vibrato: 4,75 Hz, ±13,9 cents (11 %), ±2 dB (38 %).
+const OCARINA = VCSL('ocarina', [
+  [69, 'a4', 0, 2.2308, 5.92, 6.53],
+  [71, 'b4', 0, 1.4887, 5.14, 5.73],
+  [73, 'cs5', 0, 1.5086, 5.87, 6.53],
+  [74, 'd5', 0, 1.6458, 5.54, 6.31],
+  [76, 'e5', 0, 1.5488, 5.6183, 6.4683],
+  [78, 'fs5', 0, 1.459, 5.8196, 6.5196],
+  [80, 'gs5', 0, 4.6227, 6.0363, 6.8863],
+  [82, 'as5', 0, 4.8431, 6.03, 6.88],
+  [84, 'c6', 0, 4.4908, 5.61, 6.26],
+  [85, 'cs6', 0, 4.1389, 4.8293, 5.7193]
+]);
+// La ocarina pequeña (VCSL, CC0): Sustain, de La#5 a Si6 (sin el Mi6: no empalma). Lleva el vibrato de la
+// ocarina (no trae tomas con vibrato).
+const OCACHICA = VCSL('ocachica', [
+  [82, 'as5', 0, 1.5498, 10.9481, 11.0481],
+  [84, 'c6', 0, 8.6307, 10.3997, 10.5097],
+  [86, 'd6', 0, 1.5417, 12.5466, 12.6166],
+  [91, 'g6', 0, 1.4501, 18.5744, 18.6444],
+  [93, 'a6', 0, 11.2459, 17.2178, 17.2778],
+  [95, 'b6', 0, 13.4896, 17.8779, 17.9379]
+]);
+// La armónica Hohner Special 20 en Do (VCSL, CC0): Sustains/Normal, de Do4 a Do7. Su vibrato es de la mano
+// (casi todo volumen), medido en sus 10 tomas con vibrato: 5,05 Hz, ±1,8 cents (4 %), ±2,6 dB (45 %).
+const ARMONICA = VCSL('armonica', [
+  [60, 'c4', 0, 1.4501, 4.49, 4.81],
+  [64, 'e4', 0, 1.4542, 4.3, 4.64],
+  [72, 'c5', 0, 1.4508, 4.6734, 5.0334],
+  [76, 'e5', 0, 1.5488, 5.25, 5.63],
+  [79, 'g5', 0, 1.53, 4.06, 4.38],
+  [84, 'c6', 0, 1.4751, 4.35, 4.66],
+  [88, 'e6', 0, 1.5405, 3.5998, 3.9498],
+  [91, 'g6', 0, 1.4518, 4.21, 4.58],
+  [96, 'c7', 0, 1.4871, 3.07, 4.21]
+]);
+// La flauta dulce soprano barroca (VCSL, CC0): Sustain, de Do5 a Do7. No trae tomas con vibrato: lleva el
+// de la contralto.
+const SOPRANO = VCSL('soprano', [
+  [72, 'c5', 0, 1.4508, 10.0322, 10.3322],
+  [76, 'e5', 0, 1.5491, 13.1481, 13.5181],
+  [80, 'gs5', 0, 1.5495, 8.6294, 8.9494],
+  [84, 'c6', 0, 1.489, 10.1828, 10.5528],
+  [88, 'e6', 0, 3.4054, 13.9708, 14.2808],
+  [91, 'g6', 0, 1.4733, 12.0652, 12.8352],
+  [94, 'as6', 0, 9.1745, 10.396, 10.706],
+  [96, 'c7', 0, 5.8035, 9.7978, 10.2578]
+]);
+// La flauta dulce tenor barroca (VCSL, CC0): Sustain, de Do4 a Do6. Vibrato medido en sus 14 tomas:
+// 5,6 Hz, ±7,9 cents (8 %), ±2,6 dB (45 %).
+const TENOR = VCSL('tenor', [
+  [60, 'c4', 0, 1.5468, 7.0884, 7.3984],
+  [64, 'e4', 0, 1.5489, 8.8078, 9.1378],
+  [68, 'gs4', 0, 1.5492, 7.4351, 7.6451],
+  [72, 'c5', 0, 1.5388, 7.6648, 7.8548],
+  [76, 'e5', 0, 1.4505, 7.7311, 8.1511],
+  [80, 'gs5', 0, 1.4613, 7.6554, 8.0554],
+  [84, 'c6', 0, 1.5499, 6.0628, 6.4328]
+]);
+// La flauta dulce bajo barroca (VCSL, CC0): Sustain, de Fa#3 a Re5. Vibrato medido en sus 14 tomas:
+// 5,45 Hz, ±15,1 cents (11 %), ±2,6 dB (45 %).
+const BAJO = VCSL('bajo', [
+  [54, 'fs3', 0, 1.5292, 4.0083, 4.3183],
+  [58, 'as3', 0, 1.4512, 5.3881, 5.6581],
+  [62, 'd4', 0, 1.4718, 7.7025, 8.1025],
+  [66, 'fs4', 0, 1.4522, 6.8277, 7.4077],
+  [70, 'as4', 0, 1.4504, 6.309, 6.739],
+  [74, 'd5', 0, 1.5472, 5.2541, 5.5541]
+]);
+// El fagot (VSCO 2 CE): sus, capa v2, de Sib1 a Re#5. Vibrato medido en sus 21 tomas con vibrato: 5,6 Hz,
+// ±4,6 cents (6 %), ±1 dB (20 %).
+const FAGOT = VCSL('fagot', [
+  [34, 'as1', 0, 1.4546, 6.3802, 7.2002],
+  [37, 'cs2', 0, 1.5264, 5.2498, 5.8698],
+  [41, 'f2', 0, 1.5393, 7.2661, 7.7261],
+  [45, 'a2', 0, 1.544, 6.2531, 6.7031],
+  [48, 'c3', 0, 1.4527, 5.4736, 5.9736],
+  [55, 'g3', 0, 1.4513, 6.2763, 7.0363],
+  [60, 'c4', 0, 1.4568, 7.0829, 7.7129],
+  [63, 'ds4', 0, 1.5442, 5.4668, 6.0768],
+  [68, 'gs4', 0, 1.5007, 6.2609, 7.0509],
+  [72, 'c5', 0, 1.4502, 8.998, 9.618],
+  [75, 'ds5', 0, 1.5445, 6.5788, 7.2888]
+]);
 const MBIRA = VCSL('mbira', [[58, 'as3', 54], [61, 'cs4', -43], [63, 'ds4', 42], [65, 'f4', 54], [67, 'g4', 11], [75, 'ds5', 10], [77, 'f5', 50], [83, 'b5', -44], [90, 'fs6', -24], [92, 'gs6', 8]]);
 export const FABRICA = [
   {
@@ -590,10 +676,17 @@ export const FABRICA = [
   { nombre: 'Trombón', ...TROMBON, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: 1, l1f: 0, l1v: 4.75, l1p: 9, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 4.75, l2p: 32, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Corno', ...CORNO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -2.5 } },
   { nombre: 'Saxo tenor', ...SAXO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: 0, l1f: 0, l1v: 4.9, l1p: 10, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 4.9, l2p: 27, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
-  { nombre: 'Flauta dulce', ...DULCE, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -4.5, l1f: 0, l1v: 5.15, l1p: 7, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.15, l2p: 42, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
+  { nombre: 'Flauta dulce contralto', ...DULCE, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -4.5, l1f: 0, l1v: 5.15, l1p: 7, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.15, l2p: 42, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Tuba', ...TUBA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -2.5 } },
   { nombre: 'Píccolo', ...PICCOLO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -3.5, l1f: 0, l1v: 5.15, l1p: 8, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.15, l2p: 37, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Saxello', ...SAXELLO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -5, l1f: 0, l1v: 5.25, l1p: 11, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.25, l2p: 19, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
+  { nombre: 'Ocarina', ...OCARINA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -5, l1f: 0, l1v: 4.75, l1p: 11, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 4.75, l2p: 38, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
+  { nombre: 'Ocarina pequeña', ...OCACHICA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -6.5, l1f: 0, l1v: 4.75, l1p: 11, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 4.75, l2p: 38, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
+  { nombre: 'Armónica', ...ARMONICA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -2, l1f: 0, l1v: 5.05, l1p: 4, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.05, l2p: 45, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
+  { nombre: 'Flauta dulce soprano', ...SOPRANO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: 2.5, l1f: 0, l1v: 5.15, l1p: 7, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.15, l2p: 42, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
+  { nombre: 'Flauta dulce tenor', ...TENOR, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -2.5, l1f: 0, l1v: 5.6, l1p: 8, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.6, l2p: 45, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
+  { nombre: 'Flauta dulce bajo', ...BAJO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -4.5, l1f: 0, l1v: 5.45, l1p: 11, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.45, l2p: 45, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
+  { nombre: 'Fagot', ...FAGOT, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -4, l1f: 0, l1v: 5.6, l1p: 6, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.6, l2p: 20, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Mbira', ...MBIRA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 400 }, general: { vol: -2 } },
   // (2026-12-30, JP: «si es eléctrico, ¿no se puede simular desde la onda?») el piano FM del TX81Z,
   // hecho con osciladores, medido contra las muestras del TX81Z de VCSL (JP eligió este y no las

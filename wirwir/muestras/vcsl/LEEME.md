@@ -30,3 +30,11 @@ Las muestras de las carpetas `marimba/`, `vibrafono/`, `xilofono/`, `glockenspie
   vibrato 4,9 Hz, ±10,9 cents, ±1,4 dB. Flauta dulce contralto barroca (Sustain), de Fa4 a Mi6;
   vibrato 5,15 Hz, ±6,6 cents, ±2,4 dB. VCSL los nombra una octava bajo lo que suenan (se midió). Saxello (Non-Vibrato, vl2), de Sib3 a
   Mi6; vibrato 5,25 Hz, ±13,9 cents, ±0,9 dB.
+- Más vientos de VCSL (2026-12-30), armados igual: flautas dulces barrocas soprano (`soprano/`, de Do5 a
+  Do7, sin tomas con vibrato: lleva el de la contralto), tenor (`tenor/`, Do4–Do6; vibrato 5,6 Hz, ±7,9
+  cents, ±2,6 dB) y bajo (`bajo/`, Fa#3–Re5; 5,45 Hz, ±15,1 cents, ±2,6 dB); la ocarina (`ocarina/`,
+  La4–Do#6 sin el La5; 4,75 Hz, ±13,9 cents, ±2 dB) y la pequeña (`ocachica/`, La#5–Si6 sin el Mi6, con
+  el vibrato de la otra); la armónica Hohner Special 20 en Do (`armonica/`, Do4–Do7; vibrato de mano,
+  5,05 Hz, ±1,8 cents, ±2,6 dB). En la ocarina la altura se mueve a lo largo de la toma: el loop se
+  busca en todo el sostenido. Las tomas sostenidas ya traen su final; los releases aparte de VCSL no
+  se usaron.
