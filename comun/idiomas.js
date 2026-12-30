@@ -393,6 +393,7 @@ const TEXTOS = {
   'Trompeta con sordina recta': ['Straight-muted trumpet', 'Trompete com surdina reta', 'Trompette avec sourdine sèche', 'Tronpeta sordina zuzenarekin', 'Труба с прямой сурдиной', 'ストレートミュート・トランペット', '스트레이트 뮤트 트럼펫', '直弱音小号', 'ทรัมเป็ตใส่มิวต์สเตรท'],
   'Corno con sordina': ['Muted French horn', 'Trompa com surdina', 'Cor avec sourdine', 'Tronpa sordinarekin', 'Валторна с сурдиной', 'ミュート・ホルン', '뮤트 호른', '弱音圆号', 'เฟรนช์ฮอร์นใส่มิวต์'],
   'Trombón antiguo': ['Old trombone', 'Trombone antigo', 'Trombone ancien', 'Tronboi zaharra', 'Старинный тромбон', 'オールド・トロンボーン', '올드 트롬본', '老式长号', 'ทรอมโบนโบราณ'],
+  'Piano vertical': ['Upright piano', 'Piano vertical', 'Piano droit', 'Piano bertikala', 'Пианино', 'アップライトピアノ', '업라이트 피아노', '立式钢琴', 'อัปไรต์เปียโน'],
   Tuba: ['Tuba', 'Tuba', 'Tuba', 'Tuba', 'Туба', 'チューバ', '튜바', '大号', 'ทูบา'],
   'Píccolo': ['Piccolo', 'Flautim', 'Piccolo', 'Pikoloa', 'Флейта-пикколо', 'ピッコロ', '피콜로', '短笛', 'พิคโคโล'],
   Saxello: ['Saxello', 'Saxello', 'Saxello', 'Saxelloa', 'Саксэлло', 'サクセロ', '색셀로', '弯管高音萨克斯', 'แซกเซลโล'],

@@ -4153,6 +4153,7 @@ var TEXTOS = {
   "Trompeta con sordina recta": ["Straight-muted trumpet", "Trompete com surdina reta", "Trompette avec sourdine s\xE8che", "Tronpeta sordina zuzenarekin", "\u0422\u0440\u0443\u0431\u0430 \u0441 \u043F\u0440\u044F\u043C\u043E\u0439 \u0441\u0443\u0440\u0434\u0438\u043D\u043E\u0439", "\u30B9\u30C8\u30EC\u30FC\u30C8\u30DF\u30E5\u30FC\u30C8\u30FB\u30C8\u30E9\u30F3\u30DA\u30C3\u30C8", "\uC2A4\uD2B8\uB808\uC774\uD2B8 \uBBA4\uD2B8 \uD2B8\uB7FC\uD3AB", "\u76F4\u5F31\u97F3\u5C0F\u53F7", "\u0E17\u0E23\u0E31\u0E21\u0E40\u0E1B\u0E47\u0E15\u0E43\u0E2A\u0E48\u0E21\u0E34\u0E27\u0E15\u0E4C\u0E2A\u0E40\u0E15\u0E23\u0E17"],
   "Corno con sordina": ["Muted French horn", "Trompa com surdina", "Cor avec sourdine", "Tronpa sordinarekin", "\u0412\u0430\u043B\u0442\u043E\u0440\u043D\u0430 \u0441 \u0441\u0443\u0440\u0434\u0438\u043D\u043E\u0439", "\u30DF\u30E5\u30FC\u30C8\u30FB\u30DB\u30EB\u30F3", "\uBBA4\uD2B8 \uD638\uB978", "\u5F31\u97F3\u5706\u53F7", "\u0E40\u0E1F\u0E23\u0E19\u0E0A\u0E4C\u0E2E\u0E2D\u0E23\u0E4C\u0E19\u0E43\u0E2A\u0E48\u0E21\u0E34\u0E27\u0E15\u0E4C"],
   "Tromb\xF3n antiguo": ["Old trombone", "Trombone antigo", "Trombone ancien", "Tronboi zaharra", "\u0421\u0442\u0430\u0440\u0438\u043D\u043D\u044B\u0439 \u0442\u0440\u043E\u043C\u0431\u043E\u043D", "\u30AA\u30FC\u30EB\u30C9\u30FB\u30C8\u30ED\u30F3\u30DC\u30FC\u30F3", "\uC62C\uB4DC \uD2B8\uB86C\uBCF8", "\u8001\u5F0F\u957F\u53F7", "\u0E17\u0E23\u0E2D\u0E21\u0E42\u0E1A\u0E19\u0E42\u0E1A\u0E23\u0E32\u0E13"],
+  "Piano vertical": ["Upright piano", "Piano vertical", "Piano droit", "Piano bertikala", "\u041F\u0438\u0430\u043D\u0438\u043D\u043E", "\u30A2\u30C3\u30D7\u30E9\u30A4\u30C8\u30D4\u30A2\u30CE", "\uC5C5\uB77C\uC774\uD2B8 \uD53C\uC544\uB178", "\u7ACB\u5F0F\u94A2\u7434", "\u0E2D\u0E31\u0E1B\u0E44\u0E23\u0E15\u0E4C\u0E40\u0E1B\u0E35\u0E22\u0E42\u0E19"],
   Tuba: ["Tuba", "Tuba", "Tuba", "Tuba", "\u0422\u0443\u0431\u0430", "\u30C1\u30E5\u30FC\u30D0", "\uD29C\uBC14", "\u5927\u53F7", "\u0E17\u0E39\u0E1A\u0E32"],
   "P\xEDccolo": ["Piccolo", "Flautim", "Piccolo", "Pikoloa", "\u0424\u043B\u0435\u0439\u0442\u0430-\u043F\u0438\u043A\u043A\u043E\u043B\u043E", "\u30D4\u30C3\u30B3\u30ED", "\uD53C\uCF5C\uB85C", "\u77ED\u7B1B", "\u0E1E\u0E34\u0E04\u0E42\u0E04\u0E42\u0E25"],
   Saxello: ["Saxello", "Saxello", "Saxello", "Saxelloa", "\u0421\u0430\u043A\u0441\u044D\u043B\u043B\u043E", "\u30B5\u30AF\u30BB\u30ED", "\uC0C9\uC140\uB85C", "\u5F2F\u7BA1\u9AD8\u97F3\u8428\u514B\u65AF", "\u0E41\u0E0B\u0E01\u0E40\u0E0B\u0E25\u0E42\u0E25"],
@@ -5259,6 +5260,7 @@ var VIEJO = VCSL("viejo", [
   [62, "d4", 0, 1.4654, 8.9601, 9.2601],
   [65, "f4", 0, 1.5421, 10.1641, 10.4541]
 ]);
+var VERTICAL = VCSL("vertical", [[24, "c1", -6], [31, "g1", -11], [36, "c2", -6], [43, "g2", 3], [48, "c3", 5], [55, "g3", 6], [60, "c4", 1], [67, "g4", 9], [72, "c5", -2], [79, "g5", 2], [84, "c6", 4], [91, "g6", 2], [96, "c7", 12], [103, "g7", -6]]);
 var MBIRA = VCSL("mbira", [[58, "as3", 54], [61, "cs4", -43], [63, "ds4", 42], [65, "f4", 54], [67, "g4", 11], [75, "ds5", 10], [77, "f5", 50], [83, "b5", -44], [90, "fs6", -24], [92, "gs6", 8]]);
 var FABRICA = [
   {
@@ -5587,6 +5589,7 @@ var FABRICA = [
   { nombre: "Trompeta con sordina recta", ...RECTA, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { mono: 2, porta: 40, liga: 1, vol: 1.5, l1f: 0, l1v: 5.7, l1p: 11, l1d: 0, l1e: 300, l1s: 150, l1t: 5e3, l2f: 0, l2v: 5.7, l2p: 44, l2d: 1, l2e: 300, l2s: 150, l2t: 5e3 } },
   { nombre: "Corno con sordina", ...CORNOSORD, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { mono: 2, porta: 40, liga: 1, vol: -2.5 } },
   { nombre: "Tromb\xF3n antiguo", ...VIEJO, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { mono: 2, porta: 40, liga: 1, vol: 1, l1f: 0, l1v: 5.05, l1p: 9, l1d: 0, l1e: 300, l1s: 150, l1t: 5e3, l2f: 0, l2v: 5.05, l2p: 36, l2d: 1, l2e: 300, l2s: 150, l2t: 5e3 } },
+  { nombre: "Piano vertical", ...VERTICAL, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 350 }, general: { vol: -3.5 } },
   { nombre: "Mbira", ...MBIRA, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 400 }, general: { vol: -2 } },
   // (2026-12-30, JP: «si es eléctrico, ¿no se puede simular desde la onda?») el piano FM del TX81Z,
   // hecho con osciladores, medido contra las muestras del TX81Z de VCSL (JP eligió este y no las

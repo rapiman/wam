@@ -25,6 +25,8 @@ Las muestras de las carpetas de vientos (`flauta/`, `clarinete/`, `oboe/`, `trom
   - Corno con sordina: `mute`, capa `v2` (Re5 y Fa5, `v1`), de Sib2 a Fa5. Sin vibrato.
   - Trombón antiguo (OldTrombone): `Sustain`, capa `v3`, de Fa2 a Fa4. Vibrato: 5,05 Hz, ±9,7 cents, ±2 dB.
   Todos nombrados una octava bajo lo que suenan (se midió).
+- El piano vertical (`vertical/`): «Upright Nr1», mf, un Do y un Sol por octava de Do1 a Sol7 (estos sí
+  se llaman como suenan), armado como las percusiones de VCSL (ver `vcsl/LEEME.md`).
 - Nivel: cada nota se lleva a una recta que sube 6 dB del grave al agudo (en VSCO la flauta tenía 35 dB
   entre el Do4 y el Do7).
 - Qué se cambió: recorte a 3 ms antes del ataque, con 2 ms de entrada; el loop (unos 8 s, con el

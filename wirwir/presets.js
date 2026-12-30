@@ -382,6 +382,9 @@ const VIEJO = VCSL('viejo', [
   [62, 'd4', 0, 1.4654, 8.9601, 9.2601],
   [65, 'f4', 0, 1.5421, 10.1641, 10.4541]
 ]);
+// (2026-12-30) el piano vertical «Upright Nr1» de VSCO 2 CE (CC0), mf, un Do y un Sol por octava; más
+// opaco que el Salamander.
+const VERTICAL = VCSL('vertical', [[24, 'c1', -6], [31, 'g1', -11], [36, 'c2', -6], [43, 'g2', 3], [48, 'c3', 5], [55, 'g3', 6], [60, 'c4', 1], [67, 'g4', 9], [72, 'c5', -2], [79, 'g5', 2], [84, 'c6', 4], [91, 'g6', 2], [96, 'c7', 12], [103, 'g7', -6]]);
 const MBIRA = VCSL('mbira', [[58, 'as3', 54], [61, 'cs4', -43], [63, 'ds4', 42], [65, 'f4', 54], [67, 'g4', 11], [75, 'ds5', 10], [77, 'f5', 50], [83, 'b5', -44], [90, 'fs6', -24], [92, 'gs6', 8]]);
 export const FABRICA = [
   {
@@ -709,6 +712,7 @@ export const FABRICA = [
   { nombre: 'Trompeta con sordina recta', ...RECTA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: 1.5, l1f: 0, l1v: 5.7, l1p: 11, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.7, l2p: 44, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Corno con sordina', ...CORNOSORD, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -2.5 } },
   { nombre: 'Trombón antiguo', ...VIEJO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: 1, l1f: 0, l1v: 5.05, l1p: 9, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.05, l2p: 36, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
+  { nombre: 'Piano vertical', ...VERTICAL, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 350 }, general: { vol: -3.5 } },
   { nombre: 'Mbira', ...MBIRA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 400 }, general: { vol: -2 } },
   // (2026-12-30, JP: «si es eléctrico, ¿no se puede simular desde la onda?») el piano FM del TX81Z,
   // hecho con osciladores, medido contra las muestras del TX81Z de VCSL (JP eligió este y no las
