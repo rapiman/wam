@@ -244,6 +244,38 @@ const DULCE = VCSL('dulce', [
   [86, 'd6', 0, 1.5488, 11.846, 12.186],
   [88, 'e6', 0, 1.55, 12.0751, 12.4751]
 ]);
+// La tuba (VSCO 2 CE): sus, capa v2 (el Re4, v1), de Sib1 a Re4. Sin vibrato.
+const TUBA = VCSL('tuba', [
+  [34, 'as1', 0, 1.4648, 6.63, 7.32],
+  [39, 'ds2', 0, 1.455, 5.4662, 6.1162],
+  [41, 'f2', 0, 1.4596, 3.4257, 6.3057],
+  [46, 'as2', 0, 1.5458, 6.8047, 7.6147],
+  [50, 'd3', 0, 1.5461, 10.9502, 11.7602],
+  [53, 'f3', 0, 1.5443, 10.61, 11.27],
+  [58, 'as3', 0, 1.5476, 8.6719, 9.4419],
+  [62, 'd4', 0, 1.5154, 8.59, 9.21]
+]);
+// El píccolo (VSCO 2 CE): Sus, cinco notas de Sol5 a Sol7 (una cada cuarta o quinta). VSCO no trae tomas con
+// vibrato del píccolo: lleva el de la flauta traversa (5,15 Hz, 8 %, 37 %).
+const PICCOLO = VCSL('piccolo', [
+  [79, 'g5', 0, 1.5339, 6.4788, 7.3388],
+  [84, 'c6', 0, 1.5077, 7.471, 8.341],
+  [91, 'g6', 0, 1.5178, 7.5448, 8.4048],
+  [96, 'c7', 0, 1.4948, 11.5539, 12.4739],
+  [103, 'g7', 0, 1.4718, 7.1315, 8.0215]
+]);
+// El saxello, un soprano curvo (VCSL, CC0): Non-Vibrato, vl2, de Sib3 a Mi6. Vibrato medido en sus 8 tomas con
+// vibrato: 5,25 Hz, ±13,9 cents (11 %), ±0,9 dB (19 %).
+const SAXELLO = VCSL('saxello', [
+  [58, 'as3', 0, 1.4562, 4.41, 4.86],
+  [62, 'd4', 0, 1.4738, 4.16, 4.88],
+  [66, 'fs4', 0, 1.5476, 5.5, 6],
+  [70, 'as4', 0, 1.4526, 4.19, 4.62],
+  [74, 'd5', 0, 1.4508, 4.1891, 4.7591],
+  [78, 'fs5', 0, 1.5493, 3.98, 4.41],
+  [82, 'as5', 0, 1.5309, 4.8, 5.36],
+  [88, 'e6', 0, 1.5499, 4.8739, 5.6039]
+]);
 const MBIRA = VCSL('mbira', [[58, 'as3', 54], [61, 'cs4', -43], [63, 'ds4', 42], [65, 'f4', 54], [67, 'g4', 11], [75, 'ds5', 10], [77, 'f5', 50], [83, 'b5', -44], [90, 'fs6', -24], [92, 'gs6', 8]]);
 export const FABRICA = [
   {
@@ -559,6 +591,9 @@ export const FABRICA = [
   { nombre: 'Corno', ...CORNO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -2.5 } },
   { nombre: 'Saxo tenor', ...SAXO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: 0, l1f: 0, l1v: 4.9, l1p: 10, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 4.9, l2p: 27, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Flauta dulce', ...DULCE, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -4.5, l1f: 0, l1v: 5.15, l1p: 7, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.15, l2p: 42, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
+  { nombre: 'Tuba', ...TUBA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -2.5 } },
+  { nombre: 'Píccolo', ...PICCOLO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -3.5, l1f: 0, l1v: 5.15, l1p: 8, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.15, l2p: 37, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
+  { nombre: 'Saxello', ...SAXELLO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -5, l1f: 0, l1v: 5.25, l1p: 11, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.25, l2p: 19, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Mbira', ...MBIRA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 400 }, general: { vol: -2 } },
   // (2026-12-30, JP: «si es eléctrico, ¿no se puede simular desde la onda?») el piano FM del TX81Z,
   // hecho con osciladores, medido contra las muestras del TX81Z de VCSL (JP eligió este y no las

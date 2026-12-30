@@ -78,8 +78,9 @@ muestras de 48 kHz, todas con raíz Do4, sin loops ni tramos de teclado. Lo medi
 - POR DECIDIR (JP): osciladores o muestras CC0; cuáles de los cinco; los nombres (ya hay un «Arpa»).
 
 Hechos de los vientos: Flauta traversa, Clarinete, Oboe, Trompeta, Trombón, Corno, Saxo tenor,
-Flauta dulce; una nota a la vez, ligado que funde entre muestras, nivel igualado. Quedan: píccolo,
-tuba (VSCO); ocarina, saxello, las otras flautas dulces, armónicas (VCSL; traen el release aparte).
+Flauta dulce; una nota a la vez, ligado que funde entre muestras, nivel igualado. Y Tuba, Píccolo,
+Saxello. Quedan: ocarina, las otras flautas dulces, armónicas (VCSL; las dos primeras traen el
+release aparte en algunas tomas, las armónicas siempre).
 El fagot no (JP: «no me interesa tanto»).
 
 ## Después

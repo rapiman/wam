@@ -28,4 +28,5 @@ Las muestras de las carpetas `marimba/`, `vibrafono/`, `xilofono/`, `glockenspie
   vibrato con loop y cola real, el vibrato medido en las tomas con vibrato, cada nota a una recta de
   6 dB del grave al agudo. Saxo tenor (Non-Vibrato, vl2), una nota cada tercera mayor de Sib2 a Mi6;
   vibrato 4,9 Hz, ±10,9 cents, ±1,4 dB. Flauta dulce contralto barroca (Sustain), de Fa4 a Mi6;
-  vibrato 5,15 Hz, ±6,6 cents, ±2,4 dB. VCSL los nombra una octava bajo lo que suenan (se midió).
+  vibrato 5,15 Hz, ±6,6 cents, ±2,4 dB. VCSL los nombra una octava bajo lo que suenan (se midió). Saxello (Non-Vibrato, vl2), de Sib3 a
+  Mi6; vibrato 5,25 Hz, ±13,9 cents, ±0,9 dB.

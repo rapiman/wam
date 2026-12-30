@@ -1,6 +1,6 @@
 # Vientos de VSCO 2 CE
 
-Las muestras de las carpetas de vientos (`flauta/`, `clarinete/`, `oboe/`, `trompeta/`, `trombon/`, `corno/`), para los presets de fábrica del mismo nombre.
+Las muestras de las carpetas de vientos (`flauta/`, `clarinete/`, `oboe/`, `trompeta/`, `trombon/`, `corno/`, `tuba/`, `piccolo/`), para los presets de fábrica del mismo nombre.
 
 - Origen: **VSCO 2: Community Edition**, de Versilian Studios, https://github.com/sgossner/VSCO-2-CE
 - Licencia: **CC0 1.0** (dominio público), https://creativecommons.org/publicdomain/zero/1.0/
@@ -17,6 +17,9 @@ Las muestras de las carpetas de vientos (`flauta/`, `clarinete/`, `oboe/`, `trom
   - Trompeta: `sus`, capa `v3`, de Fa3 a Do6. Vibrato: 5,7 Hz, ±14,8 cents, ±2,5 dB.
   - Trombón tenor: `sus`, capa `v2`, de Sib1 (pedal) a Fa4. Vibrato: 4,75 Hz, ±9,7 cents, ±1,7 dB.
   - Corno en Fa: `sus`, capa `v2` (Re5 y Fa5, `v1`), de Do2 a Fa5. Sin vibrato.
+  - Tuba: `sus`, capa `v2` (Re4, `v1`), de Sib1 a Re4. Sin vibrato.
+  - Píccolo: `Sus`, cinco notas de Sol5 a Sol7. VSCO no trae tomas con vibrato del píccolo: lleva
+    el de la flauta traversa.
   Todos nombrados una octava bajo lo que suenan (se midió).
 - Nivel: cada nota se lleva a una recta que sube 6 dB del grave al agudo (en VSCO la flauta tenía 35 dB
   entre el Do4 y el Do7).

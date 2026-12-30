@@ -18,6 +18,7 @@ decisión está en `DISENO.md`; lo que viene, en `ROADMAP.md`. Versión del desc
 - Los vientos, una nota a la vez (Ligado, 40 ms de portamento) y con el nivel de cada muestra igualado
   (6 dB de pendiente del grave al agudo).
 - **Trompeta**, **Trombón**, **Corno** (VSCO 2 CE), **Saxo tenor** y **Flauta dulce** (VCSL).
+- **Tuba**, **Píccolo** (VSCO 2 CE) y **Saxello** (VCSL).
 - «Ligado entre muestras»: Vuelve a atacar (por defecto), Funde o Sigue la muestra; y «Fundido del
   ligado» (ms).
 
