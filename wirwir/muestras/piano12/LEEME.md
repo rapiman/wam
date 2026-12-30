@@ -6,6 +6,8 @@ Las muestras del preset de fábrica «Piano 12bit» de Wirwir.
   sfzinstruments en https://github.com/sfzinstruments/SalamanderGrandPiano
 - Licencia: **Creative Commons Atribución 3.0** (CC-BY-3.0),
   https://creativecommons.org/licenses/by/3.0/
+- Sirven también al preset «Piano» (carpeta `../piano/`, las mismas notas en estéreo, 48 kHz y
+  16 bits, sin bajar a 12 bits).
 - Qué se tomó: la capa de intensidad 8 de 16 (mf), una nota cada tercera menor, de La0 a Do8
   (30 notas; cada archivo se llama como su nota: `a0`, `c1`, `ds1` = Re#1, `fs1` = Fa#1…).
 - Qué se cambió (2026-12-30): pasa altos a 24 Hz para quitar el DC; recorte a 3 ms antes del

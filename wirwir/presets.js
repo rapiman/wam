@@ -44,17 +44,21 @@ const CUADRADA = 3;
 // (`muestras/…`) y el nodo la resuelve contra el lugar de donde se cargó el plugin.
 // El piano de 12 bits: una muestra cada tercera menor de La0 (21) a Do8 (108), cada una en su nota
 // y la de cada lado; los archivos se llaman como la nota (`ds` = Re#, `fs` = Fa#).
-const PIANO12 = (() => {
+const SALAMANDER = (carpeta) => {
   const NOMBRE = { 0: 'c', 3: 'ds', 6: 'fs', 9: 'a' };
   const zonas = [];
   const muestras = {};
   for (let m = 21; m <= 108; m += 3) {
     const n = `${NOMBRE[m % 12]}${Math.floor(m / 12) - 1}`;
-    muestras[`piano12-${n}`] = `piano12/${n}.flac`;
-    zonas.push({ baja: m === 21 ? 0 : m - 1, alta: m === 108 ? 127 : m + 1, raiz: m, capas: [{ m: `piano12-${n}`, ini: 0, loop: false }] });
+    muestras[`${carpeta}-${n}`] = `${carpeta}/${n}.flac`;
+    zonas.push({ baja: m === 21 ? 0 : m - 1, alta: m === 108 ? 127 : m + 1, raiz: m, capas: [{ m: `${carpeta}-${n}`, ini: 0, loop: false }] });
   }
   return { inst: { zonas }, muestras };
-})();
+};
+// el de 12 bits y (2026-12-30, JP: «¿y el piano entero también lo creaste?») el de calidad completa,
+// estéreo, 48 kHz y 16 bits
+const PIANO12 = SALAMANDER('piano12');
+const PIANO = SALAMANDER('piano');
 // Las percusiones de VCSL (Versilian Community Sample Library, CC0; ver `muestras/vcsl/LEEME.md`),
 // 2026-12-30: un audio por nota, en `muestras/<carpeta>/`; `notas` = [nota, archivo, cents medidos]
 // (la capa los corrige) y `bajar` = cuántos semitonos suena bajo lo grabado (JP: el xilófono y el
@@ -376,6 +380,7 @@ export const FABRICA = [
     capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 350 },
     general: { vol: -1.5 },
   },
+  { nombre: 'Piano', ...PIANO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 350 }, general: { vol: -3.5 } },
   // (2026-12-30, JP: «crea los preset, se escuchan bien») las percusiones de VCSL, en calidad completa.
   // El volumen (JP: «normalizar el volumen o bajarlo para que queden todas iguales»): medido con la
   // misma frase en cada uno, todos quedan en el mismo RMS y ninguno pasa de −1 dBFS

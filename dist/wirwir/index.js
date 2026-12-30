@@ -4804,17 +4804,19 @@ var SENO = 0;
 var ARM = (f, n = 32) => Array.from({ length: n }, (_, k) => Math.round(f(k + 1) * 1e3) / 1e3);
 var SIERRA = 2;
 var CUADRADA = 3;
-var PIANO12 = (() => {
+var SALAMANDER = (carpeta) => {
   const NOMBRE = { 0: "c", 3: "ds", 6: "fs", 9: "a" };
   const zonas = [];
   const muestras = {};
   for (let m = 21; m <= 108; m += 3) {
     const n = `${NOMBRE[m % 12]}${Math.floor(m / 12) - 1}`;
-    muestras[`piano12-${n}`] = `piano12/${n}.flac`;
-    zonas.push({ baja: m === 21 ? 0 : m - 1, alta: m === 108 ? 127 : m + 1, raiz: m, capas: [{ m: `piano12-${n}`, ini: 0, loop: false }] });
+    muestras[`${carpeta}-${n}`] = `${carpeta}/${n}.flac`;
+    zonas.push({ baja: m === 21 ? 0 : m - 1, alta: m === 108 ? 127 : m + 1, raiz: m, capas: [{ m: `${carpeta}-${n}`, ini: 0, loop: false }] });
   }
   return { inst: { zonas }, muestras };
-})();
+};
+var PIANO12 = SALAMANDER("piano12");
+var PIANO = SALAMANDER("piano");
 var VCSL = (carpeta, notas, bajar = 0) => {
   const zonas = [];
   const muestras = {};
@@ -5133,6 +5135,7 @@ var FABRICA = [
     capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 350 },
     general: { vol: -1.5 }
   },
+  { nombre: "Piano", ...PIANO, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 350 }, general: { vol: -3.5 } },
   // (2026-12-30, JP: «crea los preset, se escuchan bien») las percusiones de VCSL, en calidad completa.
   // El volumen (JP: «normalizar el volumen o bajarlo para que queden todas iguales»): medido con la
   // misma frase en cada uno, todos quedan en el mismo RMS y ninguno pasa de −1 dBFS
