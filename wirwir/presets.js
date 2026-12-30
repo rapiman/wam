@@ -170,20 +170,6 @@ const OBOE = VCSL('oboe', [
   [86, 'd6', 0, 1.5409, 8.6987, 9.3187],
   [89, 'f6', 0, 1.5498, 9.13, 9.76]
 ]);
-// La trompeta (VSCO 2 CE): tomas sin vibrato (sus, capa v3), de Fa3 a Do6. Vibrato medido en sus 22 tomas con
-// vibrato: 5,7 Hz, ±14,8 cents (11 %), ±2,5 dB (44 %).
-const TROMPETA = VCSL('trompeta', [
-  [53, 'f3', 0, 1.4657, 4.4305, 5.5505],
-  [57, 'a3', 0, 1.5472, 4.8948, 5.8848],
-  [60, 'c4', 0, 1.5069, 5.9472, 6.9872],
-  [63, 'ds4', 0, 1.5485, 8.05, 9.38],
-  [67, 'g4', 0, 1.4978, 8.05, 9.28],
-  [70, 'as4', 0, 1.5037, 8.3688, 9.4488],
-  [74, 'd5', 0, 1.5488, 6.76, 8.04],
-  [77, 'f5', 0, 1.5112, 5.7854, 7.1654],
-  [81, 'a5', 0, 1.4503, 8.5112, 9.7912],
-  [84, 'c6', 0, 1.4762, 6.3373, 7.5573]
-]);
 // El trombón tenor (VSCO 2 CE): sus, capa v2, de Sib1 (pedal) a Fa4. Vibrato medido en sus 12 tomas con vibrato:
 // 4,75 Hz, ±9,7 cents (9 %), ±1,7 dB (32 %).
 const TROMBON = VCSL('trombon', [
@@ -197,19 +183,6 @@ const TROMBON = VCSL('trombon', [
   [60, 'c4', 0, 1.5488, 8.0159, 8.4359],
   [63, 'ds4', 0, 1.4598, 11.8384, 13.0284],
   [65, 'f4', 0, 1.5469, 10.0974, 11.0974]
-]);
-// El corno en Fa (VSCO 2 CE): sus, capa v2 (el Re5 y el Fa5, v1), de Do2 a Fa5. Sin vibrato, como se toca.
-const CORNO = VCSL('corno', [
-  [36, 'c2', 0, 1.469, 3.6515, 4.5615],
-  [39, 'ds2', 0, 1.5107, 4.7969, 5.4869],
-  [43, 'g2', 0, 1.4555, 6.3896, 7.2996],
-  [46, 'as2', 0, 1.4937, 14.74, 15.53],
-  [50, 'd3', 0, 1.4513, 13.4325, 14.6025],
-  [53, 'f3', 0, 1.5494, 13.5195, 14.4695],
-  [57, 'a3', 0, 1.4524, 13.2975, 14.3375],
-  [60, 'c4', 0, 1.5497, 11.3386, 12.4786],
-  [74, 'd5', 0, 1.451, 7.1714, 8.0614],
-  [77, 'f5', 0, 1.5496, 7.4333, 8.1933]
 ]);
 // El saxo tenor (VCSL, CC0): las tomas sin vibrato (Non-Vibrato, vl2), una cada tercera mayor de Sib2 a
 // Mi6 (VCSL lo nombra una octava abajo; se midió). Vibrato medido en sus 19 tomas con vibrato: 4,9 Hz,
@@ -334,22 +307,51 @@ const BAJO = VCSL('bajo', [
   [70, 'as4', 0, 1.4504, 6.309, 6.739],
   [74, 'd5', 0, 1.5472, 5.2541, 5.5541]
 ]);
-// El trombón antiguo de VSCO 2 CE (OldTrombone): Sustain, capa v3, de Fa2 a Fa4. Vibrato medido en sus 23
-// tomas con vibrato: 5,05 Hz, ±9,7 cents (9 %), ±2 dB (36 %).
-const VIEJO = VCSL('viejo', [
-  [41, 'f2', 0, 1.4593, 6.98, 7.29],
-  [45, 'a2', 0, 1.5484, 7.7554, 8.2754],
-  [48, 'c3', 0, 1.4552, 9.964, 10.464],
-  [51, 'ds3', 0, 1.5388, 8.1281, 8.5281],
-  [55, 'g3', 0, 1.5469, 9.8126, 10.9926],
-  [58, 'as3', 0, 1.5231, 8.6496, 9.2296],
-  [62, 'd4', 0, 1.4654, 8.9601, 9.2601],
-  [65, 'f4', 0, 1.5421, 10.1641, 10.4541]
-]);
 // (2026-12-30) el piano vertical «Upright Nr1» de VSCO 2 CE (CC0), mf, un Do y un Sol por octava; más
 // opaco que el Salamander.
 const VERTICAL = VCSL('vertical', [[24, 'c1', -6], [31, 'g1', -11], [36, 'c2', -6], [43, 'g2', 3], [48, 'c3', 5], [55, 'g3', 6], [60, 'c4', 1], [67, 'g4', 9], [72, 'c5', -2], [79, 'g5', 2], [84, 'c6', 4], [91, 'g6', 2], [96, 'c7', 12], [103, 'g7', -6]]);
 const MBIRA = VCSL('mbira', [[58, 'as3', 54], [61, 'cs4', -43], [63, 'ds4', 42], [65, 'f4', 54], [67, 'g4', 11], [75, 'ds5', 10], [77, 'f5', 50], [83, 'b5', -44], [90, 'fs6', -24], [92, 'gs6', 8]]);
+// LOS SYNTH90 (2026-12-30; JP: «quiero que repliquemos algunos sampler del korg, pero hacerlo en nuestro
+// esquema», «pongámosle un prefijo SYNTH90_»): sonidos de los sintetizadores de esos años, hechos solo con
+// osciladores y ajustados a lo medido en las grabaciones de JP; ningún audio ajeno. Ver `DISENO.md`.
+// La onda «digital 1»: un solo ciclo para todo el teclado; mandan el 3.º, el 4.º y el 10.º armónicos.
+export const DIGITAL1 = [
+  0.055, 0.17, 1, 0.686, 0.113, 0.016, 0.104, 0.137, 0.044, 0.345, 0.161, 0.049, 0.049, 0.03, 0.088, 0.073,
+  0.192, 0.061, 0.024, 0.054, 0.016, 0.057, 0.075, 0.117, 0.037, 0.01, 0.047, 0.026, 0.03, 0.071, 0.069, 0.029,
+  0.022, 0.034, 0.029, 0.011, 0.06, 0.04, 0.026, 0.029, 0.021, 0.029, 0.005, 0.048, 0.026, 0.019, 0.032, 0.008,
+  0.024, 0.016, 0.033, 0.024, 0.012, 0.03, 0, 0.017, 0.021, 0.02, 0.023, 0.012, 0.024, 0.012, 0.008, 0.021,
+];
+// El saxo: un ciclo por zona (grave, media y aguda).
+const SAXO90 = {
+  grave: [
+    0.381, 0.347, 0.287, 0.487, 0.878, 1, 0.6, 0.385, 0.135, 0.081, 0.142, 0.249, 0.202, 0.224, 0.188, 0.221,
+    0.176, 0.143, 0.122, 0.07, 0.089, 0.136, 0.17, 0.172, 0.147, 0.171, 0.133, 0.137, 0.114, 0.09, 0.024, 0,
+    0.054, 0.08, 0.056, 0.097, 0.092, 0.049, 0.045, 0.049, 0.018, 0.037, 0.043, 0.024, 0.016, 0.027, 0.012, 0.008,
+    0.009, 0.014, 0.022, 0.023, 0.027, 0.027, 0.025, 0.025, 0.019, 0.018, 0.016, 0.02, 0.013, 0.007, 0.014, 0.006,
+  ],
+  media: [
+    0.224, 0.241, 0.201, 0.4, 1, 0.412, 0.178, 0.11, 0.14, 0.227, 0.172, 0.185, 0.143, 0.119, 0.113, 0.119,
+    0.058, 0.068, 0.111, 0.125, 0.142, 0.129, 0.133, 0.152, 0.117, 0.105, 0.058, 0.027, 0.006, 0.006, 0.029, 0.025,
+    0.013, 0.036, 0.014, 0.028, 0.027, 0.016, 0.024, 0.009, 0.009, 0.006, 0.006, 0.007, 0.008, 0.006, 0.005, 0,
+    0, 0, 0.011, 0.007, 0.006, 0.007, 0.008, 0.007, 0.009, 0.004, 0.005, 0.007, 0.012, 0.011, 0.008, 0.007,
+  ],
+  aguda: [
+    0.538, 1, 0.259, 0.369, 0.3, 0.146, 0.175, 0.304, 0.221, 0.237, 0.164, 0.138, 0.143, 0.099, 0.02, 0.039,
+    0.038, 0.072, 0.04, 0.015, 0.018, 0.019, 0.025, 0.025, 0.033, 0.007, 0.013, 0.007, 0.006, 0.009, 0.008, 0.006,
+    0.006, 0.01, 0.008, 0.006, 0, 0.005, 0.004, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  ],
+};
+const dib64 = (arm, mas = {}) => ({ osc: { forma: 4, ancho: 50, n: 64, arm }, ...mas });
+// los mismos armónicos, corridos `vuelta` ciclos (la fase de cada uno): dónde parte el roce entre dos capas
+const corrida = (arm, vuelta, mas = {}) => ({
+  osc: { forma: 4, ancho: 50, n: 64, arm, fas: arm.map((_, k) => Math.round(((-2 * Math.PI * (k + 1) * vuelta) % (2 * Math.PI)) * 1000) / 1000) },
+  ...mas,
+});
+// «Habladora»: el filtro que se cierra (los dos pasa bajos en serie, 24 dB/oct) y el volumen que cae
+const HABLA = { ft: 1, fc: 373, fr: 0, fi: 5.75, fat: 1, fal: 100, fdt: 636, fbp: 99, fst: 4335, fsl: 0, fkc: 98, f2t: 1, f2m: 0, f2c: 373, f2r: 0, f2i: 5.75, vat: 1, vdt: 1250, vbp: 28, vst: 2510, vsl: 0, vrt: 20, vvs: 40 };
+const SAXO90_CAPA = { pi: 0.48, pl0: -100, pal: 0, vrt: 40, vvs: 40 };
+const ANCHO90 = { ft: 1, fc: 1650, fr: 5, f2t: 1, f2m: 0, f2c: 9000, f2r: 5, vat: 1, vrt: 1900, vvs: 40 };
 export const FABRICA = [
   {
     nombre: 'Bajo de sierra',
@@ -444,12 +446,6 @@ export const FABRICA = [
     inst: TODO([{ osc: { forma: 4, ancho: 50, n: 16, arm: [0.5, 0.63, 1, 0.09, 0, 0, 0, 0.08] } }]),
     capa1: { vat: 4, vrt: 80, vvs: 0 },
     general: { l1v: 6, l1p: 10, l1d: 1 },
-  },
-  {
-    // el «digital» medido: mandan el 3.º (100 %) y el 4.º (71 %), casi sin la nota, con el 10.º en 28 %
-    nombre: 'Digital brillante',
-    inst: TODO([{ osc: { forma: 4, ancho: 50, n: 16, arm: [0.05, 0, 1, 0.71, 0, 0, 0, 0, 0, 0.28] } }]),
-    capa1: { vat: 2, vdt: 1200, vbp: 50, vst: 3000, vsl: 30, vrt: 500 },
   },
   {
     // el piano medido: un ataque brillante que se apaga en 20 ms sobre un ciclo fijo (100, 63, 20,
@@ -659,9 +655,7 @@ export const FABRICA = [
   { nombre: 'Flauta traversa', ...FLAUTA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -2.5, l1f: 0, l1v: 5.15, l1p: 8, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.15, l2p: 37, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Clarinete', ...CLARINETE, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -1.5 } },
   { nombre: 'Oboe', ...OBOE, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -2, l1f: 0, l1v: 4.7, l1p: 7, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 4.7, l2p: 37, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
-  { nombre: 'Trompeta', ...TROMPETA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -1, l1f: 0, l1v: 5.7, l1p: 11, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.7, l2p: 44, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Trombón', ...TROMBON, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: 1, l1f: 0, l1v: 4.75, l1p: 9, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 4.75, l2p: 32, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
-  { nombre: 'Corno', ...CORNO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -2.5 } },
   { nombre: 'Saxo tenor', ...SAXO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: 0, l1f: 0, l1v: 4.9, l1p: 10, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 4.9, l2p: 27, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Flauta dulce contralto', ...DULCE, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -4.5, l1f: 0, l1v: 5.15, l1p: 7, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.15, l2p: 42, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Tuba', ...TUBA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -2.5 } },
@@ -672,7 +666,6 @@ export const FABRICA = [
   { nombre: 'Flauta dulce soprano', ...SOPRANO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: 2.5, l1f: 0, l1v: 5.15, l1p: 7, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.15, l2p: 42, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Flauta dulce tenor', ...TENOR, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, ligaT: 10, vol: -2.5, l1f: 0, l1v: 5.6, l1p: 8, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.6, l2p: 45, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Flauta dulce bajo', ...BAJO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -4.5, l1f: 0, l1v: 5.45, l1p: 11, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.45, l2p: 45, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
-  { nombre: 'Trombón antiguo', ...VIEJO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: 1, l1f: 0, l1v: 5.05, l1p: 9, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.05, l2p: 36, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Piano vertical', ...VERTICAL, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 350 }, general: { vol: -3.5 } },
   { nombre: 'Mbira', ...MBIRA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 400 }, general: { vol: -2 } },
   // (2026-12-30, JP: «si es eléctrico, ¿no se puede simular desde la onda?») el piano FM del TX81Z,
@@ -689,6 +682,47 @@ export const FABRICA = [
     capa2: { xmo: 2, xmi: 34, vat: 0.5, vdt: 1000, vbp: 55, vst: 5000, vsl: 0, vrt: 300 },
     capa3: { vat: 0.5, vdt: 450, vbp: 48, vst: 3000, vsl: 0, vrt: 200 },
     general: { vol: -12 },
+  },
+  {
+    // (2026-12-30) la onda sola; reemplaza a «Digital brillante», que era esta misma con cuatro armónicos
+    nombre: 'SYNTH90_Digital1',
+    inst: TODO([dib64(DIGITAL1)]),
+    capa1: { vat: 2, vrt: 30, vvs: 40 },
+    general: { vol: -8 },
+  },
+  {
+    // dos capas de «digital 1» a 9,7 centésimas: cada armónico entra y sale a su velocidad, y parece que habla
+    nombre: 'SYNTH90_Habladora',
+    inst: TODO([dib64(DIGITAL1, { afinar: -12 }), corrida(DIGITAL1, 0.165, { afinar: -12 })]),
+    capa1: { ...HABLA },
+    capa2: { ...HABLA, afi: -0.1 },
+    general: { vol: -8.5 },
+  },
+  {
+    // un oscilador por nota, con su onda por zona; el ataque parte unas 48 centésimas abajo y sube, más
+    // lento en lo grave (por eso cada zona va en otra capa). Los cambios de zona no se pudieron medir
+    nombre: 'SYNTH90_SaxoDigital',
+    inst: {
+      zonas: [
+        { baja: 0, alta: 42, raiz: 36, capas: [{ m: null }, { m: null }, dib64(SAXO90.grave)] },
+        { baja: 43, alta: 54, raiz: 48, capas: [{ m: null }, dib64(SAXO90.media)] },
+        { baja: 55, alta: 127, raiz: 60, capas: [dib64(SAXO90.aguda)] },
+      ],
+    },
+    capa1: { ...SAXO90_CAPA, pat: 45, vat: 18 },
+    capa2: { ...SAXO90_CAPA, pat: 70, vat: 6 },
+    capa3: { ...SAXO90_CAPA, pat: 165, vat: 45 },
+    general: { l1v: 4.9, l1p: 4, l1d: 0, vol: -6.5 },
+  },
+  {
+    // una sierra con el corte quieto y, en vez de un chorus estéreo lento, otras dos a los lados, 3
+    // centésimas arriba y abajo (medido: 2,6)
+    nombre: 'SYNTH90_MonoAncho',
+    inst: TODO([osc(SIERRA), osc(SIERRA, { pan: -1, gan: -1 }), osc(SIERRA, { pan: 1, gan: -1 })]),
+    capa1: { ...ANCHO90 },
+    capa2: { ...ANCHO90, afi: 0.03 },
+    capa3: { ...ANCHO90, afi: -0.03 },
+    general: { mono: 1, vol: -12.5 },
   },
 ];
 

@@ -77,7 +77,16 @@ muestras de 48 kHz, todas con raíz Do4, sin loops ni tramos de teclado. Lo medi
   se busca una muestra CC0 del instrumento en vez de insistir.
 - POR DECIDIR (JP): osciladores o muestras CC0; cuáles de los cinco; los nombres (ya hay un «Arpa»).
 
-Hechos de los vientos: Flauta traversa, Clarinete, Oboe, Trompeta, Trombón, Corno, Saxo tenor,
+Hechos: los cuatro **SYNTH90_** (Digital1, Habladora, SaxoDigital, MonoAncho), a partir de grabaciones
+del M1 de JP. Lo que sigue en esta línea:
+
+- **Split Sync** (JP: «muy cumbia villera») y **CrystalIce**: probados en WAV, sin respuesta todavía.
+  Recetas en `/root/wirwir-herramientas/korg/recetas.md`. Después, Wave Sweep (parece la misma onda).
+- **Digital2 a Digital5**, Clav, Voice, EP1 y Orgn1 del M1: falta la grabación (Do2, un segundo cada una,
+  con el M1 plano).
+- **Chorus** propio para Wirwir: muchos sonidos de esos años dependen de él. Por decidir (JP).
+
+Hechos de los vientos: Flauta traversa, Clarinete, Oboe, Trombón, Saxo tenor,
 Flauta dulce; una nota a la vez, ligado que funde entre muestras, nivel igualado. Y Tuba, Píccolo,
 Saxello, Ocarina, Ocarina pequeña, Flauta dulce soprano, tenor y bajo: todos los vientos
 de VCSL y VSCO 2 CE, menos las armónicas (JP: «no funciona bien») y el fagot (le faltan notas).

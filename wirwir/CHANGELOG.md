@@ -5,6 +5,10 @@ decisión está en `DISENO.md`; lo que viene, en `ROADMAP.md`. Versión del desc
 
 ## Sin publicar en Pizarrita (2026-12-30)
 
+- **SYNTH90_Digital1**, **SYNTH90_Habladora**, **SYNTH90_SaxoDigital** y **SYNTH90_MonoAncho**: sonidos
+  de sintetizador de los noventa hechos solo con osciladores, ajustados a grabaciones de JP. La onda
+  SYNTH90_Digital1 está también en «Partir de». Sale «Digital brillante» (era la misma onda con cuatro
+  armónicos).
 - Al soltar, una capa con loop y release pasa al release enseguida (fundido de 30 ms), sin esperar el
   final de la vuelta del loop.
 - **Órgano de tubos** (VCSL, Simon Dalzell / Ivy Audio): el primero sostenido, con loop de unos 8 s y
@@ -19,7 +23,8 @@ decisión está en `DISENO.md`; lo que viene, en `ROADMAP.md`. Versión del desc
   (6 dB de pendiente del grave al agudo).
 - **Trompeta**, **Trombón**, **Corno** (VSCO 2 CE), **Saxo tenor** y **Flauta dulce** (VCSL).
 - **Tuba**, **Píccolo** (VSCO 2 CE) y **Saxello** (VCSL).
-- **Trombón antiguo** (VSCO 2 CE). Las trompetas con sordina y el corno con sordina se probaron y salieron.
+- La trompeta, el corno (abiertos y con sordina) y el trombón antiguo se probaron y salieron (JP: «suenan
+  muy falso»).
 - **Piano vertical** (VSCO 2 CE).
 - **Ocarina**, **Ocarina pequeña**, **Flauta dulce soprano**, **tenor** y **bajo** (VCSL).
   «Flauta dulce» pasa a llamarse «Flauta dulce contralto». La armónica y el fagot se probaron y salieron.
