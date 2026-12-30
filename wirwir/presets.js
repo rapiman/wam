@@ -334,6 +334,54 @@ const BAJO = VCSL('bajo', [
   [70, 'as4', 0, 1.4504, 6.309, 6.739],
   [74, 'd5', 0, 1.5472, 5.2541, 5.5541]
 ]);
+// La trompeta con sordina harmon (VSCO 2 CE): harmonM-sus, capa v3, de Sib3 a La5. Lleva el vibrato de la
+// trompeta abierta (las tomas con sordina no traen vibrato).
+const HARMON = VCSL('harmon', [
+  [58, 'as3', 0, 3.9809, 5.1, 5.95],
+  [60, 'c4', 0, 3.7737, 5.38, 6],
+  [63, 'ds4', 0, 1.5272, 4.57, 5.35],
+  [68, 'gs4', 0, 2.7067, 4.6496, 5.8296],
+  [70, 'as4', 0, 1.5472, 6.4776, 7.3776],
+  [74, 'd5', 0, 2.739, 5.9676, 6.9976],
+  [77, 'f5', 0, 1.4658, 5.7369, 6.8369],
+  [81, 'a5', 0, 1.5078, 4.0393, 5.0193]
+]);
+// La trompeta con sordina recta (VSCO 2 CE): straightM-sus, capa v3, de Sib3 a La5. Con el vibrato de la
+// trompeta abierta.
+const RECTA = VCSL('recta', [
+  [58, 'as3', 0, 2.3224, 5.2325, 6.1725],
+  [60, 'c4', 0, 5.4403, 5.9553, 7.0153],
+  [62, 'd4', 0, 1.5277, 8.48, 9.61],
+  [67, 'g4', 0, 7.5669, 8.44, 9.58],
+  [70, 'as4', 0, 1.5487, 7.9064, 8.9864],
+  [74, 'd5', 0, 1.5486, 6.4526, 7.5526],
+  [77, 'f5', 0, 1.3465, 6.3487, 7.5587],
+  [81, 'a5', 0, 3.5556, 6.1354, 7.2754]
+]);
+// El corno con sordina (VSCO 2 CE): mute, capa v2 (Re5 y Fa5, v1), de Sib2 a Fa5. Sin vibrato.
+const CORNOSORD = VCSL('cornosord', [
+  [46, 'as2', 0, 2.2382, 3.9, 4.65],
+  [51, 'ds3', 0, 1.545, 4.1354, 4.7254],
+  [53, 'f3', 0, 1.546, 4.7294, 5.4494],
+  [60, 'c4', 0, 1.55, 4.0306, 4.6306],
+  [63, 'ds4', 0, 1.549, 4.4646, 5.1346],
+  [68, 'gs4', 0, 1.5248, 4.4574, 5.3674],
+  [70, 'as4', 0, 3.2434, 3.7882, 4.5082],
+  [74, 'd5', 0, 1.4739, 3.5051, 4.0051],
+  [77, 'f5', 0, 1.5469, 3.3322, 4.1322]
+]);
+// El trombón antiguo de VSCO 2 CE (OldTrombone): Sustain, capa v3, de Fa2 a Fa4. Vibrato medido en sus 23
+// tomas con vibrato: 5,05 Hz, ±9,7 cents (9 %), ±2 dB (36 %).
+const VIEJO = VCSL('viejo', [
+  [41, 'f2', 0, 1.4593, 6.98, 7.29],
+  [45, 'a2', 0, 1.5484, 7.7554, 8.2754],
+  [48, 'c3', 0, 1.4552, 9.964, 10.464],
+  [51, 'ds3', 0, 1.5388, 8.1281, 8.5281],
+  [55, 'g3', 0, 1.5469, 9.8126, 10.9926],
+  [58, 'as3', 0, 1.5231, 8.6496, 9.2296],
+  [62, 'd4', 0, 1.4654, 8.9601, 9.2601],
+  [65, 'f4', 0, 1.5421, 10.1641, 10.4541]
+]);
 const MBIRA = VCSL('mbira', [[58, 'as3', 54], [61, 'cs4', -43], [63, 'ds4', 42], [65, 'f4', 54], [67, 'g4', 11], [75, 'ds5', 10], [77, 'f5', 50], [83, 'b5', -44], [90, 'fs6', -24], [92, 'gs6', 8]]);
 export const FABRICA = [
   {
@@ -657,6 +705,10 @@ export const FABRICA = [
   { nombre: 'Flauta dulce soprano', ...SOPRANO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: 2.5, l1f: 0, l1v: 5.15, l1p: 7, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.15, l2p: 42, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Flauta dulce tenor', ...TENOR, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, ligaT: 10, vol: -2.5, l1f: 0, l1v: 5.6, l1p: 8, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.6, l2p: 45, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Flauta dulce bajo', ...BAJO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -4.5, l1f: 0, l1v: 5.45, l1p: 11, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.45, l2p: 45, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
+  { nombre: 'Trompeta con sordina harmon', ...HARMON, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: 1.5, l1f: 0, l1v: 5.7, l1p: 11, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.7, l2p: 44, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
+  { nombre: 'Trompeta con sordina recta', ...RECTA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: 1.5, l1f: 0, l1v: 5.7, l1p: 11, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.7, l2p: 44, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
+  { nombre: 'Corno con sordina', ...CORNOSORD, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -2.5 } },
+  { nombre: 'Trombón antiguo', ...VIEJO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: 1, l1f: 0, l1v: 5.05, l1p: 9, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.05, l2p: 36, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Mbira', ...MBIRA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 400 }, general: { vol: -2 } },
   // (2026-12-30, JP: «si es eléctrico, ¿no se puede simular desde la onda?») el piano FM del TX81Z,
   // hecho con osciladores, medido contra las muestras del TX81Z de VCSL (JP eligió este y no las
