@@ -11,7 +11,7 @@ decisión está en `DISENO.md`; lo que viene, en `ROADMAP.md`. Versión del desc
   la cola real de la sala al soltar.
 - **Flauta traversa** (VSCO 2 CE, CC0): la primera de los vientos, tomas sin vibrato y el vibrato en
   los vaivenes, medido en las tomas con vibrato.
-- Vaivén por nota: «Entrada», «Al soltar» y «Se apaga en» (con altura o volumen de destino); la flauta
+- Vaivén por nota: «Entrada», «Al soltar», «Dura» y «Se apaga en» (con altura o volumen de destino); la flauta
   ya no ondula la cola.
 - **Clarinete** (VSCO 2 CE), sin vibrato.
 - **Oboe** (VSCO 2 CE), con vibrato por nota.

@@ -1620,6 +1620,9 @@ function nucleoWirwir(oscilador, filtroZ) {
     // el instrumento a la vez, también sobre la cola).
     { id: `l${k}e`, nombre: `Entrada del vaiv\xE9n ${k}`, corto: "Entrada", grupo: `v${k}`, min: 0, max: 3e3, defecto: 0, unidad: "ms", paso: 1 },
     { id: `l${k}s`, nombre: `Al soltar del vaiv\xE9n ${k}`, corto: "Al soltar", grupo: `v${k}`, min: 0, max: 3e3, defecto: 0, unidad: "ms", paso: 1 },
+    // (JP: «lo mismo con el vibrato, sostenido o cuánto dura») «Dura»: cuánto se queda entero, pasada la
+    // entrada, antes de empezar a apagarse; con «Se apaga en» en 0, sostenido mientras dure la nota.
+    { id: `l${k}h`, nombre: `Dura (vaiv\xE9n ${k})`, corto: "Dura", grupo: `v${k}`, min: 0, max: 2e4, defecto: 0, unidad: "ms", paso: 10 },
     { id: `l${k}t`, nombre: `Se apaga en (vaiv\xE9n ${k})`, corto: "Se apaga en", grupo: `v${k}`, min: 0, max: 2e4, defecto: 0, unidad: "ms", paso: 10 }
   ];
   const ruta = (r) => [
@@ -1813,10 +1816,11 @@ function nucleoWirwir(oscilador, filtroZ) {
     const eK = [0, 0];
     const sK = [0, 0];
     const tK = [0, 0];
+    const hK = [0, 0];
     const fV = (v2, k) => {
       if (!pnK[k]) return 1;
       let f = eK[k] > 0 ? Math.min(1, v2.edad / eK[k]) : 1;
-      if (tK[k] > 0) f *= Math.max(0, 1 - Math.max(0, v2.edad - eK[k]) / tK[k]);
+      if (tK[k] > 0) f *= Math.max(0, 1 - Math.max(0, v2.edad - eK[k] - hK[k]) / tK[k]);
       if (sK[k] > 0 && v2.edadSuelta >= 0) f *= Math.max(0, 1 - (v2.edad - v2.edadSuelta) / sK[k]);
       return f;
     };
@@ -2441,6 +2445,7 @@ function nucleoWirwir(oscilador, filtroZ) {
         eK[k] = Math.max(0, val(p, `${pre}e`, 0)) / 1e3 * fm;
         sK[k] = Math.max(0, val(p, `${pre}s`, 0)) / 1e3 * fm;
         tK[k] = Math.max(0, val(p, `${pre}t`, 0)) / 1e3 * fm;
+        hK[k] = Math.max(0, val(p, `${pre}h`, 0)) / 1e3 * fm;
         const pn = (de === 0 || de === 1) && (eK[k] > 0 || sK[k] > 0 || tK[k] > 0);
         pnK[k] = pn;
         volK[k] = pn && de === 1;
@@ -4122,6 +4127,9 @@ var TEXTOS = {
   "Al soltar del vaiv\xE9n 2": ["LFO 2 release fade", "LFO 2 ao soltar", "LFO 2 au rel\xE2chement", "LFO 2 askatzean", "LFO 2 \u043F\u0440\u0438 \u043E\u0442\u043F\u0443\u0441\u043A\u0430\u043D\u0438\u0438", "LFO 2\u306E\u30EA\u30EA\u30FC\u30B9", "LFO 2 \uB9B4\uB9AC\uC2A4", "LFO 2 \u677E\u5F00\u65F6", "LFO 2 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E1B\u0E25\u0E48\u0E2D\u0E22"],
   "Se apaga en (vaiv\xE9n 1)": ["LFO 1 fade-out", "LFO 1 se apaga em", "Extinction du LFO 1", "LFO 1 itzaltzen da", "\u0417\u0430\u0442\u0443\u0445\u0430\u043D\u0438\u0435 LFO 1", "LFO 1\u306E\u30D5\u30A7\u30FC\u30C9\u30A2\u30A6\u30C8", "LFO 1 \uD398\uC774\uB4DC \uC544\uC6C3", "LFO 1 \u6E10\u5F31", "\u0E01\u0E32\u0E23\u0E40\u0E1F\u0E14\u0E2D\u0E2D\u0E01\u0E02\u0E2D\u0E07 LFO 1"],
   "Se apaga en (vaiv\xE9n 2)": ["LFO 2 fade-out", "LFO 2 se apaga em", "Extinction du LFO 2", "LFO 2 itzaltzen da", "\u0417\u0430\u0442\u0443\u0445\u0430\u043D\u0438\u0435 LFO 2", "LFO 2\u306E\u30D5\u30A7\u30FC\u30C9\u30A2\u30A6\u30C8", "LFO 2 \uD398\uC774\uB4DC \uC544\uC6C3", "LFO 2 \u6E10\u5F31", "\u0E01\u0E32\u0E23\u0E40\u0E1F\u0E14\u0E2D\u0E2D\u0E01\u0E02\u0E2D\u0E07 LFO 2"],
+  "Dura (vaiv\xE9n 1)": ["LFO 1 hold", "Dura\xE7\xE3o do LFO 1", "Maintien du LFO 1", "LFO 1aren iraupena", "\u0423\u0434\u0435\u0440\u0436\u0430\u043D\u0438\u0435 LFO 1", "LFO 1\u306E\u30DB\u30FC\u30EB\u30C9", "LFO 1 \uD640\uB4DC", "LFO 1 \u4FDD\u6301", "\u0E01\u0E32\u0E23\u0E04\u0E49\u0E32\u0E07\u0E02\u0E2D\u0E07 LFO 1"],
+  "Dura (vaiv\xE9n 2)": ["LFO 2 hold", "Dura\xE7\xE3o do LFO 2", "Maintien du LFO 2", "LFO 2aren iraupena", "\u0423\u0434\u0435\u0440\u0436\u0430\u043D\u0438\u0435 LFO 2", "LFO 2\u306E\u30DB\u30FC\u30EB\u30C9", "LFO 2 \uD640\uB4DC", "LFO 2 \u4FDD\u6301", "\u0E01\u0E32\u0E23\u0E04\u0E49\u0E32\u0E07\u0E02\u0E2D\u0E07 LFO 2"],
+  Dura: ["Hold", "Dura", "Maintien", "Iraupena", "\u0423\u0434\u0435\u0440\u0436\u0430\u043D\u0438\u0435", "\u30DB\u30FC\u30EB\u30C9", "\uD640\uB4DC", "\u4FDD\u6301", "\u0E04\u0E49\u0E32\u0E07"],
   "Al soltar": ["On release", "Ao soltar", "Au rel\xE2chement", "Askatzean", "\u041F\u0440\u0438 \u043E\u0442\u043F\u0443\u0441\u043A\u0430\u043D\u0438\u0438", "\u30EA\u30EA\u30FC\u30B9\u6642", "\uB193\uC744 \uB54C", "\u677E\u5F00\u65F6", "\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E1B\u0E25\u0E48\u0E2D\u0E22"],
   "Se apaga en": ["Fades out in", "Apaga em", "S'\xE9teint en", "Itzaltzen da", "\u0417\u0430\u0442\u0443\u0445\u0430\u0435\u0442 \u0437\u0430", "\u30D5\u30A7\u30FC\u30C9\u30A2\u30A6\u30C8", "\uC0AC\uB77C\uC9C0\uB294 \uC2DC\uAC04", "\u6E10\u5F31\u65F6\u95F4", "\u0E08\u0E32\u0E07\u0E2B\u0E32\u0E22\u0E43\u0E19"],
   "Ligado entre muestras": ["Legato across samples", "Ligado entre amostras", "Legato entre \xE9chantillons", "Lotura laginen artean", "\u041B\u0435\u0433\u0430\u0442\u043E \u043C\u0435\u0436\u0434\u0443 \u0441\u044D\u043C\u043F\u043B\u0430\u043C\u0438", "\u30B5\u30F3\u30D7\u30EB\u9593\u306E\u30EC\u30AC\u30FC\u30C8", "\uC0D8\uD50C \uAC04 \uB808\uAC00\uD1A0", "\u91C7\u6837\u95F4\u8FDE\u594F", "\u0E40\u0E25\u0E01\u0E32\u0E42\u0E15\u0E02\u0E49\u0E32\u0E21\u0E41\u0E0B\u0E21\u0E40\u0E1B\u0E34\u0E25"],

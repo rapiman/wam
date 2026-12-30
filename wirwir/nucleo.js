@@ -129,6 +129,9 @@ export function nucleoWirwir(oscilador, filtroZ) {
     // el instrumento a la vez, también sobre la cola).
     { id: `l${k}e`, nombre: `Entrada del vaivén ${k}`, corto: 'Entrada', grupo: `v${k}`, min: 0, max: 3000, defecto: 0, unidad: 'ms', paso: 1 },
     { id: `l${k}s`, nombre: `Al soltar del vaivén ${k}`, corto: 'Al soltar', grupo: `v${k}`, min: 0, max: 3000, defecto: 0, unidad: 'ms', paso: 1 },
+    // (JP: «lo mismo con el vibrato, sostenido o cuánto dura») «Dura»: cuánto se queda entero, pasada la
+    // entrada, antes de empezar a apagarse; con «Se apaga en» en 0, sostenido mientras dure la nota.
+    { id: `l${k}h`, nombre: `Dura (vaivén ${k})`, corto: 'Dura', grupo: `v${k}`, min: 0, max: 20000, defecto: 0, unidad: 'ms', paso: 10 },
     { id: `l${k}t`, nombre: `Se apaga en (vaivén ${k})`, corto: 'Se apaga en', grupo: `v${k}`, min: 0, max: 20000, defecto: 0, unidad: 'ms', paso: 10 },
   ];
   const ruta = (r) => [
@@ -331,10 +334,11 @@ export function nucleoWirwir(oscilador, filtroZ) {
     const eK = [0, 0];
     const sK = [0, 0];
     const tK = [0, 0];
+    const hK = [0, 0];
     const fV = (v, k) => {
       if (!pnK[k]) return 1;
       let f = eK[k] > 0 ? Math.min(1, v.edad / eK[k]) : 1;
-      if (tK[k] > 0) f *= Math.max(0, 1 - Math.max(0, v.edad - eK[k]) / tK[k]);
+      if (tK[k] > 0) f *= Math.max(0, 1 - Math.max(0, v.edad - eK[k] - hK[k]) / tK[k]);
       if (sK[k] > 0 && v.edadSuelta >= 0) f *= Math.max(0, 1 - (v.edad - v.edadSuelta) / sK[k]);
       return f;
     };
@@ -1022,6 +1026,7 @@ export function nucleoWirwir(oscilador, filtroZ) {
         eK[k] = (Math.max(0, val(p, `${pre}e`, 0)) / 1000) * fm;
         sK[k] = (Math.max(0, val(p, `${pre}s`, 0)) / 1000) * fm;
         tK[k] = (Math.max(0, val(p, `${pre}t`, 0)) / 1000) * fm;
+        hK[k] = (Math.max(0, val(p, `${pre}h`, 0)) / 1000) * fm;
         const pn = (de === 0 || de === 1) && (eK[k] > 0 || sK[k] > 0 || tK[k] > 0);
         pnK[k] = pn;
         volK[k] = pn && de === 1;

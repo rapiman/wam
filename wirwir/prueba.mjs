@@ -161,6 +161,10 @@ const la = [tono(0.5, 440, 2)];
   const { L: L4 } = correr(s4, 1.6, [[0, 'on', 69]], PD({ ...base, l1t: 1000 }));
   a.mayorQue('con «Se apaga en» 1 s, al comienzo se mueve (dB)', vaiven(L4, 0.05, 0.3), 6);
   a.menorQue('… y pasado el segundo, con la tecla apretada, ya no (dB)', vaiven(L4, 1.1, 1.5), 0.5);
+  const s5 = nuevo([zona], [['la', la, FM]]);
+  const { L: L5 } = correr(s5, 1.6, [[0, 'on', 69]], PD({ ...base, l1h: 800, l1t: 300 }));
+  a.mayorQue('con «Dura» 0,8 s y «Se apaga en» 0,3 s, a los 0,6 s sigue entero (dB)', vaiven(L5, 0.5, 0.75), 20);
+  a.menorQue('… y pasado 1,1 s ya no (dB)', vaiven(L5, 1.2, 1.5), 0.5);
 }
 
 // --- «Ligado» a una nota de otra zona: no vuelve a atacar (parte en el loop) y el paso no hace clic
