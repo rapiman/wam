@@ -11,6 +11,9 @@ decisión está en `DISENO.md`; lo que viene, en `ROADMAP.md`. Versión del desc
   la cola real de la sala al soltar.
 - **Flauta traversa** (VSCO 2 CE, CC0): la primera de los vientos, tomas sin vibrato y el vibrato en
   los vaivenes, medido en las tomas con vibrato.
+- Vaivén por nota: «Entrada», «Al soltar» y «Se apaga en» (con altura o volumen de destino); la flauta
+  ya no ondula la cola.
+- **Clarinete** (VSCO 2 CE), sin vibrato.
 
 Presets de fábrica con audios de instrumentos reales (las muestras en que se basan los romplers, no
 la ROM de un rompler). Todos con el volumen igualado: con la misma frase quedan en el mismo RMS

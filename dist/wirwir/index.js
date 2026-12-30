@@ -1612,7 +1612,15 @@ function nucleoWirwir(oscilador, filtroZ) {
     { id: `l${k}f`, nombre: `Forma del vaiv\xE9n ${k}`, corto: "Forma", grupo: `v${k}`, tipo: "choice", opciones: FORMAS, defecto: 0, min: 0, max: FORMAS.length - 1 },
     { id: `l${k}v`, nombre: `Velocidad del vaiv\xE9n ${k}`, corto: "Velocidad", grupo: `v${k}`, min: 0.05, max: 30, defecto: 2, unidad: "Hz", paso: 0.01, dec: 2, log: true },
     { id: `l${k}p`, nombre: `Profundidad del vaiv\xE9n ${k}`, corto: "Profundidad", grupo: `v${k}`, min: 0, max: 100, defecto: 0, unidad: "%", paso: 1 },
-    { id: `l${k}d`, nombre: `Destino del vaiv\xE9n ${k}`, corto: "Destino", grupo: `v${k}`, tipo: "choice", opciones: DESTINOS, defecto: k === 1 ? 0 : 2, min: 0, max: DESTINOS.length - 1 }
+    { id: `l${k}d`, nombre: `Destino del vaiv\xE9n ${k}`, corto: "Destino", grupo: `v${k}`, tipo: "choice", opciones: DESTINOS, defecto: k === 1 ? 0 : 2, min: 0, max: DESTINOS.length - 1 },
+    // (2026-12-30, JP: «que vaya matando el vibrato») con altura o volumen de destino, el vaivén va por
+    // nota: entra de a poco en «Entrada» ms desde que se toca y se apaga en «Al soltar» ms al soltar.
+    // Y con «Se apaga en» (JP: «un vibrato que no sea infinito, que se vaya apagando si es largo»), pasada
+    // la entrada se va apagando solo, aunque la tecla siga, en esos ms. En 0 las tres, como antes (todo
+    // el instrumento a la vez, también sobre la cola).
+    { id: `l${k}e`, nombre: `Entrada del vaiv\xE9n ${k}`, corto: "Entrada", grupo: `v${k}`, min: 0, max: 3e3, defecto: 0, unidad: "ms", paso: 1 },
+    { id: `l${k}s`, nombre: `Al soltar del vaiv\xE9n ${k}`, corto: "Al soltar", grupo: `v${k}`, min: 0, max: 3e3, defecto: 0, unidad: "ms", paso: 1 },
+    { id: `l${k}t`, nombre: `Se apaga en (vaiv\xE9n ${k})`, corto: "Se apaga en", grupo: `v${k}`, min: 0, max: 2e4, defecto: 0, unidad: "ms", paso: 10 }
   ];
   const ruta = (r) => [
     { id: `m${r}f`, nombre: `Ruta ${r}: fuente`, corto: "Fuente", grupo: `m${r}`, tipo: "choice", opciones: FUENTES_M, defecto: 0, min: 0, max: FUENTES_M.length - 1 },
@@ -1793,6 +1801,20 @@ function nucleoWirwir(oscilador, filtroZ) {
       return semilla / 2147483648 - 1;
     };
     let mVol = new Float32Array(128);
+    let mVk = [new Float32Array(128), new Float32Array(128)];
+    const altK = [0, 0];
+    const pnK = [false, false];
+    const volK = [false, false];
+    const eK = [0, 0];
+    const sK = [0, 0];
+    const tK = [0, 0];
+    const fV = (v2, k) => {
+      if (!pnK[k]) return 1;
+      let f = eK[k] > 0 ? Math.min(1, v2.edad / eK[k]) : 1;
+      if (tK[k] > 0) f *= Math.max(0, 1 - Math.max(0, v2.edad - eK[k]) / tK[k]);
+      if (sK[k] > 0 && v2.edadSuelta >= 0) f *= Math.max(0, 1 - (v2.edad - v2.edadSuelta) / sK[k]);
+      return f;
+    };
     let mFil = new Float32Array(128);
     let mDis = new Float32Array(128);
     let mPan = new Float32Array(128);
@@ -2154,6 +2176,8 @@ function nucleoWirwir(oscilador, filtroZ) {
         tecX: Math.max(-2.5, Math.min(2.5, (nota - 60) / 24)),
         soltada: false,
         soltadaHecha: false,
+        edad: 0,
+        edadSuelta: -1,
         ahogo: 0,
         ahogoN: 1,
         orden: orden++,
@@ -2331,6 +2355,7 @@ function nucleoWirwir(oscilador, filtroZ) {
       if (n <= 0) return;
       if (mVol.length < n) {
         mVol = new Float32Array(n);
+        mVk = [new Float32Array(n), new Float32Array(n)];
         mFil = new Float32Array(n);
         mDis = new Float32Array(n);
         mPan = new Float32Array(n);
@@ -2380,6 +2405,9 @@ function nucleoWirwir(oscilador, filtroZ) {
       let hayPan = false;
       for (let k = 0; k < 2; k++) {
         const pre = `l${k + 1}`;
+        pnK[k] = false;
+        volK[k] = false;
+        altK[k] = 0;
         const prof = Math.max(0, Math.min(100, val(p, `${pre}p`, 0))) / 100;
         const l = lfo[k];
         const ritmo = Math.max(0, val(p, `${pre}v`, 2)) * porRitmo[k] / fm;
@@ -2389,14 +2417,26 @@ function nucleoWirwir(oscilador, filtroZ) {
         }
         const fo = Math.round(val(p, `${pre}f`, 0));
         const de = Math.round(val(p, `${pre}d`, 0));
-        if (de === 0) altSt += forma(fo, l.fase, l) * 12 * prof * prof;
+        eK[k] = Math.max(0, val(p, `${pre}e`, 0)) / 1e3 * fm;
+        sK[k] = Math.max(0, val(p, `${pre}s`, 0)) / 1e3 * fm;
+        tK[k] = Math.max(0, val(p, `${pre}t`, 0)) / 1e3 * fm;
+        const pn = (de === 0 || de === 1) && (eK[k] > 0 || sK[k] > 0 || tK[k] > 0);
+        pnK[k] = pn;
+        volK[k] = pn && de === 1;
+        if (de === 0) {
+          const a = forma(fo, l.fase, l) * 12 * prof * prof;
+          if (pn) altK[k] = a;
+          else altSt += a;
+        }
         if (de === 4 && prof > 0) hayPan = true;
         const mV = lfoUsado[k] ? k === 0 ? mV1 : mV2 : null;
         for (let i = 0; i < n; i++) {
           const x = forma(fo, l.fase, l);
           if (mV) mV[i] = x;
-          if (de === 1) mVol[i] *= 1 - prof * (1 - x) / 2;
-          else if (de === 2) mFil[i] += x * prof * 4;
+          if (de === 1) {
+            if (pn) mVk[k][i] = prof * (1 - x) / 2;
+            else mVol[i] *= 1 - prof * (1 - x) / 2;
+          } else if (de === 2) mFil[i] += x * prof * 4;
           else if (de === 3) mDis[i] += x * prof * 24;
           else if (de === 4) mPan[i] += x * prof;
           else if (de === 5) mSyn[i] += x * prof * 8;
@@ -2434,6 +2474,7 @@ function nucleoWirwir(oscilador, filtroZ) {
         const v2 = voces[kv];
         if (v2.soltada && !v2.golpe && !v2.soltadaHecha) {
           v2.soltadaHecha = true;
+          v2.edadSuelta = v2.edad;
           for (const cap of v2.capas) {
             soltar(cap.eV);
             soltar(cap.eF);
@@ -2441,13 +2482,17 @@ function nucleoWirwir(oscilador, filtroZ) {
             saltarAlRelease(cap);
           }
         }
+        const f0 = fV(v2, 0);
+        const f1 = fV(v2, 1);
+        const altVoz = altK[0] * f0 + altK[1] * f1;
+        v2.edad += n;
         const ds = DS;
         for (let q = 0; q < v2.capas.length; q++) ds[q] = describir(v2, v2.capas[q], S[v2.capas[q].k], g3);
         if (v2.gl) {
           v2.gl *= Math.exp(-n / v2.glT);
           if (Math.abs(v2.gl) < 1e-3) v2.gl = 0;
         }
-        const subPaso = 440 * Math.pow(2, (v2.nota - 69 - 12 * subOct + afinar + altSt) / 12) / fm;
+        const subPaso = 440 * Math.pow(2, (v2.nota - 69 - 12 * subOct + afinar + altSt + altVoz) / 12) / fm;
         const primera = v2.capas.findIndex((x) => !x.muerta);
         let terminada = false;
         for (let j = 0; j < n; j++) {
@@ -2535,7 +2580,7 @@ function nucleoWirwir(oscilador, filtroZ) {
               cap.xK = Math.max(0, Math.min(1, d.g.xmi / 100 + rXm));
               if (cap.eV.fase === 5 || cap.eV.fase === 3 && d.vol.L[3] <= 0) cap.fin = true;
               else if (cap.fin) cap.fin = false;
-              const st = afinar + altSt + d.afi + d.alt.int * lp + rAlt + v2.gl + doblezSt;
+              const st = afinar + altSt + altVoz + d.afi + d.alt.int * lp + rAlt + v2.gl + doblezSt;
               if (c.osc) {
                 const sa = v2.nota - 69 + c.afinar + st;
                 if (cap.fKey !== sa) {
@@ -2794,7 +2839,7 @@ function nucleoWirwir(oscilador, filtroZ) {
             terminada = true;
             break;
           }
-          let gL = vol * mVol[j] * ah;
+          let gL = vol * mVol[j] * ah * (volK[0] ? 1 - f0 * mVk[0][j] : 1) * (volK[1] ? 1 - f1 * mVk[1][j] : 1);
           let gR = gL;
           if (hayPan) {
             const a = (Math.max(-1, Math.min(1, mPan[j])) + 1) * Math.PI / 4;
@@ -4042,6 +4087,15 @@ var TEXTOS = {
   "Profundidad del vaiv\xE9n 1": ["LFO 1 depth", "Profundidade do LFO 1", "Profondeur du LFO 1", "LFO 1aren sakonera", "\u0413\u043B\u0443\u0431\u0438\u043D\u0430 LFO 1", "LFO 1\u306E\u6DF1\u3055", "LFO 1 \uAE4A\uC774", "LFO 1 \u6DF1\u5EA6", "\u0E04\u0E27\u0E32\u0E21\u0E25\u0E36\u0E01\u0E02\u0E2D\u0E07 LFO 1"],
   "Profundidad del vaiv\xE9n 2": ["LFO 2 depth", "Profundidade do LFO 2", "Profondeur du LFO 2", "LFO 2aren sakonera", "\u0413\u043B\u0443\u0431\u0438\u043D\u0430 LFO 2", "LFO 2\u306E\u6DF1\u3055", "LFO 2 \uAE4A\uC774", "LFO 2 \u6DF1\u5EA6", "\u0E04\u0E27\u0E32\u0E21\u0E25\u0E36\u0E01\u0E02\u0E2D\u0E07 LFO 2"],
   "Destino del vaiv\xE9n 1": ["LFO 1 target", "Destino do LFO 1", "Cible du LFO 1", "LFO 1aren helburua", "\u0426\u0435\u043B\u044C LFO 1", "LFO 1\u306E\u9001\u308A\u5148", "LFO 1 \uB300\uC0C1", "LFO 1 \u76EE\u6807", "\u0E1B\u0E25\u0E32\u0E22\u0E17\u0E32\u0E07\u0E02\u0E2D\u0E07 LFO 1"],
+  "Entrada del vaiv\xE9n 1": ["LFO 1 fade-in", "Entrada do LFO 1", "Entr\xE9e du LFO 1", "LFO 1aren sarrera", "\u0412\u0445\u043E\u0434 LFO 1", "LFO 1\u306E\u30D5\u30A7\u30FC\u30C9\u30A4\u30F3", "LFO 1 \uD398\uC774\uB4DC \uC778", "LFO 1 \u6E10\u5165", "\u0E01\u0E32\u0E23\u0E40\u0E1F\u0E14\u0E40\u0E02\u0E49\u0E32\u0E02\u0E2D\u0E07 LFO 1"],
+  "Entrada del vaiv\xE9n 2": ["LFO 2 fade-in", "Entrada do LFO 2", "Entr\xE9e du LFO 2", "LFO 2aren sarrera", "\u0412\u0445\u043E\u0434 LFO 2", "LFO 2\u306E\u30D5\u30A7\u30FC\u30C9\u30A4\u30F3", "LFO 2 \uD398\uC774\uB4DC \uC778", "LFO 2 \u6E10\u5165", "\u0E01\u0E32\u0E23\u0E40\u0E1F\u0E14\u0E40\u0E02\u0E49\u0E32\u0E02\u0E2D\u0E07 LFO 2"],
+  "Al soltar del vaiv\xE9n 1": ["LFO 1 release fade", "LFO 1 ao soltar", "LFO 1 au rel\xE2chement", "LFO 1 askatzean", "LFO 1 \u043F\u0440\u0438 \u043E\u0442\u043F\u0443\u0441\u043A\u0430\u043D\u0438\u0438", "LFO 1\u306E\u30EA\u30EA\u30FC\u30B9", "LFO 1 \uB9B4\uB9AC\uC2A4", "LFO 1 \u677E\u5F00\u65F6", "LFO 1 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E1B\u0E25\u0E48\u0E2D\u0E22"],
+  "Al soltar del vaiv\xE9n 2": ["LFO 2 release fade", "LFO 2 ao soltar", "LFO 2 au rel\xE2chement", "LFO 2 askatzean", "LFO 2 \u043F\u0440\u0438 \u043E\u0442\u043F\u0443\u0441\u043A\u0430\u043D\u0438\u0438", "LFO 2\u306E\u30EA\u30EA\u30FC\u30B9", "LFO 2 \uB9B4\uB9AC\uC2A4", "LFO 2 \u677E\u5F00\u65F6", "LFO 2 \u0E40\u0E21\u0E37\u0E48\u0E2D\u0E1B\u0E25\u0E48\u0E2D\u0E22"],
+  "Se apaga en (vaiv\xE9n 1)": ["LFO 1 fade-out", "LFO 1 se apaga em", "Extinction du LFO 1", "LFO 1 itzaltzen da", "\u0417\u0430\u0442\u0443\u0445\u0430\u043D\u0438\u0435 LFO 1", "LFO 1\u306E\u30D5\u30A7\u30FC\u30C9\u30A2\u30A6\u30C8", "LFO 1 \uD398\uC774\uB4DC \uC544\uC6C3", "LFO 1 \u6E10\u5F31", "\u0E01\u0E32\u0E23\u0E40\u0E1F\u0E14\u0E2D\u0E2D\u0E01\u0E02\u0E2D\u0E07 LFO 1"],
+  "Se apaga en (vaiv\xE9n 2)": ["LFO 2 fade-out", "LFO 2 se apaga em", "Extinction du LFO 2", "LFO 2 itzaltzen da", "\u0417\u0430\u0442\u0443\u0445\u0430\u043D\u0438\u0435 LFO 2", "LFO 2\u306E\u30D5\u30A7\u30FC\u30C9\u30A2\u30A6\u30C8", "LFO 2 \uD398\uC774\uB4DC \uC544\uC6C3", "LFO 2 \u6E10\u5F31", "\u0E01\u0E32\u0E23\u0E40\u0E1F\u0E14\u0E2D\u0E2D\u0E01\u0E02\u0E2D\u0E07 LFO 2"],
+  "Al soltar": ["On release", "Ao soltar", "Au rel\xE2chement", "Askatzean", "\u041F\u0440\u0438 \u043E\u0442\u043F\u0443\u0441\u043A\u0430\u043D\u0438\u0438", "\u30EA\u30EA\u30FC\u30B9\u6642", "\uB193\uC744 \uB54C", "\u677E\u5F00\u65F6", "\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E1B\u0E25\u0E48\u0E2D\u0E22"],
+  "Se apaga en": ["Fades out in", "Apaga em", "S'\xE9teint en", "Itzaltzen da", "\u0417\u0430\u0442\u0443\u0445\u0430\u0435\u0442 \u0437\u0430", "\u30D5\u30A7\u30FC\u30C9\u30A2\u30A6\u30C8", "\uC0AC\uB77C\uC9C0\uB294 \uC2DC\uAC04", "\u6E10\u5F31\u65F6\u95F4", "\u0E08\u0E32\u0E07\u0E2B\u0E32\u0E22\u0E43\u0E19"],
+  Clarinete: ["Clarinet", "Clarinete", "Clarinette", "Klarinetea", "\u041A\u043B\u0430\u0440\u043D\u0435\u0442", "\u30AF\u30E9\u30EA\u30CD\u30C3\u30C8", "\uD074\uB77C\uB9AC\uB137", "\u5355\u7C27\u7BA1", "\u0E04\u0E25\u0E32\u0E23\u0E34\u0E40\u0E19\u0E47\u0E15"],
   "Destino del vaiv\xE9n 2": ["LFO 2 target", "Destino do LFO 2", "Cible du LFO 2", "LFO 2aren helburua", "\u0426\u0435\u043B\u044C LFO 2", "LFO 2\u306E\u9001\u308A\u5148", "LFO 2 \uB300\uC0C1", "LFO 2 \u76EE\u6807", "\u0E1B\u0E25\u0E32\u0E22\u0E17\u0E32\u0E07\u0E02\u0E2D\u0E07 LFO 2"],
   "Estirar al tempo": ["Stretch to tempo", "Esticar ao tempo", "\xC9tirer au tempo", "Tempora luzatu", "\u0420\u0430\u0441\u0442\u044F\u043D\u0443\u0442\u044C \u043F\u043E\u0434 \u0442\u0435\u043C\u043F", "\u30C6\u30F3\u30DD\u306B\u5408\u308F\u305B\u3066\u4F38\u7E2E", "\uD15C\uD3EC\uC5D0 \uB9DE\uCDB0 \uB298\uC774\uAE30", "\u6309\u901F\u5EA6\u4F38\u7F29", "\u0E22\u0E37\u0E14\u0E15\u0E32\u0E21\u0E08\u0E31\u0E07\u0E2B\u0E27\u0E30"],
   "Sin estirar": ["No stretch", "Sem esticar", "Sans \xE9tirer", "Luzatu gabe", "\u0411\u0435\u0437 \u0440\u0430\u0441\u0442\u044F\u0436\u0435\u043D\u0438\u044F", "\u4F38\u7E2E\u306A\u3057", "\uB298\uC774\uC9C0 \uC54A\uC74C", "\u4E0D\u4F38\u7F29", "\u0E44\u0E21\u0E48\u0E22\u0E37\u0E14"],
@@ -4941,6 +4995,18 @@ var FLAUTA = VCSL("flauta", [
   [93, "a6", 0, 1.4503, 10.0256, 10.5656],
   [96, "c7", 0, 1.5496, 5.1464, 5.7264]
 ]);
+var CLARINETE = VCSL("clarinete", [
+  [50, "d3", 0, 1.5437, 7.534, 9.454],
+  [53, "f3", 0, 1.5427, 8.6975, 9.8675],
+  [58, "as3", 0, 1.4518, 9.7801, 10.6701],
+  [62, "d4", 0, 1.5427, 9.7132, 10.2532],
+  [65, "f4", 0, 1.5483, 10.3257, 11.3657],
+  [70, "as4", 0, 1.549, 9.2946, 9.8346],
+  [74, "d5", 0, 1.5486, 9.5679, 11.2179],
+  [77, "f5", 0, 1.5489, 10.5693, 11.8993],
+  [82, "as5", 0, 1.55, 9.2443, 10.2143],
+  [86, "d6", 0, 1.5498, 9.2084, 9.5784]
+]);
 var MBIRA = VCSL("mbira", [[58, "as3", 54], [61, "cs4", -43], [63, "ds4", 42], [65, "f4", 54], [67, "g4", 11], [75, "ds5", 10], [77, "f5", 50], [83, "b5", -44], [90, "fs6", -24], [92, "gs6", 8]]);
 var FABRICA = [
   {
@@ -5249,7 +5315,8 @@ var FABRICA = [
   { nombre: "Clavec\xEDn", ...CLAVECIN, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 150 }, general: { vol: -2 } },
   { nombre: "Arpa", ...ARPA, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 800 }, general: { vol: -1.5 } },
   { nombre: "\xD3rgano de tubos", ...ORGANO, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 4e3 }, general: { vol: -3.5 } },
-  { nombre: "Flauta traversa", ...FLAUTA, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { vol: 4, l1f: 0, l1v: 5.15, l1p: 8, l1d: 0, l2f: 0, l2v: 5.15, l2p: 37, l2d: 1 } },
+  { nombre: "Flauta traversa", ...FLAUTA, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { vol: 3, l1f: 0, l1v: 5.15, l1p: 8, l1d: 0, l1e: 300, l1s: 150, l1t: 5e3, l2f: 0, l2v: 5.15, l2p: 37, l2d: 1, l2e: 300, l2s: 150, l2t: 5e3 } },
+  { nombre: "Clarinete", ...CLARINETE, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { vol: -5.5 } },
   { nombre: "Mbira", ...MBIRA, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 400 }, general: { vol: -2 } },
   // (2026-12-30, JP: «si es eléctrico, ¿no se puede simular desde la onda?») el piano FM del TX81Z,
   // hecho con osciladores, medido contra las muestras del TX81Z de VCSL (JP eligió este y no las

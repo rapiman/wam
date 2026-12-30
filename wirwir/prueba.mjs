@@ -132,6 +132,37 @@ const la = [tono(0.5, 440, 2)];
   a.ver('sin release (fin = lFin), al soltar sigue el loop como antes (Hz)', frecuencia(L2, ...tramo(0.35, 0.75)), 440, 5);
 }
 
+// --- el vaivén por nota (2026-12-30, JP: «que vaya matando el vibrato»): con «Entrada» entra de a
+// poco desde que se toca y con «Al soltar» se apaga al soltar; en 0 las dos, como antes
+{
+  // cuánto sube y baja el volumen en un tramo: el mayor pico de 5 ms sobre el menor, en dB
+  const vaiven = (x, s0, s1) => {
+    const P = [];
+    for (let i = Math.round(s0 * FM); i + 240 <= Math.round(s1 * FM); i += 240) P.push(pico(x.subarray(i, i + 240)));
+    return 20 * Math.log10(Math.max(...P) / Math.max(1e-9, Math.min(...P)));
+  };
+  const zona = { baja: 0, alta: 127, raiz: 69, capas: [{ m: 'la', ini: 0, lIni: 0.2, lFin: 1.8, fin: 1.8, loop: true }] };
+  const base = { atq: 0, vel: 0, sol: 3000, l1d: 1, l1p: 100, l1v: 10 };
+  const s = nuevo([zona], [['la', la, FM]]);
+  const { L } = correr(s, 1.2, [[0, 'on', 69], [0.5, 'off', 69]], PD({ ...base, l1s: 100 }));
+  a.mayorQue('con «Al soltar», el vaivén de volumen se oye mientras la tecla está (dB)', vaiven(L, 0.2, 0.45), 6);
+  // (la cola baja sola con el soltado: se compara con la misma nota sin vaivén)
+  const s0 = nuevo([zona], [['la', la, FM]]);
+  const { L: L0 } = correr(s0, 1.2, [[0, 'on', 69], [0.5, 'off', 69]], PD({ ...base, l1p: 0 }));
+  a.menorQue('… y a los 150 ms de soltar ya no: la cola baja igual que sin vaivén (dB de diferencia)', Math.abs(vaiven(L, 0.65, 1.1) - vaiven(L0, 0.65, 1.1)), 0.2);
+  const s2 = nuevo([zona], [['la', la, FM]]);
+  const { L: L2 } = correr(s2, 1, [[0, 'on', 69]], PD({ ...base, l1e: 600 }));
+  a.menorQue('con «Entrada» de 600 ms, al comienzo casi no se mueve (dB)', vaiven(L2, 0.01, 0.06), 1.5);
+  a.mayorQue('… y a los 0,7 s sí (dB)', vaiven(L2, 0.7, 0.95), 6);
+  const s3 = nuevo([zona], [['la', la, FM]]);
+  const { L: L3 } = correr(s3, 1.2, [[0, 'on', 69], [0.5, 'off', 69]], PD(base));
+  a.mayorQue('en 0 las dos, sigue después de soltar, como antes (dB)', vaiven(L3, 0.65, 1.1), 6);
+  const s4 = nuevo([zona], [['la', la, FM]]);
+  const { L: L4 } = correr(s4, 1.6, [[0, 'on', 69]], PD({ ...base, l1t: 1000 }));
+  a.mayorQue('con «Se apaga en» 1 s, al comienzo se mueve (dB)', vaiven(L4, 0.05, 0.3), 6);
+  a.menorQue('… y pasado el segundo, con la tecla apretada, ya no (dB)', vaiven(L4, 1.1, 1.5), 0.5);
+}
+
 // --- batería: el golpe suena entero aunque se suelte la tecla, y la misma nota ahoga a la anterior
 {
   const s = nuevo([{ baja: 36, alta: 36, raiz: 36, golpe: true, capas: [{ m: 'la', ini: 0, fin: 0.5 }] }], [['la', la, FM]]);
