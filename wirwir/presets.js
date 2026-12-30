@@ -388,6 +388,20 @@ export const FABRICA = [
   { nombre: 'Vibráfono', ...VIBRAFONO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 600 }, general: { vol: -12 } },
   { nombre: 'Xilófono', ...XILOFONO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 250 }, general: { vol: -1 } },
   { nombre: 'Glockenspiel', ...GLOCKENSPIEL, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 500 }, general: { vol: -2.5 } },
+  // (2026-12-30, JP: «si es eléctrico, ¿no se puede simular desde la onda?») el piano FM del TX81Z,
+  // hecho con osciladores, medido contra las muestras del TX81Z de VCSL (JP eligió este y no las
+  // muestras; «le faltan agudos»: más FM y la capa 3 lleva también el 3.º, 7.º, 9.º y 11.º; medido en la
+  // frase, el brillo queda cerca del de las muestras salvo sobre 8 kHz) (capa 1: seno a la octava que
+  // modula sin oírse; capa 2: el seno que suena, con su FM —salen los armónicos impares—; capa 3: una
+  // onda dibujada con el 2.º, 3.º y 7.º armónicos y el brillo del 13.º y el 15.º, que se apaga antes)
+  {
+    nombre: 'Piano FM',
+    inst: TODO([osc(SENO, { afinar: 12 }), osc(SENO), { osc: { forma: 4, ancho: 50, n: 16, arm: [0, 1, 0.5, 0, 0, 0, 0.3, 0, 0.08, 0, 0.06, 0, 0.18, 0, 0.14, 0] } }]),
+    capa1: { niv: -40, vat: 0.5, vdt: 1200, vbp: 45, vst: 2500, vsl: 0, vrt: 300 },
+    capa2: { xmo: 2, xmi: 34, vat: 0.5, vdt: 1000, vbp: 55, vst: 5000, vsl: 0, vrt: 300 },
+    capa3: { vat: 0.5, vdt: 450, vbp: 48, vst: 3000, vsl: 0, vrt: 200 },
+    general: { vol: -12 },
+  },
 ];
 
 // El estado (como el de `getState`) de un preset de fábrica: todos los parámetros como vienen,

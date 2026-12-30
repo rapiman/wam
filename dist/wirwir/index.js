@@ -3670,6 +3670,7 @@ var TEXTOS = {
   "Pad que respira": ["Breathing pad", "Pad que respira", "Pad qui respire", "Arnasten duen pad-a", "\u0414\u044B\u0448\u0430\u0449\u0438\u0439 \u043F\u044D\u0434", "\u547C\u5438\u3059\u308B\u30D1\u30C3\u30C9", "\uC228\uC26C\uB294 \uD328\uB4DC", "\u547C\u5438\u7684\u94FA\u5E95", "\u0E41\u0E1E\u0E14\u0E17\u0E35\u0E48\u0E2B\u0E32\u0E22\u0E43\u0E08"],
   "Bajo con sub": ["Sub bass", "Baixo com sub", "Basse avec sub", "Baxua sub-ekin", "\u0411\u0430\u0441 \u0441 \u0441\u0430\u0431\u043E\u043C", "\u30B5\u30D6\u4ED8\u304D\u30D9\u30FC\u30B9", "\uC11C\uBE0C \uBCA0\uC774\uC2A4", "\u5E26\u526F\u632F\u8361\u7684\u8D1D\u65AF", "\u0E40\u0E1A\u0E2A\u0E01\u0E31\u0E1A\u0E0B\u0E31\u0E1A"],
   "Golpe de caja": ["Snare hit", "Golpe de caixa", "Coup de caisse claire", "Danbor-kolpea", "\u0423\u0434\u0430\u0440 \u043C\u0430\u043B\u043E\u0433\u043E \u0431\u0430\u0440\u0430\u0431\u0430\u043D\u0430", "\u30B9\u30CD\u30A2\u306E\u4E00\u6253", "\uC2A4\uB124\uC5B4 \uD0C0\uACA9", "\u519B\u9F13\u4E00\u51FB", "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E15\u0E35\u0E2A\u0E41\u0E19\u0E23\u0E4C"],
+  "Piano FM": ["FM piano", "Piano FM", "Piano FM", "FM pianoa", "FM-\u043F\u0438\u0430\u043D\u043E", "FM\u30D4\u30A2\u30CE", "FM \uD53C\uC544\uB178", "FM\u94A2\u7434", "\u0E40\u0E1B\u0E35\u0E22\u0E42\u0E19 FM"],
   "Piano 12bit": ["12-bit piano", "Piano 12 bits", "Piano 12 bits", "12 biteko pianoa", "12-\u0431\u0438\u0442\u043D\u043E\u0435 \u0444\u043E\u0440\u0442\u0435\u043F\u0438\u0430\u043D\u043E", "12\u30D3\u30C3\u30C8\u30FB\u30D4\u30A2\u30CE", "12\uBE44\uD2B8 \uD53C\uC544\uB178", "12\u4F4D\u94A2\u7434", "\u0E40\u0E1B\u0E35\u0E22\u0E42\u0E19 12 \u0E1A\u0E34\u0E15"],
   "Marimba": ["Marimba", "Marimba", "Marimba", "Marinba", "\u041C\u0430\u0440\u0438\u043C\u0431\u0430", "\u30DE\u30EA\u30F3\u30D0", "\uB9C8\uB9BC\uBC14", "\u9A6C\u6797\u5DF4", "\u0E21\u0E32\u0E23\u0E34\u0E21\u0E1A\u0E32"],
   "Vibr\xE1fono": ["Vibraphone", "Vibrafone", "Vibraphone", "Bibrafonoa", "\u0412\u0438\u0431\u0440\u0430\u0444\u043E\u043D", "\u30D3\u30D6\u30E9\u30D5\u30A9\u30F3", "\uBE44\uBE0C\uB77C\uD3F0", "\u98A4\u97F3\u7434", "\u0E44\u0E27\u0E1A\u0E23\u0E32\u0E42\u0E1F\u0E19"],
@@ -5142,7 +5143,21 @@ var FABRICA = [
   { nombre: "Marimba", ...MARIMBA, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 300 }, general: { vol: -4.5 } },
   { nombre: "Vibr\xE1fono", ...VIBRAFONO, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 600 }, general: { vol: -12 } },
   { nombre: "Xil\xF3fono", ...XILOFONO, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 250 }, general: { vol: -1 } },
-  { nombre: "Glockenspiel", ...GLOCKENSPIEL, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 500 }, general: { vol: -2.5 } }
+  { nombre: "Glockenspiel", ...GLOCKENSPIEL, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 500 }, general: { vol: -2.5 } },
+  // (2026-12-30, JP: «si es eléctrico, ¿no se puede simular desde la onda?») el piano FM del TX81Z,
+  // hecho con osciladores, medido contra las muestras del TX81Z de VCSL (JP eligió este y no las
+  // muestras; «le faltan agudos»: más FM y la capa 3 lleva también el 3.º, 7.º, 9.º y 11.º; medido en la
+  // frase, el brillo queda cerca del de las muestras salvo sobre 8 kHz) (capa 1: seno a la octava que
+  // modula sin oírse; capa 2: el seno que suena, con su FM —salen los armónicos impares—; capa 3: una
+  // onda dibujada con el 2.º, 3.º y 7.º armónicos y el brillo del 13.º y el 15.º, que se apaga antes)
+  {
+    nombre: "Piano FM",
+    inst: TODO([osc(SENO, { afinar: 12 }), osc(SENO), { osc: { forma: 4, ancho: 50, n: 16, arm: [0, 1, 0.5, 0, 0, 0, 0.3, 0, 0.08, 0, 0.06, 0, 0.18, 0, 0.14, 0] } }]),
+    capa1: { niv: -40, vat: 0.5, vdt: 1200, vbp: 45, vst: 2500, vsl: 0, vrt: 300 },
+    capa2: { xmo: 2, xmi: 34, vat: 0.5, vdt: 1e3, vbp: 55, vst: 5e3, vsl: 0, vrt: 300 },
+    capa3: { vat: 0.5, vdt: 450, vbp: 48, vst: 3e3, vsl: 0, vrt: 200 },
+    general: { vol: -12 }
+  }
 ];
 function estadoDeFabrica(P, params) {
   const parameterValues = {};
