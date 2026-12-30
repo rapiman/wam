@@ -5147,13 +5147,13 @@ var FABRICA = [
   // (2026-12-30, JP: «si es eléctrico, ¿no se puede simular desde la onda?») el piano FM del TX81Z,
   // hecho con osciladores, medido contra las muestras del TX81Z de VCSL (JP eligió este y no las
   // muestras; «le faltan agudos»: más FM y la capa 3 lleva también el 3.º, 7.º, 9.º y 11.º; medido en la
-  // frase, el brillo queda cerca del de las muestras; JP: «dale los 32»: la onda de 32 armónicos, con
-  // los impares del 17.º al 31.º, cubre también lo de sobre 8 kHz) (capa 1: seno a la octava que
+  // frase, el brillo queda cerca del de las muestras salvo sobre 8 kHz; se probó la onda de 32
+  // armónicos y más pegada, y JP se quedó con esta: «es más FM y sin esos agudos chillones») (capa 1: seno a la octava que
   // modula sin oírse; capa 2: el seno que suena, con su FM —salen los armónicos impares—; capa 3: una
   // onda dibujada con el 2.º, 3.º y 7.º armónicos y el brillo del 13.º y el 15.º, que se apaga antes)
   {
     nombre: "Piano FM",
-    inst: TODO([osc(SENO, { afinar: 12 }), osc(SENO), { osc: { forma: 4, ancho: 50, n: 32, arm: [0, 1, 0.5, 0, 0, 0, 0.3, 0, 0.08, 0, 0.06, 0, 0.18, 0, 0.14, 0, 0.08, 0, 0.07, 0, 0.06, 0, 0.05, 0, 0.04, 0, 0.035, 0, 0.03, 0, 0.02, 0] } }]),
+    inst: TODO([osc(SENO, { afinar: 12 }), osc(SENO), { osc: { forma: 4, ancho: 50, n: 16, arm: [0, 1, 0.5, 0, 0, 0, 0.3, 0, 0.08, 0, 0.06, 0, 0.18, 0, 0.14, 0] } }]),
     capa1: { niv: -40, vat: 0.5, vdt: 1200, vbp: 45, vst: 2500, vsl: 0, vrt: 300 },
     capa2: { xmo: 2, xmi: 34, vat: 0.5, vdt: 1e3, vbp: 55, vst: 5e3, vsl: 0, vrt: 300 },
     capa3: { vat: 0.5, vdt: 450, vbp: 48, vst: 3e3, vsl: 0, vrt: 200 },
