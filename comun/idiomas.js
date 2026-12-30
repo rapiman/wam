@@ -52,6 +52,7 @@ const TEXTOS = {
   'Clavecín': ['Harpsichord', 'Cravo', 'Clavecin', 'Klabezina', 'Клавесин', 'チェンバロ', '하프시코드', '羽管键琴', 'ฮาร์ปซิคอร์ด'],
   'Arpa': ['Harp', 'Harpa', 'Harpe', 'Arpa', 'Арфа', 'ハープ', '하프', '竖琴', 'ฮาร์ป'],
   'Órgano de tubos': ['Pipe organ', 'Órgão de tubos', 'Orgue à tuyaux', 'Hodi-organoa', 'Духовой орган', 'パイプオルガン', '파이프 오르간', '管风琴', 'ไปป์ออร์แกน'],
+  'Flauta traversa': ['Flute', 'Flauta transversal', 'Flûte traversière', 'Zeharkako txirula', 'Поперечная флейта', 'フルート', '플루트', '长笛', 'ฟลูต'],
   'Mbira': ['Mbira', 'Mbira', 'Mbira', 'Mbira', 'Мбира', 'ムビラ', '음비라', '姆比拉', 'อึมบีรา'],
   'Glockenspiel': ['Glockenspiel', 'Glockenspiel', 'Glockenspiel', 'Glockenspiela', 'Глокеншпиль', 'グロッケンシュピール', '글로켄슈필', '钟琴', 'กล็อกเคนชปีล'],
 

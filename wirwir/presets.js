@@ -120,6 +120,23 @@ const ORGANO = VCSL('organo', [
   [81,'a5',0,1.9504,10.3219,11.3519],
   [84,'c6',0,1.9501,10.1041,11.2641]
 ]);
+// (2026-12-30, JP: «dale todo», «la sin vibrato y calcula el LFO») los vientos de VSCO 2 CE (CC0),
+// con el mismo armado que VCSL. La flauta traversa: las tomas sin vibrato (VSCO las nombra una octava
+// bajo lo que suena; se midió), una cada tercera mayor, con su loop y la cola real. El vibrato lo pone
+// el preset con los vaivenes, medido en las tomas con vibrato de VSCO (mediana de 13): 5,15 Hz, ±7,6
+// cents de altura (vaivén 1, profundidad √(7,6/1200) = 8 %) y ±2 dB de volumen (vaivén 2, 37 %).
+const FLAUTA = VCSL('flauta', [
+  [60, 'c4', 0, 1.4882, 9.7037, 9.9337],
+  [64, 'e4', 0, 1.4932, 10.1322, 10.7222],
+  [69, 'a4', 0, 1.5494, 9.032, 10.152],
+  [72, 'c5', 0, 1.5274, 9.1701, 10.0401],
+  [76, 'e5', 0, 1.5369, 8.8908, 9.5508],
+  [81, 'a5', 0, 1.5469, 12.3992, 12.8492],
+  [84, 'c6', 0, 1.45, 8.5089, 9.1789],
+  [88, 'e6', 0, 1.4509, 6.9049, 7.3349],
+  [93, 'a6', 0, 1.4503, 10.0256, 10.5656],
+  [96, 'c7', 0, 1.5496, 5.1464, 5.7264]
+]);
 const MBIRA = VCSL('mbira', [[58, 'as3', 54], [61, 'cs4', -43], [63, 'ds4', 42], [65, 'f4', 54], [67, 'g4', 11], [75, 'ds5', 10], [77, 'f5', 50], [83, 'b5', -44], [90, 'fs6', -24], [92, 'gs6', 8]]);
 export const FABRICA = [
   {
@@ -427,6 +444,7 @@ export const FABRICA = [
   { nombre: 'Clavecín', ...CLAVECIN, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 150 }, general: { vol: -2 } },
   { nombre: 'Arpa', ...ARPA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 800 }, general: { vol: -1.5 } },
   { nombre: 'Órgano de tubos', ...ORGANO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 4000 }, general: { vol: -3.5 } },
+  { nombre: 'Flauta traversa', ...FLAUTA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { vol: 4, l1f: 0, l1v: 5.15, l1p: 8, l1d: 0, l2f: 0, l2v: 5.15, l2p: 37, l2d: 1 } },
   { nombre: 'Mbira', ...MBIRA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 400 }, general: { vol: -2 } },
   // (2026-12-30, JP: «si es eléctrico, ¿no se puede simular desde la onda?») el piano FM del TX81Z,
   // hecho con osciladores, medido contra las muestras del TX81Z de VCSL (JP eligió este y no las

@@ -9,6 +9,8 @@ decisión está en `DISENO.md`; lo que viene, en `ROADMAP.md`. Versión del desc
   final de la vuelta del loop.
 - **Órgano de tubos** (VCSL, Simon Dalzell / Ivy Audio): el primero sostenido, con loop de unos 8 s y
   la cola real de la sala al soltar.
+- **Flauta traversa** (VSCO 2 CE, CC0): la primera de los vientos, tomas sin vibrato y el vibrato en
+  los vaivenes, medido en las tomas con vibrato.
 
 Presets de fábrica con audios de instrumentos reales (las muestras en que se basan los romplers, no
 la ROM de un rompler). Todos con el volumen igualado: con la misma frase quedan en el mismo RMS

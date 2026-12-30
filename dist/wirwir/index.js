@@ -3737,6 +3737,7 @@ var TEXTOS = {
   "Clavec\xEDn": ["Harpsichord", "Cravo", "Clavecin", "Klabezina", "\u041A\u043B\u0430\u0432\u0435\u0441\u0438\u043D", "\u30C1\u30A7\u30F3\u30D0\u30ED", "\uD558\uD504\uC2DC\uCF54\uB4DC", "\u7FBD\u7BA1\u952E\u7434", "\u0E2E\u0E32\u0E23\u0E4C\u0E1B\u0E0B\u0E34\u0E04\u0E2D\u0E23\u0E4C\u0E14"],
   "Arpa": ["Harp", "Harpa", "Harpe", "Arpa", "\u0410\u0440\u0444\u0430", "\u30CF\u30FC\u30D7", "\uD558\uD504", "\u7AD6\u7434", "\u0E2E\u0E32\u0E23\u0E4C\u0E1B"],
   "\xD3rgano de tubos": ["Pipe organ", "\xD3rg\xE3o de tubos", "Orgue \xE0 tuyaux", "Hodi-organoa", "\u0414\u0443\u0445\u043E\u0432\u043E\u0439 \u043E\u0440\u0433\u0430\u043D", "\u30D1\u30A4\u30D7\u30AA\u30EB\u30AC\u30F3", "\uD30C\uC774\uD504 \uC624\uB974\uAC04", "\u7BA1\u98CE\u7434", "\u0E44\u0E1B\u0E1B\u0E4C\u0E2D\u0E2D\u0E23\u0E4C\u0E41\u0E01\u0E19"],
+  "Flauta traversa": ["Flute", "Flauta transversal", "Fl\xFBte traversi\xE8re", "Zeharkako txirula", "\u041F\u043E\u043F\u0435\u0440\u0435\u0447\u043D\u0430\u044F \u0444\u043B\u0435\u0439\u0442\u0430", "\u30D5\u30EB\u30FC\u30C8", "\uD50C\uB8E8\uD2B8", "\u957F\u7B1B", "\u0E1F\u0E25\u0E39\u0E15"],
   "Mbira": ["Mbira", "Mbira", "Mbira", "Mbira", "\u041C\u0431\u0438\u0440\u0430", "\u30E0\u30D3\u30E9", "\uC74C\uBE44\uB77C", "\u59C6\u6BD4\u62C9", "\u0E2D\u0E36\u0E21\u0E1A\u0E35\u0E23\u0E32"],
   "Glockenspiel": ["Glockenspiel", "Glockenspiel", "Glockenspiel", "Glockenspiela", "\u0413\u043B\u043E\u043A\u0435\u043D\u0448\u043F\u0438\u043B\u044C", "\u30B0\u30ED\u30C3\u30B1\u30F3\u30B7\u30E5\u30D4\u30FC\u30EB", "\uAE00\uB85C\uCF04\uC288\uD544", "\u949F\u7434", "\u0E01\u0E25\u0E47\u0E2D\u0E01\u0E40\u0E04\u0E19\u0E0A\u0E1B\u0E35\u0E25"],
   // --- la onda dibujada de Wirwir (2026-11-29)
@@ -4928,6 +4929,18 @@ var ORGANO = VCSL("organo", [
   [81, "a5", 0, 1.9504, 10.3219, 11.3519],
   [84, "c6", 0, 1.9501, 10.1041, 11.2641]
 ]);
+var FLAUTA = VCSL("flauta", [
+  [60, "c4", 0, 1.4882, 9.7037, 9.9337],
+  [64, "e4", 0, 1.4932, 10.1322, 10.7222],
+  [69, "a4", 0, 1.5494, 9.032, 10.152],
+  [72, "c5", 0, 1.5274, 9.1701, 10.0401],
+  [76, "e5", 0, 1.5369, 8.8908, 9.5508],
+  [81, "a5", 0, 1.5469, 12.3992, 12.8492],
+  [84, "c6", 0, 1.45, 8.5089, 9.1789],
+  [88, "e6", 0, 1.4509, 6.9049, 7.3349],
+  [93, "a6", 0, 1.4503, 10.0256, 10.5656],
+  [96, "c7", 0, 1.5496, 5.1464, 5.7264]
+]);
 var MBIRA = VCSL("mbira", [[58, "as3", 54], [61, "cs4", -43], [63, "ds4", 42], [65, "f4", 54], [67, "g4", 11], [75, "ds5", 10], [77, "f5", 50], [83, "b5", -44], [90, "fs6", -24], [92, "gs6", 8]]);
 var FABRICA = [
   {
@@ -5236,6 +5249,7 @@ var FABRICA = [
   { nombre: "Clavec\xEDn", ...CLAVECIN, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 150 }, general: { vol: -2 } },
   { nombre: "Arpa", ...ARPA, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 800 }, general: { vol: -1.5 } },
   { nombre: "\xD3rgano de tubos", ...ORGANO, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 4e3 }, general: { vol: -3.5 } },
+  { nombre: "Flauta traversa", ...FLAUTA, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { vol: 4, l1f: 0, l1v: 5.15, l1p: 8, l1d: 0, l2f: 0, l2v: 5.15, l2p: 37, l2d: 1 } },
   { nombre: "Mbira", ...MBIRA, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 400 }, general: { vol: -2 } },
   // (2026-12-30, JP: «si es eléctrico, ¿no se puede simular desde la onda?») el piano FM del TX81Z,
   // hecho con osciladores, medido contra las muestras del TX81Z de VCSL (JP eligió este y no las
