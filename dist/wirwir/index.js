@@ -1753,6 +1753,11 @@ function nucleoWirwir(oscilador, filtroZ) {
     // (2026-11-30, del Massive) mono, ligado y portamento
     { id: "mono", nombre: "Modo de voces", corto: "Modo", grupo: "general", tipo: "choice", opciones: ["Polif\xF3nico", "Mono", "Ligado"], defecto: 0, min: 0, max: 2 },
     { id: "porta", nombre: "Portamento", grupo: "general", min: 0, max: 2e3, defecto: 0, unidad: "ms", paso: 1 },
+    // (2026-12-30, JP: «que sea un parámetro, quizá necesitamos diferentes ligados») en «Ligado», qué hace
+    // una nota ligada que cae en la muestra de otra zona: vuelve a atacar (como antes), se funde con la
+    // de antes partiendo en su loop (en «Fundido del ligado» ms), o sigue con la muestra que sonaba.
+    { id: "liga", nombre: "Ligado entre muestras", corto: "Entre muestras", grupo: "general", tipo: "choice", opciones: ["Vuelve a atacar", "Funde", "Sigue la muestra"], defecto: 0, min: 0, max: 2 },
+    { id: "ligaT", nombre: "Fundido del ligado", corto: "Fundido", grupo: "general", min: 5, max: 500, defecto: 40, unidad: "ms", paso: 1 },
     { id: "dist", nombre: "Distorsi\xF3n", grupo: "color", min: 0, max: 36, defecto: 0, unidad: "dB", paso: 0.5, dec: 1 },
     { id: "dmez", nombre: "Mezcla de la distorsi\xF3n", corto: "Mezcla", grupo: "color", min: 0, max: 100, defecto: 100, unidad: "%", paso: 1 },
     { id: "ruido", nombre: "Ruido", grupo: "color", min: 0, max: 100, defecto: 0, unidad: "%", paso: 1 },
@@ -2180,6 +2185,8 @@ function nucleoWirwir(oscilador, filtroZ) {
         edadSuelta: -1,
         ahogo: 0,
         ahogoN: 1,
+        entra: 0,
+        entraN: 1,
         orden: orden++,
         subFase: 0,
         // para la matriz: la tecla de −1 a 1 (Do 4 al centro, cinco octavas a cada lado), el azar de la
@@ -2208,7 +2215,8 @@ function nucleoWirwir(oscilador, filtroZ) {
       const porta = Math.max(0, val(p, "porta", 0));
       const glT = Math.max(1, porta / 1e3 * fm / 3);
       const vm = vozMono && voces.includes(vozMono) && !vozMono.ahogo ? vozMono : null;
-      if (modo === 2 && vm && !vm.soltada && !vm.golpe && zonaDe(nota) === zonaDe(vm.nota)) {
+      const lig = Math.round(val(p, "liga", 0));
+      if (modo === 2 && vm && !vm.soltada && !vm.golpe && (lig === 2 || zonaDe(nota) === zonaDe(vm.nota))) {
         vm.gl = porta > 0 ? vm.gl + vm.nota - nota : 0;
         vm.glT = glT;
         vm.nota = nota;
@@ -2216,9 +2224,22 @@ function nucleoWirwir(oscilador, filtroZ) {
         return;
       }
       const desdeNota = vm ? vm.nota + vm.gl : null;
-      if (vm) vm.ahogo = vm.ahogo || AHOGO_S * fm;
+      const ligar = modo === 2 && vm && !vm.soltada && !vm.golpe && lig === 1;
+      const ligaS = Math.max(5e-3, val(p, "ligaT", 40) / 1e3);
+      if (vm) vm.ahogo = vm.ahogo || (ligar ? ligaS : AHOGO_S) * fm;
       const nueva = notaOnPoli(nota, vel, p);
       if (!nueva) return;
+      if (ligar) {
+        nueva.entra = ligaS * fm;
+        nueva.entraN = 0;
+        nueva.edad = vm.edad;
+        for (const cap of nueva.capas) {
+          const c = cap.c;
+          if (c.osc || !c.loop) continue;
+          cap.pos = cap.pos2 = c.lIni;
+          cap.uP.fill(c.lIni);
+        }
+      }
       nueva.gl = desdeNota !== null && porta > 0 ? desdeNota - nota : 0;
       nueva.glT = glT;
       vozMono = nueva;
@@ -2505,6 +2526,14 @@ function nucleoWirwir(oscilador, filtroZ) {
               break;
             }
             ah = v2.ahogoN;
+          }
+          if (v2.entra) {
+            v2.entraN += 1 / v2.entra;
+            if (v2.entraN >= 1) {
+              v2.entraN = 1;
+              v2.entra = 0;
+            }
+            ah *= v2.entraN;
           }
           let oL = 0;
           let oR = 0;
@@ -4095,6 +4124,14 @@ var TEXTOS = {
   "Se apaga en (vaiv\xE9n 2)": ["LFO 2 fade-out", "LFO 2 se apaga em", "Extinction du LFO 2", "LFO 2 itzaltzen da", "\u0417\u0430\u0442\u0443\u0445\u0430\u043D\u0438\u0435 LFO 2", "LFO 2\u306E\u30D5\u30A7\u30FC\u30C9\u30A2\u30A6\u30C8", "LFO 2 \uD398\uC774\uB4DC \uC544\uC6C3", "LFO 2 \u6E10\u5F31", "\u0E01\u0E32\u0E23\u0E40\u0E1F\u0E14\u0E2D\u0E2D\u0E01\u0E02\u0E2D\u0E07 LFO 2"],
   "Al soltar": ["On release", "Ao soltar", "Au rel\xE2chement", "Askatzean", "\u041F\u0440\u0438 \u043E\u0442\u043F\u0443\u0441\u043A\u0430\u043D\u0438\u0438", "\u30EA\u30EA\u30FC\u30B9\u6642", "\uB193\uC744 \uB54C", "\u677E\u5F00\u65F6", "\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E1B\u0E25\u0E48\u0E2D\u0E22"],
   "Se apaga en": ["Fades out in", "Apaga em", "S'\xE9teint en", "Itzaltzen da", "\u0417\u0430\u0442\u0443\u0445\u0430\u0435\u0442 \u0437\u0430", "\u30D5\u30A7\u30FC\u30C9\u30A2\u30A6\u30C8", "\uC0AC\uB77C\uC9C0\uB294 \uC2DC\uAC04", "\u6E10\u5F31\u65F6\u95F4", "\u0E08\u0E32\u0E07\u0E2B\u0E32\u0E22\u0E43\u0E19"],
+  "Ligado entre muestras": ["Legato across samples", "Ligado entre amostras", "Legato entre \xE9chantillons", "Lotura laginen artean", "\u041B\u0435\u0433\u0430\u0442\u043E \u043C\u0435\u0436\u0434\u0443 \u0441\u044D\u043C\u043F\u043B\u0430\u043C\u0438", "\u30B5\u30F3\u30D7\u30EB\u9593\u306E\u30EC\u30AC\u30FC\u30C8", "\uC0D8\uD50C \uAC04 \uB808\uAC00\uD1A0", "\u91C7\u6837\u95F4\u8FDE\u594F", "\u0E40\u0E25\u0E01\u0E32\u0E42\u0E15\u0E02\u0E49\u0E32\u0E21\u0E41\u0E0B\u0E21\u0E40\u0E1B\u0E34\u0E25"],
+  "Entre muestras": ["Across samples", "Entre amostras", "Entre \xE9chantillons", "Laginen artean", "\u041C\u0435\u0436\u0434\u0443 \u0441\u044D\u043C\u043F\u043B\u0430\u043C\u0438", "\u30B5\u30F3\u30D7\u30EB\u9593", "\uC0D8\uD50C \uAC04", "\u91C7\u6837\u4E4B\u95F4", "\u0E02\u0E49\u0E32\u0E21\u0E41\u0E0B\u0E21\u0E40\u0E1B\u0E34\u0E25"],
+  "Vuelve a atacar": ["Retrigger", "Ataca de novo", "R\xE9attaque", "Berriro eraso", "\u041D\u043E\u0432\u0430\u044F \u0430\u0442\u0430\u043A\u0430", "\u30EA\u30C8\u30EA\u30AC\u30FC", "\uC7AC\uD2B8\uB9AC\uAC70", "\u91CD\u65B0\u8D77\u97F3", "\u0E40\u0E23\u0E34\u0E48\u0E21\u0E43\u0E2B\u0E21\u0E48"],
+  Funde: ["Crossfade", "Funde", "Fondu encha\xEEn\xE9", "Nahastu", "\u041A\u0440\u043E\u0441\u0441\u0444\u0435\u0439\u0434", "\u30AF\u30ED\u30B9\u30D5\u30A7\u30FC\u30C9", "\uD06C\uB85C\uC2A4\uD398\uC774\uB4DC", "\u4EA4\u53C9\u6E10\u53D8", "\u0E04\u0E23\u0E2D\u0E2A\u0E40\u0E1F\u0E14"],
+  "Sigue la muestra": ["Keep the sample", "Segue a amostra", "Garde l'\xE9chantillon", "Lagina mantendu", "\u0422\u043E\u0442 \u0436\u0435 \u0441\u044D\u043C\u043F\u043B", "\u540C\u3058\u30B5\u30F3\u30D7\u30EB", "\uAC19\uC740 \uC0D8\uD50C \uC720\uC9C0", "\u4FDD\u6301\u91C7\u6837", "\u0E43\u0E0A\u0E49\u0E41\u0E0B\u0E21\u0E40\u0E1B\u0E34\u0E25\u0E40\u0E14\u0E34\u0E21"],
+  "Fundido del ligado": ["Legato crossfade", "Fus\xE3o do ligado", "Fondu du legato", "Loturaren nahasketa", "\u041A\u0440\u043E\u0441\u0441\u0444\u0435\u0439\u0434 \u043B\u0435\u0433\u0430\u0442\u043E", "\u30EC\u30AC\u30FC\u30C8\u306E\u30AF\u30ED\u30B9\u30D5\u30A7\u30FC\u30C9", "\uB808\uAC00\uD1A0 \uD06C\uB85C\uC2A4\uD398\uC774\uB4DC", "\u8FDE\u594F\u6E10\u53D8", "\u0E04\u0E23\u0E2D\u0E2A\u0E40\u0E1F\u0E14\u0E40\u0E25\u0E01\u0E32\u0E42\u0E15"],
+  Fundido: ["Fade", "Fus\xE3o", "Fondu", "Nahasketa", "\u041F\u0435\u0440\u0435\u0445\u043E\u0434", "\u30D5\u30A7\u30FC\u30C9", "\uD398\uC774\uB4DC", "\u6E10\u53D8", "\u0E40\u0E1F\u0E14"],
+  Oboe: ["Oboe", "Obo\xE9", "Hautbois", "Oboea", "\u0413\u043E\u0431\u043E\u0439", "\u30AA\u30FC\u30DC\u30A8", "\uC624\uBCF4\uC5D0", "\u53CC\u7C27\u7BA1", "\u0E42\u0E2D\u0E42\u0E1A"],
   Clarinete: ["Clarinet", "Clarinete", "Clarinette", "Klarinetea", "\u041A\u043B\u0430\u0440\u043D\u0435\u0442", "\u30AF\u30E9\u30EA\u30CD\u30C3\u30C8", "\uD074\uB77C\uB9AC\uB137", "\u5355\u7C27\u7BA1", "\u0E04\u0E25\u0E32\u0E23\u0E34\u0E40\u0E19\u0E47\u0E15"],
   "Destino del vaiv\xE9n 2": ["LFO 2 target", "Destino do LFO 2", "Cible du LFO 2", "LFO 2aren helburua", "\u0426\u0435\u043B\u044C LFO 2", "LFO 2\u306E\u9001\u308A\u5148", "LFO 2 \uB300\uC0C1", "LFO 2 \u76EE\u6807", "\u0E1B\u0E25\u0E32\u0E22\u0E17\u0E32\u0E07\u0E02\u0E2D\u0E07 LFO 2"],
   "Estirar al tempo": ["Stretch to tempo", "Esticar ao tempo", "\xC9tirer au tempo", "Tempora luzatu", "\u0420\u0430\u0441\u0442\u044F\u043D\u0443\u0442\u044C \u043F\u043E\u0434 \u0442\u0435\u043C\u043F", "\u30C6\u30F3\u30DD\u306B\u5408\u308F\u305B\u3066\u4F38\u7E2E", "\uD15C\uD3EC\uC5D0 \uB9DE\uCDB0 \uB298\uC774\uAE30", "\u6309\u901F\u5EA6\u4F38\u7F29", "\u0E22\u0E37\u0E14\u0E15\u0E32\u0E21\u0E08\u0E31\u0E07\u0E2B\u0E27\u0E30"],
@@ -4985,7 +5022,7 @@ var ORGANO = VCSL("organo", [
 ]);
 var FLAUTA = VCSL("flauta", [
   [60, "c4", 0, 1.4882, 9.7037, 9.9337],
-  [64, "e4", 0, 1.4932, 10.1322, 10.7222],
+  [64, "e4", 0, 1.4501, 10.1322, 10.7222],
   [69, "a4", 0, 1.5494, 9.032, 10.152],
   [72, "c5", 0, 1.5274, 9.1701, 10.0401],
   [76, "e5", 0, 1.5369, 8.8908, 9.5508],
@@ -4996,16 +5033,27 @@ var FLAUTA = VCSL("flauta", [
   [96, "c7", 0, 1.5496, 5.1464, 5.7264]
 ]);
 var CLARINETE = VCSL("clarinete", [
-  [50, "d3", 0, 1.5437, 7.534, 9.454],
+  [50, "d3", 0, 1.5435, 7.534, 9.454],
   [53, "f3", 0, 1.5427, 8.6975, 9.8675],
   [58, "as3", 0, 1.4518, 9.7801, 10.6701],
   [62, "d4", 0, 1.5427, 9.7132, 10.2532],
-  [65, "f4", 0, 1.5483, 10.3257, 11.3657],
+  [65, "f4", 0, 1.548, 10.3257, 11.3657],
   [70, "as4", 0, 1.549, 9.2946, 9.8346],
-  [74, "d5", 0, 1.5486, 9.5679, 11.2179],
-  [77, "f5", 0, 1.5489, 10.5693, 11.8993],
-  [82, "as5", 0, 1.55, 9.2443, 10.2143],
-  [86, "d6", 0, 1.5498, 9.2084, 9.5784]
+  [74, "d5", 0, 1.5485, 9.5679, 11.2179],
+  [77, "f5", 0, 1.5188, 10.5693, 11.8993],
+  [82, "as5", 0, 1.5499, 9.2443, 10.2143],
+  [86, "d6", 0, 1.4699, 9.2084, 9.5784]
+]);
+var OBOE = VCSL("oboe", [
+  [58, "as3", 0, 1.5383, 12.3767, 13.4567],
+  [62, "d4", 0, 1.5499, 11.9572, 12.5672],
+  [65, "f4", 0, 1.4518, 8.9847, 9.6947],
+  [70, "as4", 0, 1.5485, 7.7436, 10.1436],
+  [74, "d5", 0, 1.5492, 8.9778, 9.6178],
+  [77, "f5", 0, 1.5336, 7.6864, 8.2164],
+  [82, "as5", 0, 1.451, 8.08, 8.76],
+  [86, "d6", 0, 1.5409, 8.6987, 9.3187],
+  [89, "f6", 0, 1.5498, 9.13, 9.76]
 ]);
 var MBIRA = VCSL("mbira", [[58, "as3", 54], [61, "cs4", -43], [63, "ds4", 42], [65, "f4", 54], [67, "g4", 11], [75, "ds5", 10], [77, "f5", 50], [83, "b5", -44], [90, "fs6", -24], [92, "gs6", 8]]);
 var FABRICA = [
@@ -5315,8 +5363,9 @@ var FABRICA = [
   { nombre: "Clavec\xEDn", ...CLAVECIN, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 150 }, general: { vol: -2 } },
   { nombre: "Arpa", ...ARPA, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 800 }, general: { vol: -1.5 } },
   { nombre: "\xD3rgano de tubos", ...ORGANO, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 4e3 }, general: { vol: -3.5 } },
-  { nombre: "Flauta traversa", ...FLAUTA, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { vol: 3, l1f: 0, l1v: 5.15, l1p: 8, l1d: 0, l1e: 300, l1s: 150, l1t: 5e3, l2f: 0, l2v: 5.15, l2p: 37, l2d: 1, l2e: 300, l2s: 150, l2t: 5e3 } },
-  { nombre: "Clarinete", ...CLARINETE, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { vol: -5.5 } },
+  { nombre: "Flauta traversa", ...FLAUTA, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { mono: 2, porta: 40, liga: 1, vol: -2.5, l1f: 0, l1v: 5.15, l1p: 8, l1d: 0, l1e: 300, l1s: 150, l1t: 5e3, l2f: 0, l2v: 5.15, l2p: 37, l2d: 1, l2e: 300, l2s: 150, l2t: 5e3 } },
+  { nombre: "Clarinete", ...CLARINETE, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { mono: 2, porta: 40, liga: 1, vol: -1.5 } },
+  { nombre: "Oboe", ...OBOE, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1e3 }, general: { mono: 2, porta: 40, liga: 1, vol: -2, l1f: 0, l1v: 4.7, l1p: 7, l1d: 0, l1e: 300, l1s: 150, l1t: 5e3, l2f: 0, l2v: 4.7, l2p: 37, l2d: 1, l2e: 300, l2s: 150, l2t: 5e3 } },
   { nombre: "Mbira", ...MBIRA, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 400 }, general: { vol: -2 } },
   // (2026-12-30, JP: «si es eléctrico, ¿no se puede simular desde la onda?») el piano FM del TX81Z,
   // hecho con osciladores, medido contra las muestras del TX81Z de VCSL (JP eligió este y no las

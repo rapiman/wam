@@ -77,7 +77,8 @@ muestras de 48 kHz, todas con raíz Do4, sin loops ni tramos de teclado. Lo medi
   se busca una muestra CC0 del instrumento en vez de insistir.
 - POR DECIDIR (JP): osciladores o muestras CC0; cuáles de los cinco; los nombres (ya hay un «Arpa»).
 
-Hechos de los vientos: Flauta traversa (con vibrato por nota), Clarinete. Siguen: oboe, fagot,
+Hechos de los vientos: Flauta traversa (con vibrato por nota), Clarinete, Oboe; una nota a la vez,
+ligado que funde entre muestras, nivel igualado. Siguen: fagot,
 píccolo, trompeta, trombón, corno, tuba (VSCO); flautas dulces, ocarina, armónicas, saxo tenor,
 saxello (VCSL).
 

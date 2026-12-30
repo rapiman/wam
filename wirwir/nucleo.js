@@ -263,6 +263,11 @@ export function nucleoWirwir(oscilador, filtroZ) {
     // (2026-11-30, del Massive) mono, ligado y portamento
     { id: 'mono', nombre: 'Modo de voces', corto: 'Modo', grupo: 'general', tipo: 'choice', opciones: ['Polifónico', 'Mono', 'Ligado'], defecto: 0, min: 0, max: 2 },
     { id: 'porta', nombre: 'Portamento', grupo: 'general', min: 0, max: 2000, defecto: 0, unidad: 'ms', paso: 1 },
+    // (2026-12-30, JP: «que sea un parámetro, quizá necesitamos diferentes ligados») en «Ligado», qué hace
+    // una nota ligada que cae en la muestra de otra zona: vuelve a atacar (como antes), se funde con la
+    // de antes partiendo en su loop (en «Fundido del ligado» ms), o sigue con la muestra que sonaba.
+    { id: 'liga', nombre: 'Ligado entre muestras', corto: 'Entre muestras', grupo: 'general', tipo: 'choice', opciones: ['Vuelve a atacar', 'Funde', 'Sigue la muestra'], defecto: 0, min: 0, max: 2 },
+    { id: 'ligaT', nombre: 'Fundido del ligado', corto: 'Fundido', grupo: 'general', min: 5, max: 500, defecto: 40, unidad: 'ms', paso: 1 },
     { id: 'dist', nombre: 'Distorsión', grupo: 'color', min: 0, max: 36, defecto: 0, unidad: 'dB', paso: 0.5, dec: 1 },
     { id: 'dmez', nombre: 'Mezcla de la distorsión', corto: 'Mezcla', grupo: 'color', min: 0, max: 100, defecto: 100, unidad: '%', paso: 1 },
     { id: 'ruido', nombre: 'Ruido', grupo: 'color', min: 0, max: 100, defecto: 0, unidad: '%', paso: 1 },
@@ -724,6 +729,8 @@ export function nucleoWirwir(oscilador, filtroZ) {
         edadSuelta: -1,
         ahogo: 0,
         ahogoN: 1,
+        entra: 0,
+        entraN: 1,
         orden: orden++,
         subFase: 0,
         // para la matriz: la tecla de −1 a 1 (Do 4 al centro, cinco octavas a cada lado), el azar de la
@@ -758,7 +765,8 @@ export function nucleoWirwir(oscilador, filtroZ) {
       const porta = Math.max(0, val(p, 'porta', 0));
       const glT = Math.max(1, ((porta / 1000) * fm) / 3);
       const vm = vozMono && voces.includes(vozMono) && !vozMono.ahogo ? vozMono : null;
-      if (modo === 2 && vm && !vm.soltada && !vm.golpe && zonaDe(nota) === zonaDe(vm.nota)) {
+      const lig = Math.round(val(p, 'liga', 0));
+      if (modo === 2 && vm && !vm.soltada && !vm.golpe && (lig === 2 || zonaDe(nota) === zonaDe(vm.nota))) {
         vm.gl = porta > 0 ? vm.gl + vm.nota - nota : 0;
         vm.glT = glT;
         vm.nota = nota;
@@ -766,9 +774,26 @@ export function nucleoWirwir(oscilador, filtroZ) {
         return;
       }
       const desdeNota = vm ? vm.nota + vm.gl : null;
-      if (vm) vm.ahogo = vm.ahogo || AHOGO_S * fm;
+      // (2026-12-30, JP: «al tocar una flauta y cambiar de nota no se cruzan así») ligada a una nota de
+      // otra zona, con «Funde»: la voz nueva no vuelve a atacar; parte en el loop de su muestra, entra en
+      // «Fundido del ligado»
+      // mientras la de antes se apaga en lo mismo, y sigue con el vibrato donde iba.
+      const ligar = modo === 2 && vm && !vm.soltada && !vm.golpe && lig === 1;
+      const ligaS = Math.max(0.005, val(p, 'ligaT', 40) / 1000);
+      if (vm) vm.ahogo = vm.ahogo || (ligar ? ligaS : AHOGO_S) * fm;
       const nueva = notaOnPoli(nota, vel, p);
       if (!nueva) return;
+      if (ligar) {
+        nueva.entra = ligaS * fm;
+        nueva.entraN = 0;
+        nueva.edad = vm.edad;
+        for (const cap of nueva.capas) {
+          const c = cap.c;
+          if (c.osc || !c.loop) continue;
+          cap.pos = cap.pos2 = c.lIni;
+          cap.uP.fill(c.lIni);
+        }
+      }
       nueva.gl = desdeNota !== null && porta > 0 ? desdeNota - nota : 0;
       nueva.glT = glT;
       vozMono = nueva;
@@ -1087,6 +1112,14 @@ export function nucleoWirwir(oscilador, filtroZ) {
               break;
             }
             ah = v.ahogoN;
+          }
+          if (v.entra) {
+            v.entraN += 1 / v.entra;
+            if (v.entraN >= 1) {
+              v.entraN = 1;
+              v.entra = 0;
+            }
+            ah *= v.entraN;
           }
           let oL = 0;
           let oR = 0;

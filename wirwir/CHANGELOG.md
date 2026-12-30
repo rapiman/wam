@@ -14,6 +14,11 @@ decisión está en `DISENO.md`; lo que viene, en `ROADMAP.md`. Versión del desc
 - Vaivén por nota: «Entrada», «Al soltar» y «Se apaga en» (con altura o volumen de destino); la flauta
   ya no ondula la cola.
 - **Clarinete** (VSCO 2 CE), sin vibrato.
+- **Oboe** (VSCO 2 CE), con vibrato por nota.
+- Los vientos, una nota a la vez (Ligado, 40 ms de portamento) y con el nivel de cada muestra igualado
+  (6 dB de pendiente del grave al agudo).
+- «Ligado entre muestras»: Vuelve a atacar (por defecto), Funde o Sigue la muestra; y «Fundido del
+  ligado» (ms).
 
 Presets de fábrica con audios de instrumentos reales (las muestras en que se basan los romplers, no
 la ROM de un rompler). Todos con el volumen igualado: con la misma frase quedan en el mismo RMS

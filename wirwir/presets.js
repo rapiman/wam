@@ -125,11 +125,13 @@ const ORGANO = VCSL('organo', [
 // bajo lo que suena; se midió), una cada tercera mayor, con su loop y la cola real. El vibrato lo pone
 // el preset con los vaivenes, medido en las tomas con vibrato de VSCO (mediana de 13): 5,15 Hz, ±7,6
 // cents de altura (vaivén 1, profundidad √(7,6/1200) = 8 %) y ±2 dB de volumen (vaivén 2, 37 %).
+// Ligado con 40 ms de portamento, como todos los vientos (JP: una nota a la vez; el órgano no), y entre
+// muestras «Funde» (JP: «al tocar una flauta y cambiar de nota no se cruzan así»).
 // Por nota (JP: «que vaya matando el vibrato»): entra en 300 ms, se apaga en 150 ms al soltar y, en
 // una nota larga, se va apagando en 5 s (JP: «un vibrato que no sea infinito»; los tiempos, a ojo).
 const FLAUTA = VCSL('flauta', [
   [60, 'c4', 0, 1.4882, 9.7037, 9.9337],
-  [64, 'e4', 0, 1.4932, 10.1322, 10.7222],
+  [64, 'e4', 0, 1.4501, 10.1322, 10.7222],
   [69, 'a4', 0, 1.5494, 9.032, 10.152],
   [72, 'c5', 0, 1.5274, 9.1701, 10.0401],
   [76, 'e5', 0, 1.5369, 8.8908, 9.5508],
@@ -143,16 +145,30 @@ const FLAUTA = VCSL('flauta', [
 // las nombra una octava abajo; se midió). Sin vibrato, como se toca: medido, ±1 cent y ±0,6 dB.
 // (El Fa#5 de VSCO queda fuera: no suena donde dice.)
 const CLARINETE = VCSL('clarinete', [
-  [50, 'd3', 0, 1.5437, 7.534, 9.454],
+  [50, 'd3', 0, 1.5435, 7.534, 9.454],
   [53, 'f3', 0, 1.5427, 8.6975, 9.8675],
   [58, 'as3', 0, 1.4518, 9.7801, 10.6701],
   [62, 'd4', 0, 1.5427, 9.7132, 10.2532],
-  [65, 'f4', 0, 1.5483, 10.3257, 11.3657],
+  [65, 'f4', 0, 1.548, 10.3257, 11.3657],
   [70, 'as4', 0, 1.549, 9.2946, 9.8346],
-  [74, 'd5', 0, 1.5486, 9.5679, 11.2179],
-  [77, 'f5', 0, 1.5489, 10.5693, 11.8993],
-  [82, 'as5', 0, 1.55, 9.2443, 10.2143],
-  [86, 'd6', 0, 1.5498, 9.2084, 9.5784]
+  [74, 'd5', 0, 1.5485, 9.5679, 11.2179],
+  [77, 'f5', 0, 1.5188, 10.5693, 11.8993],
+  [82, 'as5', 0, 1.5499, 9.2443, 10.2143],
+  [86, 'd6', 0, 1.4699, 9.2084, 9.5784]
+]);
+// El oboe: tomas sin vibrato (Sus, capa v3), una nota cada tercera mayor de Sib3 a Fa6 (nombradas una
+// octava abajo). Vibrato medido en las 18 tomas con vibrato (mediana): 4,7 Hz, ±5,2 cents (vaivén 1,
+// √(5,2/1200) = 7 %) y ±2 dB de volumen (vaivén 2, 37 %); por nota, como la flauta.
+const OBOE = VCSL('oboe', [
+  [58, 'as3', 0, 1.5383, 12.3767, 13.4567],
+  [62, 'd4', 0, 1.5499, 11.9572, 12.5672],
+  [65, 'f4', 0, 1.4518, 8.9847, 9.6947],
+  [70, 'as4', 0, 1.5485, 7.7436, 10.1436],
+  [74, 'd5', 0, 1.5492, 8.9778, 9.6178],
+  [77, 'f5', 0, 1.5336, 7.6864, 8.2164],
+  [82, 'as5', 0, 1.451, 8.08, 8.76],
+  [86, 'd6', 0, 1.5409, 8.6987, 9.3187],
+  [89, 'f6', 0, 1.5498, 9.13, 9.76]
 ]);
 const MBIRA = VCSL('mbira', [[58, 'as3', 54], [61, 'cs4', -43], [63, 'ds4', 42], [65, 'f4', 54], [67, 'g4', 11], [75, 'ds5', 10], [77, 'f5', 50], [83, 'b5', -44], [90, 'fs6', -24], [92, 'gs6', 8]]);
 export const FABRICA = [
@@ -461,8 +477,9 @@ export const FABRICA = [
   { nombre: 'Clavecín', ...CLAVECIN, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 150 }, general: { vol: -2 } },
   { nombre: 'Arpa', ...ARPA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 800 }, general: { vol: -1.5 } },
   { nombre: 'Órgano de tubos', ...ORGANO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 4000 }, general: { vol: -3.5 } },
-  { nombre: 'Flauta traversa', ...FLAUTA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { vol: 3, l1f: 0, l1v: 5.15, l1p: 8, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.15, l2p: 37, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
-  { nombre: 'Clarinete', ...CLARINETE, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { vol: -5.5 } },
+  { nombre: 'Flauta traversa', ...FLAUTA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -2.5, l1f: 0, l1v: 5.15, l1p: 8, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.15, l2p: 37, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
+  { nombre: 'Clarinete', ...CLARINETE, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -1.5 } },
+  { nombre: 'Oboe', ...OBOE, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -2, l1f: 0, l1v: 4.7, l1p: 7, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 4.7, l2p: 37, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Mbira', ...MBIRA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 400 }, general: { vol: -2 } },
   // (2026-12-30, JP: «si es eléctrico, ¿no se puede simular desde la onda?») el piano FM del TX81Z,
   // hecho con osciladores, medido contra las muestras del TX81Z de VCSL (JP eligió este y no las

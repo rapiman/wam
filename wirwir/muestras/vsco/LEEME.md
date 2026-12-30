@@ -1,6 +1,6 @@
 # Vientos de VSCO 2 CE
 
-Las muestras de las carpetas de vientos (`flauta/`, `clarinete/`, …), para los presets de fábrica del mismo nombre.
+Las muestras de las carpetas de vientos (`flauta/`, `clarinete/`, `oboe/`, …), para los presets de fábrica del mismo nombre.
 
 - Origen: **VSCO 2: Community Edition**, de Versilian Studios, https://github.com/sgossner/VSCO-2-CE
 - Licencia: **CC0 1.0** (dominio público), https://creativecommons.org/publicdomain/zero/1.0/
@@ -12,6 +12,10 @@ Las muestras de las carpetas de vientos (`flauta/`, `clarinete/`, …), para los
     ±7,6 cents de altura, ±2 dB de volumen.
   - Clarinete: `susLong`, capa `v2`, una nota cada tercera mayor de Re3 a Re6 (nombrados una octava
     abajo). Sin vibrato. El Fa#5 queda fuera (no suena donde dice). Piso de sala unos 50 dB bajo el pico.
+  - Oboe: `Sus`, capa `v3`, una nota cada tercera mayor de Sib3 a Fa6 (nombrados una octava abajo).
+    Vibrato medido: 4,7 Hz, ±5,2 cents, ±2 dB.
+- Nivel: cada nota se lleva a una recta que sube 6 dB del grave al agudo (en VSCO la flauta tenía 35 dB
+  entre el Do4 y el Do7).
 - Qué se cambió: recorte a 3 ms antes del ataque, con 2 ms de entrada; el loop (unos 8 s, con el
   empalme fundido en el archivo: 0,3 s, en el punto que mejor se parece) y la cola real al soltar;
   80 ms de fundido al final; estéreo, 44,1 kHz, 16 bits; una ganancia para todo el juego. Las

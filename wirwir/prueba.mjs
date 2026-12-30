@@ -163,6 +163,32 @@ const la = [tono(0.5, 440, 2)];
   a.menorQue('… y pasado el segundo, con la tecla apretada, ya no (dB)', vaiven(L4, 1.1, 1.5), 0.5);
 }
 
+// --- «Ligado» a una nota de otra zona: no vuelve a atacar (parte en el loop) y el paso no hace clic
+// (2026-12-30, JP: «al tocar una flauta y cambiar de nota no se cruzan así»). La muestra: una entrada
+// aguda (880 Hz, 0,2 s) y un loop en La (440 Hz).
+{
+  const m = new Float32Array(Math.round(1.5 * FM));
+  for (let i = 0; i < m.length; i++) m[i] = 0.5 * Math.sin((2 * Math.PI * (i < 0.2 * FM ? 880 : 440) * i) / FM);
+  const capa = { m: 'e', ini: 0, lIni: 0.3, lFin: 1.4, fin: 1.4, loop: true };
+  const zonas = [{ baja: 0, alta: 70, raiz: 69, capas: [capa] }, { baja: 71, alta: 127, raiz: 71, capas: [capa] }];
+  const s = nuevo(zonas, [['e', [m], FM]]);
+  const { L } = correr(s, 1.4, [[0, 'on', 69], [0.8, 'on', 71], [0.9, 'off', 69]], PD({ atq: 0, vel: 0, mono: 2, liga: 1 }));
+  a.ver('la primera nota ataca: su entrada suena (Hz)', frecuencia(L, ...tramo(0.03, 0.17)), 880, 15);
+  a.ver('la ligada de otra zona no ataca: suena su loop (Hz)', frecuencia(L, ...tramo(0.86, 1.0)), 440, 10);
+  let salto = 0;
+  for (let i = Math.round(0.79 * FM); i < Math.round(0.9 * FM); i++) salto = Math.max(salto, Math.abs(L[i] - L[i - 1]));
+  a.menorQue('el paso de una zona a otra no hace clic (mayor salto)', salto, 0.06);
+  const s2 = nuevo(zonas, [['e', [m], FM]]);
+  const { L: L2 } = correr(s2, 1.4, [[0, 'on', 69], [0.5, 'off', 69], [0.8, 'on', 71]], PD({ atq: 0, vel: 0, mono: 2, liga: 1 }));
+  a.ver('separada, en cambio, sí ataca (Hz)', frecuencia(L2, ...tramo(0.83, 0.97)), 880, 15);
+  const s3 = nuevo(zonas, [['e', [m], FM]]);
+  const { L: L3 } = correr(s3, 1.4, [[0, 'on', 69], [0.8, 'on', 71], [0.9, 'off', 69]], PD({ atq: 0, vel: 0, mono: 2 }));
+  a.ver('con «Vuelve a atacar» (el de siempre), la ligada de otra zona ataca (Hz)', frecuencia(L3, ...tramo(0.83, 0.97)), 880, 15);
+  const s4 = nuevo(zonas, [['e', [m], FM]]);
+  const { L: L4 } = correr(s4, 1.4, [[0, 'on', 69], [0.8, 'on', 71], [0.9, 'off', 69]], PD({ atq: 0, vel: 0, mono: 2, liga: 2 }));
+  a.ver('con «Sigue la muestra», la de antes sube un tono (Hz)', frecuencia(L4, ...tramo(0.86, 1.2)), 440 * 2 ** (2 / 12), 10);
+}
+
 // --- batería: el golpe suena entero aunque se suelte la tecla, y la misma nota ahoga a la anterior
 {
   const s = nuevo([{ baja: 36, alta: 36, raiz: 36, golpe: true, capas: [{ m: 'la', ini: 0, fin: 0.5 }] }], [['la', la, FM]]);
