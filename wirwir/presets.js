@@ -170,6 +170,80 @@ const OBOE = VCSL('oboe', [
   [86, 'd6', 0, 1.5409, 8.6987, 9.3187],
   [89, 'f6', 0, 1.5498, 9.13, 9.76]
 ]);
+// La trompeta (VSCO 2 CE): tomas sin vibrato (sus, capa v3), de Fa3 a Do6. Vibrato medido en sus 22 tomas con
+// vibrato: 5,7 Hz, ±14,8 cents (11 %), ±2,5 dB (44 %).
+const TROMPETA = VCSL('trompeta', [
+  [53, 'f3', 0, 1.4657, 4.4305, 5.5505],
+  [57, 'a3', 0, 1.5472, 4.8948, 5.8848],
+  [60, 'c4', 0, 1.5069, 5.9472, 6.9872],
+  [63, 'ds4', 0, 1.5485, 8.05, 9.38],
+  [67, 'g4', 0, 1.4978, 8.05, 9.28],
+  [70, 'as4', 0, 1.5037, 8.3688, 9.4488],
+  [74, 'd5', 0, 1.5488, 6.76, 8.04],
+  [77, 'f5', 0, 1.5112, 5.7854, 7.1654],
+  [81, 'a5', 0, 1.4503, 8.5112, 9.7912],
+  [84, 'c6', 0, 1.4762, 6.3373, 7.5573]
+]);
+// El trombón tenor (VSCO 2 CE): sus, capa v2, de Sib1 (pedal) a Fa4. Vibrato medido en sus 12 tomas con vibrato:
+// 4,75 Hz, ±9,7 cents (9 %), ±1,7 dB (32 %).
+const TROMBON = VCSL('trombon', [
+  [34, 'as1', 0, 1.4976, 3.0765, 4.1265],
+  [37, 'cs2', 0, 1.5462, 3.6675, 4.2575],
+  [39, 'ds2', 0, 1.5426, 5.2071, 6.2571],
+  [41, 'f2', 0, 1.541, 6.6502, 7.8802],
+  [46, 'as2', 0, 1.5449, 8.976, 9.336],
+  [50, 'd3', 0, 1.5483, 8.8015, 9.1515],
+  [53, 'f3', 0, 1.4934, 8.5031, 9.2631],
+  [60, 'c4', 0, 1.5488, 8.0159, 8.4359],
+  [63, 'ds4', 0, 1.4598, 11.8384, 13.0284],
+  [65, 'f4', 0, 1.5469, 10.0974, 11.0974]
+]);
+// El corno en Fa (VSCO 2 CE): sus, capa v2 (el Re5 y el Fa5, v1), de Do2 a Fa5. Sin vibrato, como se toca.
+const CORNO = VCSL('corno', [
+  [36, 'c2', 0, 1.469, 3.6515, 4.5615],
+  [39, 'ds2', 0, 1.5107, 4.7969, 5.4869],
+  [43, 'g2', 0, 1.4555, 6.3896, 7.2996],
+  [46, 'as2', 0, 1.4937, 14.74, 15.53],
+  [50, 'd3', 0, 1.4513, 13.4325, 14.6025],
+  [53, 'f3', 0, 1.5494, 13.5195, 14.4695],
+  [57, 'a3', 0, 1.4524, 13.2975, 14.3375],
+  [60, 'c4', 0, 1.5497, 11.3386, 12.4786],
+  [74, 'd5', 0, 1.451, 7.1714, 8.0614],
+  [77, 'f5', 0, 1.5496, 7.4333, 8.1933]
+]);
+// El saxo tenor (VCSL, CC0): las tomas sin vibrato (Non-Vibrato, vl2), una cada tercera mayor de Sib2 a
+// Mi6 (VCSL lo nombra una octava abajo; se midió). Vibrato medido en sus 19 tomas con vibrato: 4,9 Hz,
+// ±10,9 cents (10 %), ±1,4 dB (27 %).
+const SAXO = VCSL('saxo', [
+  [46, 'as2', 0, 1.4646, 7.36, 7.91],
+  [48, 'c3', 0, 1.4724, 7.6025, 8.1725],
+  [52, 'e3', 0, 1.54, 8.2193, 8.8593],
+  [56, 'gs3', 0, 1.4521, 6.1007, 6.6707],
+  [60, 'c4', 0, 1.5474, 6.73, 7.35],
+  [64, 'e4', 0, 1.5464, 6.9, 7.41],
+  [68, 'gs4', 0, 1.5194, 6.4515, 7.0115],
+  [72, 'c5', 0, 1.5485, 7.8178, 8.5078],
+  [76, 'e5', 0, 1.5498, 8.0483, 8.5583],
+  [80, 'gs5', 0, 1.4832, 5.1633, 5.6033],
+  [84, 'c6', 0, 1.5216, 6.3537, 6.7537],
+  [88, 'e6', 0, 1.4953, 5.0563, 5.6263]
+]);
+// La flauta dulce contralto barroca (VCSL, CC0): Sustain, de Fa4 a Mi6 (nombrada una octava abajo). Vibrato
+// medido en sus 12 tomas con vibrato: 5,15 Hz, ±6,6 cents (7 %), ±2,4 dB (42 %).
+const DULCE = VCSL('dulce', [
+  [65, 'f4', 0, 1.451, 16.6263, 16.8863],
+  [68, 'gs4', 0, 1.452, 12.5442, 12.8142],
+  [70, 'as4', 0, 1.4946, 15.2937, 15.6137],
+  [72, 'c5', 0, 1.4725, 7.8094, 8.1294],
+  [74, 'd5', 0, 1.5375, 8.8431, 9.1131],
+  [76, 'e5', 0, 1.5486, 11.7083, 12.0183],
+  [78, 'fs5', 0, 1.5494, 15.8602, 16.2202],
+  [80, 'gs5', 0, 1.4546, 12.073, 12.413],
+  [82, 'as5', 0, 1.4936, 11.5173, 11.8473],
+  [84, 'c6', 0, 1.488, 12.8587, 13.1587],
+  [86, 'd6', 0, 1.5488, 11.846, 12.186],
+  [88, 'e6', 0, 1.55, 12.0751, 12.4751]
+]);
 const MBIRA = VCSL('mbira', [[58, 'as3', 54], [61, 'cs4', -43], [63, 'ds4', 42], [65, 'f4', 54], [67, 'g4', 11], [75, 'ds5', 10], [77, 'f5', 50], [83, 'b5', -44], [90, 'fs6', -24], [92, 'gs6', 8]]);
 export const FABRICA = [
   {
@@ -480,6 +554,11 @@ export const FABRICA = [
   { nombre: 'Flauta traversa', ...FLAUTA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -2.5, l1f: 0, l1v: 5.15, l1p: 8, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.15, l2p: 37, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Clarinete', ...CLARINETE, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -1.5 } },
   { nombre: 'Oboe', ...OBOE, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -2, l1f: 0, l1v: 4.7, l1p: 7, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 4.7, l2p: 37, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
+  { nombre: 'Trompeta', ...TROMPETA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -1, l1f: 0, l1v: 5.7, l1p: 11, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.7, l2p: 44, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
+  { nombre: 'Trombón', ...TROMBON, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: 1, l1f: 0, l1v: 4.75, l1p: 9, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 4.75, l2p: 32, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
+  { nombre: 'Corno', ...CORNO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -2.5 } },
+  { nombre: 'Saxo tenor', ...SAXO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: 0, l1f: 0, l1v: 4.9, l1p: 10, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 4.9, l2p: 27, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
+  { nombre: 'Flauta dulce', ...DULCE, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -4.5, l1f: 0, l1v: 5.15, l1p: 7, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.15, l2p: 42, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Mbira', ...MBIRA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 400 }, general: { vol: -2 } },
   // (2026-12-30, JP: «si es eléctrico, ¿no se puede simular desde la onda?») el piano FM del TX81Z,
   // hecho con osciladores, medido contra las muestras del TX81Z de VCSL (JP eligió este y no las

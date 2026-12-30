@@ -1,6 +1,6 @@
 # Vientos de VSCO 2 CE
 
-Las muestras de las carpetas de vientos (`flauta/`, `clarinete/`, `oboe/`, …), para los presets de fábrica del mismo nombre.
+Las muestras de las carpetas de vientos (`flauta/`, `clarinete/`, `oboe/`, `trompeta/`, `trombon/`, `corno/`), para los presets de fábrica del mismo nombre.
 
 - Origen: **VSCO 2: Community Edition**, de Versilian Studios, https://github.com/sgossner/VSCO-2-CE
 - Licencia: **CC0 1.0** (dominio público), https://creativecommons.org/publicdomain/zero/1.0/
@@ -14,6 +14,10 @@ Las muestras de las carpetas de vientos (`flauta/`, `clarinete/`, `oboe/`, …),
     abajo). Sin vibrato. El Fa#5 queda fuera (no suena donde dice). Piso de sala unos 50 dB bajo el pico.
   - Oboe: `Sus`, capa `v3`, una nota cada tercera mayor de Sib3 a Fa6 (nombrados una octava abajo).
     Vibrato medido: 4,7 Hz, ±5,2 cents, ±2 dB.
+  - Trompeta: `sus`, capa `v3`, de Fa3 a Do6. Vibrato: 5,7 Hz, ±14,8 cents, ±2,5 dB.
+  - Trombón tenor: `sus`, capa `v2`, de Sib1 (pedal) a Fa4. Vibrato: 4,75 Hz, ±9,7 cents, ±1,7 dB.
+  - Corno en Fa: `sus`, capa `v2` (Re5 y Fa5, `v1`), de Do2 a Fa5. Sin vibrato.
+  Todos nombrados una octava bajo lo que suenan (se midió).
 - Nivel: cada nota se lleva a una recta que sube 6 dB del grave al agudo (en VSCO la flauta tenía 35 dB
   entre el Do4 y el Do7).
 - Qué se cambió: recorte a 3 ms antes del ataque, con 2 ms de entrada; el loop (unos 8 s, con el

@@ -1,4 +1,4 @@
-# Marimba, Vibráfono, Xilófono, Glockenspiel, Clavecín, Arpa, Mbira y Órgano de tubos
+# Marimba, Vibráfono, Xilófono, Glockenspiel, Clavecín, Arpa, Mbira, Órgano de tubos, Saxo tenor y Flauta dulce
 
 Las muestras de las carpetas `marimba/`, `vibrafono/`, `xilofono/`, `glockenspiel/`, `clavecin/`,
 `arpa/`, `mbira/` y `organo/`, para los presets de fábrica del mismo nombre.
@@ -24,3 +24,8 @@ Las muestras de las carpetas `marimba/`, `vibrafono/`, `xilofono/`, `glockenspie
   Manual fuerte (Man3Open), una nota cada tercera menor de Do1 a Do6. Cada archivo trae su loop
   (unos 8 s, con el empalme fundido en el archivo: 0,4 s) y la cola real de la sala al soltar;
   ganancia de +15 dB para todo el juego. Las posiciones del loop y del release van en el preset.
+- Los vientos de VCSL (`saxo/`, `dulce/`), armados como los de VSCO (ver `vsco/LEEME.md`): tomas sin
+  vibrato con loop y cola real, el vibrato medido en las tomas con vibrato, cada nota a una recta de
+  6 dB del grave al agudo. Saxo tenor (Non-Vibrato, vl2), una nota cada tercera mayor de Sib2 a Mi6;
+  vibrato 4,9 Hz, ±10,9 cents, ±1,4 dB. Flauta dulce contralto barroca (Sustain), de Fa4 a Mi6;
+  vibrato 5,15 Hz, ±6,6 cents, ±2,4 dB. VCSL los nombra una octava bajo lo que suenan (se midió).
