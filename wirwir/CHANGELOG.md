@@ -5,6 +5,11 @@ decisión está en `DISENO.md`; lo que viene, en `ROADMAP.md`. Versión del desc
 
 ## Sin publicar en Pizarrita (2026-12-30)
 
+- Al soltar, una capa con loop y release pasa al release enseguida (fundido de 30 ms), sin esperar el
+  final de la vuelta del loop.
+- **Órgano de tubos** (VCSL, Simon Dalzell / Ivy Audio): el primero sostenido, con loop de unos 8 s y
+  la cola real de la sala al soltar.
+
 Presets de fábrica con audios de instrumentos reales (las muestras en que se basan los romplers, no
 la ROM de un rompler). Todos con el volumen igualado: con la misma frase quedan en el mismo RMS
 (−22,4 dBFS) y ninguno pasa de −1 dBFS.

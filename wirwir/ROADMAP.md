@@ -21,6 +21,8 @@ partir por aquí.
 Los scripts con que se prepararon las muestras viven en wedwed, en `/root/wirwir-herramientas/`
 (copia de `/tmp/iowa/`, que puede borrarse). Los principales:
 
+- `sostenido.mjs <config.json>`: lo mismo para los sostenidos (órgano, vientos): ataque, loop con
+  empalme, release real; `sost-ver.mjs` y `fundamental.mjs` miden la envolvente y la altura.
 - `multi.mjs <config.json>`: recorta, filtra, mide la afinación (autocorrelación o FFT) y escribe las
   muestras y su `info.json`. Las configuraciones son los `*-vcsl.json`.
 - `oir-preset.mjs <nombre> <wav>`: toca la frase de prueba con un preset de fábrica y sugiere `vol`.
@@ -34,8 +36,9 @@ Los scripts con que se prepararon las muestras viven en wedwed, en `/root/wirwir
 Necesitan lo que las percusiones no: un **loop** limpio en cada muestra (`lIni…lFin`, con cruce) y
 el **release real de la muestra** (`lFin…fin`, suena al soltar; el diseño de la capa ya lo tiene).
 
-1. **Órgano de tubos** (VCSL, Pipe Organ). El primero: el loop más fácil de lograr limpio, para
-   afinar el método (buscar el loop, el cruce, el release) antes de los vientos.
+1. ~~**Órgano de tubos**~~ hecho (JP: «quedó bueno»). El método quedó en `sostenido.mjs` (en las
+   herramientas): loop largo con el empalme fundido en el archivo y la cola real; el núcleo salta al
+   release al soltar.
 2. **Vientos, todos:**
    - de VCSL: flautas dulces barrocas (soprano, alto, tenor, bajo), ocarina, armónicas Hohner, saxo
      tenor, saxello, órgano renacentista;

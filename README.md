@@ -129,4 +129,5 @@ Lo armado en `dist/` incluye `@webaudiomodules/sdk` (licencia MIT).
 Los audios de `wirwir/muestras/` no son código y tienen su propia licencia, dicha en el LEEME de
 cada carpeta: `piano/` y `piano12/` (los presets «Piano» y «Piano 12bit») vienen del Salamander Grand Piano de Alexander
 Holm, CC-BY-3.0; `marimba/`, `vibrafono/`, `xilofono/`, `glockenspiel/`, `clavecin/`, `arpa/` y `mbira/` vienen de la Versilian
-Community Sample Library, CC0 (ver `vcsl/LEEME.md`).
+Community Sample Library, CC0, y `organo/` de VCSL, grabado por Simon Dalzell (Ivy Audio), con
+derecho a redistribuirlo (ver `vcsl/LEEME.md`).

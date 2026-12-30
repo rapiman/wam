@@ -1770,6 +1770,7 @@ function nucleoWirwir(oscilador, filtroZ) {
   const CRUCE_S = 4e-3;
   const AHOGO_S = 6e-3;
   const BORDE_S = 2e-3;
+  const SALTO_S = 0.03;
   const UNI = 8;
   const CADA = 16;
   const dB = (x) => Math.pow(10, x / 20);
@@ -1966,6 +1967,35 @@ function nucleoWirwir(oscilador, filtroZ) {
       return x;
     };
     const parteDe = (c, pos) => pos < c.lIni ? 0 : pos < c.lFin ? 1 : 2;
+    const saltarAlRelease = (cap) => {
+      const c = cap.c;
+      if (c.osc || !c.loop) return;
+      const n = Math.max(1, Math.round(SALTO_S * fm));
+      if (c.fin - c.lFin < Math.round(SALTO_S * c.mu.fm)) return;
+      let algo = false;
+      cap.sL = -1;
+      cap.sR = -1;
+      if (cap.viva && cap.pos < c.lFin) {
+        cap.sL = cap.pos;
+        cap.pos = c.lFin;
+        algo = true;
+      }
+      if (cap.viva2 && cap.pos2 < c.lFin) {
+        cap.sR = cap.pos2;
+        cap.pos2 = c.lFin;
+        algo = true;
+      }
+      if (!cap.sU) cap.sU = new Float64Array(UNI);
+      for (let u = 0; u < UNI; u++) {
+        cap.sU[u] = -1;
+        if (cap.uV[u] && cap.uP[u] < c.lFin) {
+          cap.sU[u] = cap.uP[u];
+          cap.uP[u] = c.lFin;
+          algo = true;
+        }
+      }
+      if (algo) cap.sK = cap.sN = n;
+    };
     const MAXL = 8192;
     const lineaS = () => ({ b: new Float32Array(MAXL), i: 0 });
     const leerS = (l, d) => {
@@ -2408,6 +2438,7 @@ function nucleoWirwir(oscilador, filtroZ) {
             soltar(cap.eV);
             soltar(cap.eF);
             soltar(cap.eP);
+            saltarAlRelease(cap);
           }
         }
         const ds = DS;
@@ -2599,10 +2630,21 @@ function nucleoWirwir(oscilador, filtroZ) {
               const L = c.mu.c[0];
               const R = c.mu.c[1] || L;
               let cabezas = 0;
+              const sa = cap.sK > 0 ? cap.sK / cap.sN : 0;
+              const sgo = Math.sin(1.5707963267948966 * sa);
+              const sgn = Math.cos(1.5707963267948966 * sa);
               for (let u = 0; u < cap.uN; u++) {
                 if (!cap.uV[u]) continue;
                 let ps = cap.uP[u];
-                const x = (R === L ? cabeza(c, L, ps, enLoop) : 0.5 * (cabeza(c, L, ps, enLoop) + cabeza(c, R, ps, enLoop))) * cap.uS;
+                let x = (R === L ? cabeza(c, L, ps, enLoop) : 0.5 * (cabeza(c, L, ps, enLoop) + cabeza(c, R, ps, enLoop))) * cap.uS;
+                if (sa && cap.sU[u] >= 0) {
+                  let po = cap.sU[u];
+                  const xo = (R === L ? cabeza(c, L, po, true) : 0.5 * (cabeza(c, L, po, true) + cabeza(c, R, po, true))) * cap.uS;
+                  x = x * sgn + xo * sgo;
+                  po += cap.r[parteDe(c, po)] * cap.uRa[u];
+                  if (po >= c.lFin) po -= c.lFin - c.lIni;
+                  cap.sU[u] = po;
+                }
                 xL += x * cap.uGL[u];
                 xR += x * cap.uGR[u];
                 ps += cap.r[parteDe(c, ps)] * cap.uRa[u];
@@ -2611,6 +2653,7 @@ function nucleoWirwir(oscilador, filtroZ) {
                 cap.uP[u] = ps;
                 cabezas++;
               }
+              if (sa) cap.sK--;
               xL *= c.gL;
               xR *= c.gR;
               if (!cabezas) cap.muerta = true;
@@ -2629,6 +2672,22 @@ function nucleoWirwir(oscilador, filtroZ) {
                 cap.pos2 += cap.r[parteDe(c, cap.pos2)] * dB2;
                 if (enLoop && cap.pos2 >= c.lFin) cap.pos2 -= c.lFin - c.lIni;
                 if (cap.pos2 >= c.fin) cap.viva2 = false;
+              }
+              if (cap.sK > 0) {
+                const sa = cap.sK / cap.sN;
+                const sgo = Math.sin(1.5707963267948966 * sa);
+                const sgn = Math.cos(1.5707963267948966 * sa);
+                if (cap.sL >= 0) {
+                  xL = xL * sgn + cabeza(c, L, cap.sL, true) * c.gL * sgo;
+                  cap.sL += cap.r[parteDe(c, cap.sL)] * dA;
+                  if (cap.sL >= c.lFin) cap.sL -= c.lFin - c.lIni;
+                }
+                if (cap.sR >= 0) {
+                  xR = xR * sgn + cabeza(c, R, cap.sR, true) * c.gR * sgo;
+                  cap.sR += cap.r[parteDe(c, cap.sR)] * dB2;
+                  if (cap.sR >= c.lFin) cap.sR -= c.lFin - c.lIni;
+                }
+                cap.sK--;
               }
               if (!cap.viva && !cap.viva2) cap.muerta = true;
             }
@@ -3677,6 +3736,7 @@ var TEXTOS = {
   "Xil\xF3fono": ["Xylophone", "Xilofone", "Xylophone", "Xilofonoa", "\u041A\u0441\u0438\u043B\u043E\u0444\u043E\u043D", "\u30B7\u30ED\u30D5\u30A9\u30F3", "\uC2E4\uB85C\uD3F0", "\u6728\u7434", "\u0E44\u0E0B\u0E42\u0E25\u0E42\u0E1F\u0E19"],
   "Clavec\xEDn": ["Harpsichord", "Cravo", "Clavecin", "Klabezina", "\u041A\u043B\u0430\u0432\u0435\u0441\u0438\u043D", "\u30C1\u30A7\u30F3\u30D0\u30ED", "\uD558\uD504\uC2DC\uCF54\uB4DC", "\u7FBD\u7BA1\u952E\u7434", "\u0E2E\u0E32\u0E23\u0E4C\u0E1B\u0E0B\u0E34\u0E04\u0E2D\u0E23\u0E4C\u0E14"],
   "Arpa": ["Harp", "Harpa", "Harpe", "Arpa", "\u0410\u0440\u0444\u0430", "\u30CF\u30FC\u30D7", "\uD558\uD504", "\u7AD6\u7434", "\u0E2E\u0E32\u0E23\u0E4C\u0E1B"],
+  "\xD3rgano de tubos": ["Pipe organ", "\xD3rg\xE3o de tubos", "Orgue \xE0 tuyaux", "Hodi-organoa", "\u0414\u0443\u0445\u043E\u0432\u043E\u0439 \u043E\u0440\u0433\u0430\u043D", "\u30D1\u30A4\u30D7\u30AA\u30EB\u30AC\u30F3", "\uD30C\uC774\uD504 \uC624\uB974\uAC04", "\u7BA1\u98CE\u7434", "\u0E44\u0E1B\u0E1B\u0E4C\u0E2D\u0E2D\u0E23\u0E4C\u0E41\u0E01\u0E19"],
   "Mbira": ["Mbira", "Mbira", "Mbira", "Mbira", "\u041C\u0431\u0438\u0440\u0430", "\u30E0\u30D3\u30E9", "\uC74C\uBE44\uB77C", "\u59C6\u6BD4\u62C9", "\u0E2D\u0E36\u0E21\u0E1A\u0E35\u0E23\u0E32"],
   "Glockenspiel": ["Glockenspiel", "Glockenspiel", "Glockenspiel", "Glockenspiela", "\u0413\u043B\u043E\u043A\u0435\u043D\u0448\u043F\u0438\u043B\u044C", "\u30B0\u30ED\u30C3\u30B1\u30F3\u30B7\u30E5\u30D4\u30FC\u30EB", "\uAE00\uB85C\uCF04\uC288\uD544", "\u949F\u7434", "\u0E01\u0E25\u0E47\u0E2D\u0E01\u0E40\u0E04\u0E19\u0E0A\u0E1B\u0E35\u0E25"],
   // --- la onda dibujada de Wirwir (2026-11-29)
@@ -4824,7 +4884,7 @@ var PIANO = SALAMANDER("piano");
 var VCSL = (carpeta, notas, bajar = 0) => {
   const zonas = [];
   const muestras = {};
-  notas.forEach(([m0, archivo, cents], k) => {
+  notas.forEach(([m0, archivo, cents, lIni, lFin, fin], k) => {
     const m = m0 + bajar;
     const id = `${carpeta}-${archivo}`;
     muestras[id] = `${carpeta}/${archivo}.flac`;
@@ -4834,7 +4894,7 @@ var VCSL = (carpeta, notas, bajar = 0) => {
       baja: ant === null ? 0 : Math.floor((ant + m) / 2) + 1,
       alta: sig === null ? 127 : Math.floor((m + sig) / 2),
       raiz: m,
-      capas: [{ m: id, ini: 0, loop: false, afinar: Math.abs(cents) > 3 ? -cents / 100 : 0 }]
+      capas: [{ m: id, ini: 0, loop: false, afinar: Math.abs(cents) > 3 ? -cents / 100 : 0, ...lIni === void 0 ? {} : { lIni, lFin, fin, loop: true } }]
     });
   });
   return { inst: { zonas }, muestras };
@@ -4845,6 +4905,29 @@ var XILOFONO = VCSL("xilofono", [[67, "g4", -6], [72, "c5", 12], [79, "g5", 14],
 var GLOCKENSPIEL = VCSL("glockenspiel", [[79, "g5", 8], [84, "c6", 12], [91, "g6", 12], [96, "c7", 16], [103, "g7", 16], [108, "c8", 24]], 24);
 var CLAVECIN = VCSL("clavecin", [[18, "fs0", 2], [20, "gs0", 3], [22, "as0", 0], [24, "c1", -8], [26, "d1", -1], [28, "e1", 1], [30, "fs1", 4], [32, "gs1", 2], [34, "as1", 4], [36, "c2", 4], [38, "d2", 7], [40, "e2", 5], [42, "fs2", 5], [44, "gs2", 1], [46, "as2", 1], [48, "c3", 2], [50, "d3", 6], [52, "e3", 8], [54, "fs3", 5], [56, "gs3", 5], [58, "as3", 3], [60, "c4", 3], [62, "d4", 5], [64, "e4", 5], [66, "fs4", 8], [68, "gs4", 9], [70, "as4", 6], [72, "c5", -1], [74, "d5", 8], [76, "e5", 16], [78, "fs5", 6], [80, "gs5", 4], [82, "as5", 5], [84, "c6", 7], [86, "d6", 8], [88, "e6", 3], [90, "fs6", -4], [92, "gs6", 6], [94, "as6", 6], [96, "c7", -4]]);
 var ARPA = VCSL("arpa", [[35, "b1", -12], [38, "d2", -10], [41, "f2", -6], [45, "a2", 2], [48, "c3", 0], [52, "e3", 0], [55, "g3", -1], [59, "b3", -3], [62, "d4", -8], [65, "f4", -3], [69, "a4", -13], [72, "c5", -7], [76, "e5", -12], [79, "g5", -8], [83, "b5", -5], [86, "d6", -5], [89, "f6", -5], [93, "a6", -17], [95, "b6", -10]]);
+var ORGANO = VCSL("organo", [
+  [24, "c1", 0, 1.978, 10.3139, 12.0939],
+  [27, "ds1", 0, 1.992, 10.0962, 11.7962],
+  [30, "fs1", 0, 1.9709, 10.2647, 12.0047],
+  [33, "a1", 0, 1.9541, 10.2006, 11.7306],
+  [36, "c2", 0, 2.0349, 10.0616, 11.7516],
+  [39, "ds2", 0, 1.963, 10.0777, 11.7377],
+  [42, "fs2", 0, 1.9579, 10.1682, 11.7482],
+  [45, "a2", 0, 1.9645, 10.0107, 11.6307],
+  [48, "c3", 0, 2.0479, 10.0795, 11.7095],
+  [51, "ds3", 0, 2.0299, 10.0237, 11.6137],
+  [54, "fs3", 0, 1.9529, 10.1062, 11.4962],
+  [57, "a3", 0, 2.0457, 10.2696, 11.7396],
+  [60, "c4", 0, 1.9515, 10.2443, 11.6343],
+  [63, "ds4", 0, 1.9776, 10.126, 11.616],
+  [66, "fs4", 0, 1.951, 9.996, 11.496],
+  [69, "a4", 0, 2.0491, 10.2727, 11.6227],
+  [72, "c5", 0, 1.9508, 10.0627, 11.5027],
+  [75, "ds5", 0, 2.0497, 9.9804, 11.3204],
+  [78, "fs5", 0, 1.9794, 10.1617, 11.3817],
+  [81, "a5", 0, 1.9504, 10.3219, 11.3519],
+  [84, "c6", 0, 1.9501, 10.1041, 11.2641]
+]);
 var MBIRA = VCSL("mbira", [[58, "as3", 54], [61, "cs4", -43], [63, "ds4", 42], [65, "f4", 54], [67, "g4", 11], [75, "ds5", 10], [77, "f5", 50], [83, "b5", -44], [90, "fs6", -24], [92, "gs6", 8]]);
 var FABRICA = [
   {
@@ -5152,6 +5235,7 @@ var FABRICA = [
   { nombre: "Glockenspiel", ...GLOCKENSPIEL, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 500 }, general: { vol: -2.5 } },
   { nombre: "Clavec\xEDn", ...CLAVECIN, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 150 }, general: { vol: -2 } },
   { nombre: "Arpa", ...ARPA, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 800 }, general: { vol: -1.5 } },
+  { nombre: "\xD3rgano de tubos", ...ORGANO, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 4e3 }, general: { vol: -3.5 } },
   { nombre: "Mbira", ...MBIRA, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 400 }, general: { vol: -2 } },
   // (2026-12-30, JP: «si es eléctrico, ¿no se puede simular desde la onda?») el piano FM del TX81Z,
   // hecho con osciladores, medido contra las muestras del TX81Z de VCSL (JP eligió este y no las

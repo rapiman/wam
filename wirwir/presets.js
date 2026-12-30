@@ -66,7 +66,7 @@ const PIANO = SALAMANDER('piano');
 const VCSL = (carpeta, notas, bajar = 0) => {
   const zonas = [];
   const muestras = {};
-  notas.forEach(([m0, archivo, cents], k) => {
+  notas.forEach(([m0, archivo, cents, lIni, lFin, fin], k) => {
     const m = m0 + bajar;
     const id = `${carpeta}-${archivo}`;
     muestras[id] = `${carpeta}/${archivo}.flac`;
@@ -76,7 +76,7 @@ const VCSL = (carpeta, notas, bajar = 0) => {
       baja: ant === null ? 0 : Math.floor((ant + m) / 2) + 1,
       alta: sig === null ? 127 : Math.floor((m + sig) / 2),
       raiz: m,
-      capas: [{ m: id, ini: 0, loop: false, afinar: Math.abs(cents) > 3 ? -cents / 100 : 0 }],
+      capas: [{ m: id, ini: 0, loop: false, afinar: Math.abs(cents) > 3 ? -cents / 100 : 0, ...(lIni === undefined ? {} : { lIni, lFin, fin, loop: true }) }],
     });
   });
   return { inst: { zonas }, muestras };
@@ -93,6 +93,33 @@ const GLOCKENSPIEL = VCSL('glockenspiel', [[79, 'g5', 8], [84, 'c6', 12], [91, '
 // armónico pasa de −11 dB, medido en 30–300 ms—)
 const CLAVECIN = VCSL('clavecin', [[18, 'fs0', 2], [20, 'gs0', 3], [22, 'as0', 0], [24, 'c1', -8], [26, 'd1', -1], [28, 'e1', 1], [30, 'fs1', 4], [32, 'gs1', 2], [34, 'as1', 4], [36, 'c2', 4], [38, 'd2', 7], [40, 'e2', 5], [42, 'fs2', 5], [44, 'gs2', 1], [46, 'as2', 1], [48, 'c3', 2], [50, 'd3', 6], [52, 'e3', 8], [54, 'fs3', 5], [56, 'gs3', 5], [58, 'as3', 3], [60, 'c4', 3], [62, 'd4', 5], [64, 'e4', 5], [66, 'fs4', 8], [68, 'gs4', 9], [70, 'as4', 6], [72, 'c5', -1], [74, 'd5', 8], [76, 'e5', 16], [78, 'fs5', 6], [80, 'gs5', 4], [82, 'as5', 5], [84, 'c6', 7], [86, 'd6', 8], [88, 'e6', 3], [90, 'fs6', -4], [92, 'gs6', 6], [94, 'as6', 6], [96, 'c7', -4]]);
 const ARPA = VCSL('arpa', [[35, 'b1', -12], [38, 'd2', -10], [41, 'f2', -6], [45, 'a2', 2], [48, 'c3', 0], [52, 'e3', 0], [55, 'g3', -1], [59, 'b3', -3], [62, 'd4', -8], [65, 'f4', -3], [69, 'a4', -13], [72, 'c5', -7], [76, 'e5', -12], [79, 'g5', -8], [83, 'b5', -5], [86, 'd6', -5], [89, 'f6', -5], [93, 'a6', -17], [95, 'b6', -10]]);
+// (2026-12-30, JP: órgano primero; el release, «real de la muestra») el órgano de tubos de VCSL
+// (Simon Dalzell, Ivy Audio), manual fuerte, una nota cada tercera menor. Cada muestra trae su loop
+// (lIni…lFin, unos 8 s, con el empalme fundido en el archivo) y su release: la cola real de la sala
+// al soltar (lFin…fin, 1 a 1,8 s). Afinación medida: a menos de 4 cents de la igual, sin corregir.
+const ORGANO = VCSL('organo', [
+  [24,'c1',0,1.978,10.3139,12.0939],
+  [27,'ds1',0,1.992,10.0962,11.7962],
+  [30,'fs1',0,1.9709,10.2647,12.0047],
+  [33,'a1',0,1.9541,10.2006,11.7306],
+  [36,'c2',0,2.0349,10.0616,11.7516],
+  [39,'ds2',0,1.963,10.0777,11.7377],
+  [42,'fs2',0,1.9579,10.1682,11.7482],
+  [45,'a2',0,1.9645,10.0107,11.6307],
+  [48,'c3',0,2.0479,10.0795,11.7095],
+  [51,'ds3',0,2.0299,10.0237,11.6137],
+  [54,'fs3',0,1.9529,10.1062,11.4962],
+  [57,'a3',0,2.0457,10.2696,11.7396],
+  [60,'c4',0,1.9515,10.2443,11.6343],
+  [63,'ds4',0,1.9776,10.126,11.616],
+  [66,'fs4',0,1.951,9.996,11.496],
+  [69,'a4',0,2.0491,10.2727,11.6227],
+  [72,'c5',0,1.9508,10.0627,11.5027],
+  [75,'ds5',0,2.0497,9.9804,11.3204],
+  [78,'fs5',0,1.9794,10.1617,11.3817],
+  [81,'a5',0,1.9504,10.3219,11.3519],
+  [84,'c6',0,1.9501,10.1041,11.2641]
+]);
 const MBIRA = VCSL('mbira', [[58, 'as3', 54], [61, 'cs4', -43], [63, 'ds4', 42], [65, 'f4', 54], [67, 'g4', 11], [75, 'ds5', 10], [77, 'f5', 50], [83, 'b5', -44], [90, 'fs6', -24], [92, 'gs6', 8]]);
 export const FABRICA = [
   {
@@ -399,6 +426,7 @@ export const FABRICA = [
   { nombre: 'Glockenspiel', ...GLOCKENSPIEL, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 500 }, general: { vol: -2.5 } },
   { nombre: 'Clavecín', ...CLAVECIN, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 150 }, general: { vol: -2 } },
   { nombre: 'Arpa', ...ARPA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 800 }, general: { vol: -1.5 } },
+  { nombre: 'Órgano de tubos', ...ORGANO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 4000 }, general: { vol: -3.5 } },
   { nombre: 'Mbira', ...MBIRA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 400 }, general: { vol: -2 } },
   // (2026-12-30, JP: «si es eléctrico, ¿no se puede simular desde la onda?») el piano FM del TX81Z,
   // hecho con osciladores, medido contra las muestras del TX81Z de VCSL (JP eligió este y no las

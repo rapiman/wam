@@ -114,6 +114,24 @@ const la = [tono(0.5, 440, 2)];
   a.ver('el loop con la altura de la nota (Hz)', frecuencia(L, ...tramo(0.6, 1.1)), 880, 8);
 }
 
+// --- al soltar, el release suena enseguida (no espera el final de la vuelta del loop) y sin clic
+// (2026-12-30, JP: «real de la muestra, en el diseño lo pensamos para que se pudiera tener release
+// desde la muestra»). La muestra: un La hasta 1 s (entrada y loop) y un La agudo después (release).
+{
+  const m = new Float32Array(Math.round(1.5 * FM));
+  for (let i = 0; i < m.length; i++) m[i] = 0.5 * Math.sin((2 * Math.PI * (i < FM ? 440 : 880) * i) / FM);
+  const zona = { baja: 0, alta: 127, raiz: 69, capas: [{ m: 'r', ini: 0, lIni: 0.2, lFin: 1, fin: 1.5, loop: true }] };
+  const s = nuevo([zona], [['r', [m], FM]]);
+  const { L } = correr(s, 1.2, [[0, 'on', 69], [0.5, 'off', 69]], PD({ atq: 0, vel: 0, sol: 3000 }));
+  a.ver('soltada a mitad del loop, a los 40 ms ya suena el release (Hz)', frecuencia(L, ...tramo(0.54, 0.74)), 880, 10);
+  let salto = 0;
+  for (let i = Math.round(0.49 * FM); i < Math.round(0.6 * FM); i++) salto = Math.max(salto, Math.abs(L[i] - L[i - 1]));
+  a.menorQue('el paso al release no hace clic (mayor salto; 880 Hz da 0,041)', salto, 0.06);
+  const s2 = nuevo([{ baja: 0, alta: 127, raiz: 69, capas: [{ m: 'r', ini: 0, lIni: 0.2, lFin: 1, fin: 1, loop: true }] }], [['r', [m], FM]]);
+  const { L: L2 } = correr(s2, 0.8, [[0, 'on', 69], [0.3, 'off', 69]], PD({ atq: 0, vel: 0, sol: 3000 }));
+  a.ver('sin release (fin = lFin), al soltar sigue el loop como antes (Hz)', frecuencia(L2, ...tramo(0.35, 0.75)), 440, 5);
+}
+
 // --- batería: el golpe suena entero aunque se suelte la tecla, y la misma nota ahoga a la anterior
 {
   const s = nuevo([{ baja: 36, alta: 36, raiz: 36, golpe: true, capas: [{ m: 'la', ini: 0, fin: 0.5 }] }], [['la', la, FM]]);

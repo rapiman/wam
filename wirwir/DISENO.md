@@ -55,6 +55,10 @@ CAPA = { m, ini, lIni, lFin, fin, loop, alt: [a, l, r], gan, pan, afinar, cortes
 - Cada CAPA es un audio con sus **tres partes**: la entrada (`ini…lIni`), el loop (`lIni…lFin`,
   se repite mientras la tecla está apretada, con un fundido de 4 ms para que no haga clic) y el
   release (`lFin…fin`, suena al soltar). Las posiciones van en segundos de la muestra.
+  Al soltar (2026-12-30), una capa con loop y release salta al release sin esperar a que termine la
+  vuelta del loop: las cabezas nuevas parten en `lFin` y las de antes se funden en 30 ms (igual
+  potencia). Antes la lectura seguía hasta el final de la vuelta, y con un loop largo la cola llegaba
+  segundos tarde. Sin release (`fin = lFin`), como antes.
   `alt[k]`: si esa parte sigue la altura de la nota o suena a la altura de la muestra.
 - Parámetros que se automatizan: volumen, envolvente (ataque, decaimiento, sostenido, soltado),
   afinación y sensibilidad a la intensidad. 32 voces; sin lugar, se roba la más vieja.
@@ -285,6 +289,7 @@ JP: «presets que se puedan grabar»; un preset es **el instrumento entero**, co
 - De fábrica con audios (2026-12-30, JP: «no quiero las muestras de un rompler, quiero las muestras en que se base el rompler»): un preset puede traer `muestras` ({ id: archivo en `muestras/` }); quedan en el estado como dirección relativa (`muestras/…`) y el nodo las busca junto al plugin. `armar.sh` copia `muestras/` al sitio. El primero: **Piano 12bit**, del Salamander Grand Piano (CC-BY-3.0, ver `muestras/piano12/LEEME.md`), 30 notas cada tercera menor, mono, 22 kHz y 12 bits (JP: «le da un toque M1 pero de más calidad»). Se probó antes el piano de Iowa (traía ruido en la grabación misma) y un violín (descartado: «los rompler nunca han sido buenos haciendo cuerdas frotadas»), y el mismo piano con dos muestras sola (descartado: «eran más sonidos que dos»).
 - Las percusiones (2026-12-30): **Marimba, Vibráfono, Xilófono y Glockenspiel**, de VCSL (CC0), en calidad completa (los 12 bits eran solo para el piano). Las de Iowa traían ruido de sala y se descartaron. El xilófono suena una octava y el glockenspiel dos bajo lo grabado (JP: «muy agudos»). Volumen igualado: con la misma frase, todos los presets con audios quedan en el mismo RMS (−22,4 dBFS) y ninguno pasa de −1 dBFS (`general.vol`).
 - Más instrumentos de VCSL (2026-12-30): **Clavecín** (8' abajo, 4' desde Sol#4), **Arpa** y **Mbira** (la kalimba de Tanzania de VCSL, 10 láminas: las demás sonaban sucias). Se probó también una mbira hecha con osciladores (FM, y después dos senos): JP, «parece más un vibráfono FM»; descartada. El **Piano FM** sí quedó: el piano FM del TX81Z hecho con osciladores, versión de 16 armónicos (JP: «es más FM y sin esos agudos chillones»).
+- El primero sostenido (2026-12-30): **Órgano de tubos**, de VCSL (Simon Dalzell, Ivy Audio), manual fuerte, una nota cada tercera menor. Cada muestra con su loop de unos 8 s (el sostenido conserva el movimiento del órgano; el empalme se funde en el archivo, 0,4 s, en el punto que mejor se parece) y su release real, la cola de la sala (JP: «real de la muestra»). Envolvente: soltado de 4 s, para que mande la cola de la muestra. JP: «quedó bueno». Se llama así porque «Órgano» y «Órgano clásico» ya existían (osciladores).
 
 ## Los tambores se fueron a Mütrongün (2026-11-29)
 

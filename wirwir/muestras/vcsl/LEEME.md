@@ -1,7 +1,7 @@
-# Marimba, Vibráfono, Xilófono, Glockenspiel, Clavecín, Arpa y Mbira
+# Marimba, Vibráfono, Xilófono, Glockenspiel, Clavecín, Arpa, Mbira y Órgano de tubos
 
 Las muestras de las carpetas `marimba/`, `vibrafono/`, `xilofono/`, `glockenspiel/`, `clavecin/`,
-`arpa/` y `mbira/`, para los presets de fábrica del mismo nombre.
+`arpa/`, `mbira/` y `organo/`, para los presets de fábrica del mismo nombre.
 
 - Origen: **Versilian Community Sample Library (VCSL)**, de Versilian Studios,
   https://github.com/sgossner/VCSL
@@ -19,3 +19,8 @@ Las muestras de las carpetas `marimba/`, `vibrafono/`, `xilofono/`, `glockenspie
   corrige la capa del preset (la mbira está hasta medio semitono fuera del temperamento igual).
   De la mbira quedaron 10 de las 19 láminas: las otras 9 traían el zumbido de otras láminas más
   fuerte que la nota.
+- El órgano de tubos (`organo/`): lo grabó **Simon Dalzell, de Ivy Audio** (invierno 2015-16); el
+  Info.txt de VCSL dice que Versilian Studios da derecho a redistribuirlo y pide dar crédito a ambos.
+  Manual fuerte (Man3Open), una nota cada tercera menor de Do1 a Do6. Cada archivo trae su loop
+  (unos 8 s, con el empalme fundido en el archivo: 0,4 s) y la cola real de la sala al soltar;
+  ganancia de +15 dB para todo el juego. Las posiciones del loop y del release van en el preset.

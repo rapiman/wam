@@ -280,6 +280,7 @@ export function nucleoWirwir(oscilador, filtroZ) {
   const CRUCE_S = 0.004; // el loop se junta con un fundido de 4 ms, para que no haga clic
   const AHOGO_S = 0.006; // una voz robada o ahogada se apaga en 6 ms
   const BORDE_S = 0.002; // los bordes de una tajada se funden en 2 ms
+  const SALTO_S = 0.03; // al soltar, el loop pasa al release con un fundido de 30 ms
   const UNI = 8; // las voces del unísono, como mucho (JP: «8 está bien»)
   const CADA = 16; // cada cuántas muestras se recalculan el filtro y la altura de una capa
   const dB = (x) => Math.pow(10, x / 20);
@@ -507,6 +508,26 @@ export function nucleoWirwir(oscilador, filtroZ) {
       return x;
     };
     const parteDe = (c, pos) => (pos < c.lIni ? 0 : pos < c.lFin ? 1 : 2);
+    // Al soltar la tecla, una capa de audio con loop y release salta al release (lFin…fin) sin esperar
+    // a que termine la vuelta del loop: las cabezas nuevas parten en lFin y las de antes siguen en el
+    // loop mientras se funden (SALTO_S, igual potencia). Sin release (fin = lFin), como antes.
+    const saltarAlRelease = (cap) => {
+      const c = cap.c;
+      if (c.osc || !c.loop) return;
+      const n = Math.max(1, Math.round(SALTO_S * fm));
+      if (c.fin - c.lFin < Math.round(SALTO_S * c.mu.fm)) return;
+      let algo = false;
+      cap.sL = -1;
+      cap.sR = -1;
+      if (cap.viva && cap.pos < c.lFin) { cap.sL = cap.pos; cap.pos = c.lFin; algo = true; }
+      if (cap.viva2 && cap.pos2 < c.lFin) { cap.sR = cap.pos2; cap.pos2 = c.lFin; algo = true; }
+      if (!cap.sU) cap.sU = new Float64Array(UNI);
+      for (let u = 0; u < UNI; u++) {
+        cap.sU[u] = -1;
+        if (cap.uV[u] && cap.uP[u] < c.lFin) { cap.sU[u] = cap.uP[u]; cap.uP[u] = c.lFin; algo = true; }
+      }
+      if (algo) cap.sK = cap.sN = n;
+    };
 
     // --- líneas de retardo (las usa el resonador de los modificadores de la capa)
     const MAXL = 8192;
@@ -996,6 +1017,7 @@ export function nucleoWirwir(oscilador, filtroZ) {
             soltar(cap.eV);
             soltar(cap.eF);
             soltar(cap.eP);
+            saltarAlRelease(cap);
           }
         }
         const ds = DS;
@@ -1208,10 +1230,21 @@ export function nucleoWirwir(oscilador, filtroZ) {
               const L = c.mu.c[0];
               const R = c.mu.c[1] || L;
               let cabezas = 0;
+              const sa = cap.sK > 0 ? cap.sK / cap.sN : 0;
+              const sgo = Math.sin(1.5707963267948966 * sa);
+              const sgn = Math.cos(1.5707963267948966 * sa);
               for (let u = 0; u < cap.uN; u++) {
                 if (!cap.uV[u]) continue;
                 let ps = cap.uP[u];
-                const x = (R === L ? cabeza(c, L, ps, enLoop) : 0.5 * (cabeza(c, L, ps, enLoop) + cabeza(c, R, ps, enLoop))) * cap.uS;
+                let x = (R === L ? cabeza(c, L, ps, enLoop) : 0.5 * (cabeza(c, L, ps, enLoop) + cabeza(c, R, ps, enLoop))) * cap.uS;
+                if (sa && cap.sU[u] >= 0) {
+                  let po = cap.sU[u];
+                  const xo = (R === L ? cabeza(c, L, po, true) : 0.5 * (cabeza(c, L, po, true) + cabeza(c, R, po, true))) * cap.uS;
+                  x = x * sgn + xo * sgo;
+                  po += cap.r[parteDe(c, po)] * cap.uRa[u];
+                  if (po >= c.lFin) po -= c.lFin - c.lIni;
+                  cap.sU[u] = po;
+                }
                 xL += x * cap.uGL[u];
                 xR += x * cap.uGR[u];
                 ps += cap.r[parteDe(c, ps)] * cap.uRa[u];
@@ -1220,6 +1253,7 @@ export function nucleoWirwir(oscilador, filtroZ) {
                 cap.uP[u] = ps;
                 cabezas++;
               }
+              if (sa) cap.sK--;
               xL *= c.gL;
               xR *= c.gR;
               if (!cabezas) cap.muerta = true;
@@ -1238,6 +1272,22 @@ export function nucleoWirwir(oscilador, filtroZ) {
                 cap.pos2 += cap.r[parteDe(c, cap.pos2)] * dB2;
                 if (enLoop && cap.pos2 >= c.lFin) cap.pos2 -= c.lFin - c.lIni;
                 if (cap.pos2 >= c.fin) cap.viva2 = false;
+              }
+              if (cap.sK > 0) {
+                const sa = cap.sK / cap.sN;
+                const sgo = Math.sin(1.5707963267948966 * sa);
+                const sgn = Math.cos(1.5707963267948966 * sa);
+                if (cap.sL >= 0) {
+                  xL = xL * sgn + cabeza(c, L, cap.sL, true) * c.gL * sgo;
+                  cap.sL += cap.r[parteDe(c, cap.sL)] * dA;
+                  if (cap.sL >= c.lFin) cap.sL -= c.lFin - c.lIni;
+                }
+                if (cap.sR >= 0) {
+                  xR = xR * sgn + cabeza(c, R, cap.sR, true) * c.gR * sgo;
+                  cap.sR += cap.r[parteDe(c, cap.sR)] * dB2;
+                  if (cap.sR >= c.lFin) cap.sR -= c.lFin - c.lIni;
+                }
+                cap.sK--;
               }
               if (!cap.viva && !cap.viva2) cap.muerta = true;
             }
