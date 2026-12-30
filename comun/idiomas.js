@@ -49,6 +49,9 @@ const TEXTOS = {
   'Marimba': ['Marimba', 'Marimba', 'Marimba', 'Marinba', 'Маримба', 'マリンバ', '마림바', '马林巴', 'มาริมบา'],
   'Vibráfono': ['Vibraphone', 'Vibrafone', 'Vibraphone', 'Bibrafonoa', 'Вибрафон', 'ビブラフォン', '비브라폰', '颤音琴', 'ไวบราโฟน'],
   'Xilófono': ['Xylophone', 'Xilofone', 'Xylophone', 'Xilofonoa', 'Ксилофон', 'シロフォン', '실로폰', '木琴', 'ไซโลโฟน'],
+  'Clavecín': ['Harpsichord', 'Cravo', 'Clavecin', 'Klabezina', 'Клавесин', 'チェンバロ', '하프시코드', '羽管键琴', 'ฮาร์ปซิคอร์ด'],
+  'Arpa': ['Harp', 'Harpa', 'Harpe', 'Arpa', 'Арфа', 'ハープ', '하프', '竖琴', 'ฮาร์ป'],
+  'Mbira': ['Mbira', 'Mbira', 'Mbira', 'Mbira', 'Мбира', 'ムビラ', '음비라', '姆比拉', 'อึมบีรา'],
   'Glockenspiel': ['Glockenspiel', 'Glockenspiel', 'Glockenspiel', 'Glockenspiela', 'Глокеншпиль', 'グロッケンシュピール', '글로켄슈필', '钟琴', 'กล็อกเคนชปีล'],
 
   // --- la onda dibujada de Wirwir (2026-11-29)

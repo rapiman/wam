@@ -85,6 +85,15 @@ const MARIMBA = VCSL('marimba', [[29, 'f1', 22], [36, 'c2', 15], [43, 'g2', 5], 
 const VIBRAFONO = VCSL('vibrafono', [[41, 'f2', -8], [45, 'a2', 34], [48, 'c3', -14], [52, 'e3', -2], [55, 'g3', -3], [59, 'b3', 0], [62, 'd4', -1], [65, 'f4', 0], [69, 'a4', -1], [72, 'c5', -1], [76, 'e5', 1]]);
 const XILOFONO = VCSL('xilofono', [[67, 'g4', -6], [72, 'c5', 12], [79, 'g5', 14], [84, 'c6', 14], [91, 'g6', 16], [96, 'c7', 16], [103, 'g7', 20], [108, 'c8', 16]], 12);
 const GLOCKENSPIEL = VCSL('glockenspiel', [[79, 'g5', 8], [84, 'c6', 12], [91, 'g6', 12], [96, 'c7', 16], [103, 'g7', 16], [108, 'c8', 24]], 24);
+// (2026-12-30) más de VCSL: el clavecín flamenco (el registro de 8 pies hasta el Sol#4 y, arriba, el
+// de 4 pies una octava más arriba), el arpa de concierto (mf) y la kalimba de Tanzania —una mbira; JP: «ponle mbira»— (su afinación,
+// que no es temperada, la corrige la capa; JP: «la kalimba suena sucia»: VCSL la nombra una octava
+// abajo de lo que suena, y la altura se medía mal; ahora se mide por su frecuencia más fuerte; y JP:
+// «es un sonido sucio, la primera nota lo tiene»: fuera las muestras con más zumbido —donde lo que no es
+// armónico pasa de −11 dB, medido en 30–300 ms—)
+const CLAVECIN = VCSL('clavecin', [[18, 'fs0', 2], [20, 'gs0', 3], [22, 'as0', 0], [24, 'c1', -8], [26, 'd1', -1], [28, 'e1', 1], [30, 'fs1', 4], [32, 'gs1', 2], [34, 'as1', 4], [36, 'c2', 4], [38, 'd2', 7], [40, 'e2', 5], [42, 'fs2', 5], [44, 'gs2', 1], [46, 'as2', 1], [48, 'c3', 2], [50, 'd3', 6], [52, 'e3', 8], [54, 'fs3', 5], [56, 'gs3', 5], [58, 'as3', 3], [60, 'c4', 3], [62, 'd4', 5], [64, 'e4', 5], [66, 'fs4', 8], [68, 'gs4', 9], [70, 'as4', 6], [72, 'c5', -1], [74, 'd5', 8], [76, 'e5', 16], [78, 'fs5', 6], [80, 'gs5', 4], [82, 'as5', 5], [84, 'c6', 7], [86, 'd6', 8], [88, 'e6', 3], [90, 'fs6', -4], [92, 'gs6', 6], [94, 'as6', 6], [96, 'c7', -4]]);
+const ARPA = VCSL('arpa', [[35, 'b1', -12], [38, 'd2', -10], [41, 'f2', -6], [45, 'a2', 2], [48, 'c3', 0], [52, 'e3', 0], [55, 'g3', -1], [59, 'b3', -3], [62, 'd4', -8], [65, 'f4', -3], [69, 'a4', -13], [72, 'c5', -7], [76, 'e5', -12], [79, 'g5', -8], [83, 'b5', -5], [86, 'd6', -5], [89, 'f6', -5], [93, 'a6', -17], [95, 'b6', -10]]);
+const MBIRA = VCSL('mbira', [[58, 'as3', 54], [61, 'cs4', -43], [63, 'ds4', 42], [65, 'f4', 54], [67, 'g4', 11], [75, 'ds5', 10], [77, 'f5', 50], [83, 'b5', -44], [90, 'fs6', -24], [92, 'gs6', 8]]);
 export const FABRICA = [
   {
     nombre: 'Bajo de sierra',
@@ -388,6 +397,9 @@ export const FABRICA = [
   { nombre: 'Vibráfono', ...VIBRAFONO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 600 }, general: { vol: -12 } },
   { nombre: 'Xilófono', ...XILOFONO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 250 }, general: { vol: -1 } },
   { nombre: 'Glockenspiel', ...GLOCKENSPIEL, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 500 }, general: { vol: -2.5 } },
+  { nombre: 'Clavecín', ...CLAVECIN, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 150 }, general: { vol: -2 } },
+  { nombre: 'Arpa', ...ARPA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 800 }, general: { vol: -1.5 } },
+  { nombre: 'Mbira', ...MBIRA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 400 }, general: { vol: -2 } },
   // (2026-12-30, JP: «si es eléctrico, ¿no se puede simular desde la onda?») el piano FM del TX81Z,
   // hecho con osciladores, medido contra las muestras del TX81Z de VCSL (JP eligió este y no las
   // muestras; «le faltan agudos»: más FM y la capa 3 lleva también el 3.º, 7.º, 9.º y 11.º; medido en la
