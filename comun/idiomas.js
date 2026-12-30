@@ -45,6 +45,10 @@ const TEXTOS = {
   'Bajo con sub': ['Sub bass', 'Baixo com sub', 'Basse avec sub', 'Baxua sub-ekin', 'Бас с сабом', 'サブ付きベース', '서브 베이스', '带副振荡的贝斯', 'เบสกับซับ'],
   'Golpe de caja': ['Snare hit', 'Golpe de caixa', 'Coup de caisse claire', 'Danbor-kolpea', 'Удар малого барабана', 'スネアの一打', '스네어 타격', '军鼓一击', 'เสียงตีสแนร์'],
   'Piano 12bit': ['12-bit piano', 'Piano 12 bits', 'Piano 12 bits', '12 biteko pianoa', '12-битное фортепиано', '12ビット・ピアノ', '12비트 피아노', '12位钢琴', 'เปียโน 12 บิต'],
+  'Marimba': ['Marimba', 'Marimba', 'Marimba', 'Marinba', 'Маримба', 'マリンバ', '마림바', '马林巴', 'มาริมบา'],
+  'Vibráfono': ['Vibraphone', 'Vibrafone', 'Vibraphone', 'Bibrafonoa', 'Вибрафон', 'ビブラフォン', '비브라폰', '颤音琴', 'ไวบราโฟน'],
+  'Xilófono': ['Xylophone', 'Xilofone', 'Xylophone', 'Xilofonoa', 'Ксилофон', 'シロフォン', '실로폰', '木琴', 'ไซโลโฟน'],
+  'Glockenspiel': ['Glockenspiel', 'Glockenspiel', 'Glockenspiel', 'Glockenspiela', 'Глокеншпиль', 'グロッケンシュピール', '글로켄슈필', '钟琴', 'กล็อกเคนชปีล'],
 
   // --- la onda dibujada de Wirwir (2026-11-29)
   Dibujada: ['Drawn', 'Desenhada', 'Dessinée', 'Marraztua', 'Нарисованная', '手描き', '직접 그리기', '手绘', 'วาดเอง'],

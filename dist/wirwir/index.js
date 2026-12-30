@@ -3671,6 +3671,10 @@ var TEXTOS = {
   "Bajo con sub": ["Sub bass", "Baixo com sub", "Basse avec sub", "Baxua sub-ekin", "\u0411\u0430\u0441 \u0441 \u0441\u0430\u0431\u043E\u043C", "\u30B5\u30D6\u4ED8\u304D\u30D9\u30FC\u30B9", "\uC11C\uBE0C \uBCA0\uC774\uC2A4", "\u5E26\u526F\u632F\u8361\u7684\u8D1D\u65AF", "\u0E40\u0E1A\u0E2A\u0E01\u0E31\u0E1A\u0E0B\u0E31\u0E1A"],
   "Golpe de caja": ["Snare hit", "Golpe de caixa", "Coup de caisse claire", "Danbor-kolpea", "\u0423\u0434\u0430\u0440 \u043C\u0430\u043B\u043E\u0433\u043E \u0431\u0430\u0440\u0430\u0431\u0430\u043D\u0430", "\u30B9\u30CD\u30A2\u306E\u4E00\u6253", "\uC2A4\uB124\uC5B4 \uD0C0\uACA9", "\u519B\u9F13\u4E00\u51FB", "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E15\u0E35\u0E2A\u0E41\u0E19\u0E23\u0E4C"],
   "Piano 12bit": ["12-bit piano", "Piano 12 bits", "Piano 12 bits", "12 biteko pianoa", "12-\u0431\u0438\u0442\u043D\u043E\u0435 \u0444\u043E\u0440\u0442\u0435\u043F\u0438\u0430\u043D\u043E", "12\u30D3\u30C3\u30C8\u30FB\u30D4\u30A2\u30CE", "12\uBE44\uD2B8 \uD53C\uC544\uB178", "12\u4F4D\u94A2\u7434", "\u0E40\u0E1B\u0E35\u0E22\u0E42\u0E19 12 \u0E1A\u0E34\u0E15"],
+  "Marimba": ["Marimba", "Marimba", "Marimba", "Marinba", "\u041C\u0430\u0440\u0438\u043C\u0431\u0430", "\u30DE\u30EA\u30F3\u30D0", "\uB9C8\uB9BC\uBC14", "\u9A6C\u6797\u5DF4", "\u0E21\u0E32\u0E23\u0E34\u0E21\u0E1A\u0E32"],
+  "Vibr\xE1fono": ["Vibraphone", "Vibrafone", "Vibraphone", "Bibrafonoa", "\u0412\u0438\u0431\u0440\u0430\u0444\u043E\u043D", "\u30D3\u30D6\u30E9\u30D5\u30A9\u30F3", "\uBE44\uBE0C\uB77C\uD3F0", "\u98A4\u97F3\u7434", "\u0E44\u0E27\u0E1A\u0E23\u0E32\u0E42\u0E1F\u0E19"],
+  "Xil\xF3fono": ["Xylophone", "Xilofone", "Xylophone", "Xilofonoa", "\u041A\u0441\u0438\u043B\u043E\u0444\u043E\u043D", "\u30B7\u30ED\u30D5\u30A9\u30F3", "\uC2E4\uB85C\uD3F0", "\u6728\u7434", "\u0E44\u0E0B\u0E42\u0E25\u0E42\u0E1F\u0E19"],
+  "Glockenspiel": ["Glockenspiel", "Glockenspiel", "Glockenspiel", "Glockenspiela", "\u0413\u043B\u043E\u043A\u0435\u043D\u0448\u043F\u0438\u043B\u044C", "\u30B0\u30ED\u30C3\u30B1\u30F3\u30B7\u30E5\u30D4\u30FC\u30EB", "\uAE00\uB85C\uCF04\uC288\uD544", "\u949F\u7434", "\u0E01\u0E25\u0E47\u0E2D\u0E01\u0E40\u0E04\u0E19\u0E0A\u0E1B\u0E35\u0E25"],
   // --- la onda dibujada de Wirwir (2026-11-29)
   Dibujada: ["Drawn", "Desenhada", "Dessin\xE9e", "Marraztua", "\u041D\u0430\u0440\u0438\u0441\u043E\u0432\u0430\u043D\u043D\u0430\u044F", "\u624B\u63CF\u304D", "\uC9C1\uC811 \uADF8\uB9AC\uAE30", "\u624B\u7ED8", "\u0E27\u0E32\u0E14\u0E40\u0E2D\u0E07"],
   Arm\u00F3nicos: ["Harmonics", "Harm\xF4nicos", "Harmoniques", "Harmonikoak", "\u0413\u0430\u0440\u043C\u043E\u043D\u0438\u043A\u0438", "\u500D\u97F3", "\uBC30\uC74C", "\u8C10\u6CE2", "\u0E2E\u0E32\u0E23\u0E4C\u0E21\u0E2D\u0E19\u0E34\u0E01"],
@@ -4811,6 +4815,28 @@ var PIANO12 = (() => {
   }
   return { inst: { zonas }, muestras };
 })();
+var VCSL = (carpeta, notas, bajar = 0) => {
+  const zonas = [];
+  const muestras = {};
+  notas.forEach(([m0, archivo, cents], k) => {
+    const m = m0 + bajar;
+    const id = `${carpeta}-${archivo}`;
+    muestras[id] = `${carpeta}/${archivo}.flac`;
+    const ant = k > 0 ? notas[k - 1][0] + bajar : null;
+    const sig = k + 1 < notas.length ? notas[k + 1][0] + bajar : null;
+    zonas.push({
+      baja: ant === null ? 0 : Math.floor((ant + m) / 2) + 1,
+      alta: sig === null ? 127 : Math.floor((m + sig) / 2),
+      raiz: m,
+      capas: [{ m: id, ini: 0, loop: false, afinar: Math.abs(cents) > 3 ? -cents / 100 : 0 }]
+    });
+  });
+  return { inst: { zonas }, muestras };
+};
+var MARIMBA = VCSL("marimba", [[29, "f1", 22], [36, "c2", 15], [43, "g2", 5], [47, "b2", -4], [53, "f3", -5], [60, "c4", 3], [67, "g4", -1], [71, "b4", 2], [77, "f5", -3], [84, "c6", 1]]);
+var VIBRAFONO = VCSL("vibrafono", [[41, "f2", -8], [45, "a2", 34], [48, "c3", -14], [52, "e3", -2], [55, "g3", -3], [59, "b3", 0], [62, "d4", -1], [65, "f4", 0], [69, "a4", -1], [72, "c5", -1], [76, "e5", 1]]);
+var XILOFONO = VCSL("xilofono", [[67, "g4", -6], [72, "c5", 12], [79, "g5", 14], [84, "c6", 14], [91, "g6", 16], [96, "c7", 16], [103, "g7", 20], [108, "c8", 16]], 12);
+var GLOCKENSPIEL = VCSL("glockenspiel", [[79, "g5", 8], [84, "c6", 12], [91, "g6", 12], [96, "c7", 16], [103, "g7", 16], [108, "c8", 24]], 24);
 var FABRICA = [
   {
     nombre: "Bajo de sierra",
@@ -5104,8 +5130,16 @@ var FABRICA = [
   {
     nombre: "Piano 12bit",
     ...PIANO12,
-    capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 350 }
-  }
+    capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 350 },
+    general: { vol: -1.5 }
+  },
+  // (2026-12-30, JP: «crea los preset, se escuchan bien») las percusiones de VCSL, en calidad completa.
+  // El volumen (JP: «normalizar el volumen o bajarlo para que queden todas iguales»): medido con la
+  // misma frase en cada uno, todos quedan en el mismo RMS y ninguno pasa de −1 dBFS
+  { nombre: "Marimba", ...MARIMBA, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 300 }, general: { vol: -4.5 } },
+  { nombre: "Vibr\xE1fono", ...VIBRAFONO, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 600 }, general: { vol: -12 } },
+  { nombre: "Xil\xF3fono", ...XILOFONO, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 250 }, general: { vol: -1 } },
+  { nombre: "Glockenspiel", ...GLOCKENSPIEL, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 500 }, general: { vol: -2.5 } }
 ];
 function estadoDeFabrica(P, params) {
   const parameterValues = {};

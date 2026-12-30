@@ -55,6 +55,32 @@ const PIANO12 = (() => {
   }
   return { inst: { zonas }, muestras };
 })();
+// Las percusiones de VCSL (Versilian Community Sample Library, CC0; ver `muestras/vcsl/LEEME.md`),
+// 2026-12-30: un audio por nota, en `muestras/<carpeta>/`; `notas` = [nota, archivo, cents medidos]
+// (la capa los corrige) y `bajar` = cuántos semitonos suena bajo lo grabado (JP: el xilófono y el
+// glockenspiel «muy agudos, bájale la octava»). Cada zona llega hasta la mitad del camino a la vecina.
+const VCSL = (carpeta, notas, bajar = 0) => {
+  const zonas = [];
+  const muestras = {};
+  notas.forEach(([m0, archivo, cents], k) => {
+    const m = m0 + bajar;
+    const id = `${carpeta}-${archivo}`;
+    muestras[id] = `${carpeta}/${archivo}.flac`;
+    const ant = k > 0 ? notas[k - 1][0] + bajar : null;
+    const sig = k + 1 < notas.length ? notas[k + 1][0] + bajar : null;
+    zonas.push({
+      baja: ant === null ? 0 : Math.floor((ant + m) / 2) + 1,
+      alta: sig === null ? 127 : Math.floor((m + sig) / 2),
+      raiz: m,
+      capas: [{ m: id, ini: 0, loop: false, afinar: Math.abs(cents) > 3 ? -cents / 100 : 0 }],
+    });
+  });
+  return { inst: { zonas }, muestras };
+};
+const MARIMBA = VCSL('marimba', [[29, 'f1', 22], [36, 'c2', 15], [43, 'g2', 5], [47, 'b2', -4], [53, 'f3', -5], [60, 'c4', 3], [67, 'g4', -1], [71, 'b4', 2], [77, 'f5', -3], [84, 'c6', 1]]);
+const VIBRAFONO = VCSL('vibrafono', [[41, 'f2', -8], [45, 'a2', 34], [48, 'c3', -14], [52, 'e3', -2], [55, 'g3', -3], [59, 'b3', 0], [62, 'd4', -1], [65, 'f4', 0], [69, 'a4', -1], [72, 'c5', -1], [76, 'e5', 1]]);
+const XILOFONO = VCSL('xilofono', [[67, 'g4', -6], [72, 'c5', 12], [79, 'g5', 14], [84, 'c6', 14], [91, 'g6', 16], [96, 'c7', 16], [103, 'g7', 20], [108, 'c8', 16]], 12);
+const GLOCKENSPIEL = VCSL('glockenspiel', [[79, 'g5', 8], [84, 'c6', 12], [91, 'g6', 12], [96, 'c7', 16], [103, 'g7', 16], [108, 'c8', 24]], 24);
 export const FABRICA = [
   {
     nombre: 'Bajo de sierra',
@@ -348,7 +374,15 @@ export const FABRICA = [
     nombre: 'Piano 12bit',
     ...PIANO12,
     capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 350 },
+    general: { vol: -1.5 },
   },
+  // (2026-12-30, JP: «crea los preset, se escuchan bien») las percusiones de VCSL, en calidad completa.
+  // El volumen (JP: «normalizar el volumen o bajarlo para que queden todas iguales»): medido con la
+  // misma frase en cada uno, todos quedan en el mismo RMS y ninguno pasa de −1 dBFS
+  { nombre: 'Marimba', ...MARIMBA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 300 }, general: { vol: -4.5 } },
+  { nombre: 'Vibráfono', ...VIBRAFONO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 600 }, general: { vol: -12 } },
+  { nombre: 'Xilófono', ...XILOFONO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 250 }, general: { vol: -1 } },
+  { nombre: 'Glockenspiel', ...GLOCKENSPIEL, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 500 }, general: { vol: -2.5 } },
 ];
 
 // El estado (como el de `getState`) de un preset de fábrica: todos los parámetros como vienen,
