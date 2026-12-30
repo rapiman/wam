@@ -5,10 +5,9 @@ decisión está en `DISENO.md`; lo que viene, en `ROADMAP.md`. Versión del desc
 
 ## Sin publicar en Pizarrita (2026-12-30)
 
-- **SYNTH90_Digital1**, **SYNTH90_Habladora**, **SYNTH90_SaxoDigital** y **SYNTH90_MonoAncho**: sonidos
-  de sintetizador de los noventa hechos solo con osciladores, ajustados a grabaciones de JP. La onda
-  SYNTH90_Digital1 está también en «Partir de». Sale «Digital brillante» (era la misma onda con cuatro
-  armónicos).
+- Onda **SYNTH90_Digital1** en «Partir de», y los presets **Habladora** (la usa), **Saxo digital** y
+  **Mono ancho**: sonidos de sintetizador de los noventa hechos solo con osciladores, ajustados a
+  grabaciones de JP. Sale el preset «Digital brillante» (era esa onda con cuatro armónicos).
 - Al soltar, una capa con loop y release pasa al release enseguida (fundido de 30 ms), sin esperar el
   final de la vuelta del loop.
 - **Órgano de tubos** (VCSL, Simon Dalzell / Ivy Audio): el primero sostenido, con loop de unos 8 s y

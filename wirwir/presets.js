@@ -314,6 +314,7 @@ const MBIRA = VCSL('mbira', [[58, 'as3', 54], [61, 'cs4', -43], [63, 'ds4', 42],
 // LOS SYNTH90 (2026-12-30; JP: «quiero que repliquemos algunos sampler del korg, pero hacerlo en nuestro
 // esquema», «pongámosle un prefijo SYNTH90_»): sonidos de los sintetizadores de esos años, hechos solo con
 // osciladores y ajustados a lo medido en las grabaciones de JP; ningún audio ajeno. Ver `DISENO.md`.
+// SYNTH90_ es el nombre de las ondas (en «Partir de»), no de los presets que las usan.
 // La onda «digital 1»: un solo ciclo para todo el teclado; mandan el 3.º, el 4.º y el 10.º armónicos.
 export const DIGITAL1 = [
   0.055, 0.17, 1, 0.686, 0.113, 0.016, 0.104, 0.137, 0.044, 0.345, 0.161, 0.049, 0.049, 0.03, 0.088, 0.073,
@@ -684,15 +685,8 @@ export const FABRICA = [
     general: { vol: -12 },
   },
   {
-    // (2026-12-30) la onda sola; reemplaza a «Digital brillante», que era esta misma con cuatro armónicos
-    nombre: 'SYNTH90_Digital1',
-    inst: TODO([dib64(DIGITAL1)]),
-    capa1: { vat: 2, vrt: 30, vvs: 40 },
-    general: { vol: -8 },
-  },
-  {
     // dos capas de «digital 1» a 9,7 centésimas: cada armónico entra y sale a su velocidad, y parece que habla
-    nombre: 'SYNTH90_Habladora',
+    nombre: 'Habladora',
     inst: TODO([dib64(DIGITAL1, { afinar: -12 }), corrida(DIGITAL1, 0.165, { afinar: -12 })]),
     capa1: { ...HABLA },
     capa2: { ...HABLA, afi: -0.1 },
@@ -701,7 +695,7 @@ export const FABRICA = [
   {
     // un oscilador por nota, con su onda por zona; el ataque parte unas 48 centésimas abajo y sube, más
     // lento en lo grave (por eso cada zona va en otra capa). Los cambios de zona no se pudieron medir
-    nombre: 'SYNTH90_SaxoDigital',
+    nombre: 'Saxo digital',
     inst: {
       zonas: [
         { baja: 0, alta: 42, raiz: 36, capas: [{ m: null }, { m: null }, dib64(SAXO90.grave)] },
@@ -717,7 +711,7 @@ export const FABRICA = [
   {
     // una sierra con el corte quieto y, en vez de un chorus estéreo lento, otras dos a los lados, 3
     // centésimas arriba y abajo (medido: 2,6)
-    nombre: 'SYNTH90_MonoAncho',
+    nombre: 'Mono ancho',
     inst: TODO([osc(SIERRA), osc(SIERRA, { pan: -1, gan: -1 }), osc(SIERRA, { pan: 1, gan: -1 })]),
     capa1: { ...ANCHO90 },
     capa2: { ...ANCHO90, afi: 0.03 },

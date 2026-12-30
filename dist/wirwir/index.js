@@ -3936,9 +3936,9 @@ var TEXTOS = {
   ],
   "\xD3rgano cl\xE1sico": ["Classic organ", "\xD3rg\xE3o cl\xE1ssico", "Orgue classique", "Organo klasikoa", "\u041A\u043B\u0430\u0441\u0441\u0438\u0447\u0435\u0441\u043A\u0438\u0439 \u043E\u0440\u0433\u0430\u043D", "\u30AF\u30E9\u30B7\u30C3\u30AF\u30AA\u30EB\u30AC\u30F3", "\uD074\uB798\uC2DD \uC624\uB974\uAC04", "\u7ECF\u5178\u98CE\u7434", "\u0E2D\u0E2D\u0E23\u0E4C\u0E41\u0E01\u0E19\u0E04\u0E25\u0E32\u0E2A\u0E2A\u0E34\u0E01"],
   SYNTH90_Digital1: ["SYNTH90_Digital1", "SYNTH90_Digital1", "SYNTH90_Digital1", "SYNTH90_Digital1", "SYNTH90_Digital1", "SYNTH90_Digital1", "SYNTH90_Digital1", "SYNTH90_Digital1", "SYNTH90_Digital1"],
-  SYNTH90_Habladora: ["SYNTH90_Habladora", "SYNTH90_Habladora", "SYNTH90_Habladora", "SYNTH90_Habladora", "SYNTH90_Habladora", "SYNTH90_Habladora", "SYNTH90_Habladora", "SYNTH90_Habladora", "SYNTH90_Habladora"],
-  SYNTH90_SaxoDigital: ["SYNTH90_SaxoDigital", "SYNTH90_SaxoDigital", "SYNTH90_SaxoDigital", "SYNTH90_SaxoDigital", "SYNTH90_SaxoDigital", "SYNTH90_SaxoDigital", "SYNTH90_SaxoDigital", "SYNTH90_SaxoDigital", "SYNTH90_SaxoDigital"],
-  SYNTH90_MonoAncho: ["SYNTH90_MonoAncho", "SYNTH90_MonoAncho", "SYNTH90_MonoAncho", "SYNTH90_MonoAncho", "SYNTH90_MonoAncho", "SYNTH90_MonoAncho", "SYNTH90_MonoAncho", "SYNTH90_MonoAncho", "SYNTH90_MonoAncho"],
+  Habladora: ["Talker", "Faladora", "Bavarde", "Hizlaria", "\u0411\u043E\u043B\u0442\u0443\u0448\u043A\u0430", "\u304A\u3057\u3083\u3079\u308A", "\uC218\uB2E4\uC7C1\uC774", "\u8BDD\u5323\u5B50", "\u0E0A\u0E48\u0E32\u0E07\u0E1E\u0E39\u0E14"],
+  "Saxo digital": ["Digital sax", "Sax digital", "Saxo num\xE9rique", "Saxo digitala", "\u0426\u0438\u0444\u0440\u043E\u0432\u043E\u0439 \u0441\u0430\u043A\u0441\u043E\u0444\u043E\u043D", "\u30C7\u30B8\u30BF\u30EB\u30B5\u30C3\u30AF\u30B9", "\uB514\uC9C0\uD138 \uC0C9\uC18C\uD3F0", "\u6570\u5B57\u8428\u514B\u65AF", "\u0E41\u0E0B\u0E01\u0E42\u0E0B\u0E42\u0E1F\u0E19\u0E14\u0E34\u0E08\u0E34\u0E17\u0E31\u0E25"],
+  "Mono ancho": ["Wide mono", "Mono largo", "Mono large", "Mono zabala", "\u0428\u0438\u0440\u043E\u043A\u043E\u0435 \u043C\u043E\u043D\u043E", "\u30EF\u30A4\u30C9\u30E2\u30CE", "\uC640\uC774\uB4DC \uBAA8\uB178", "\u5BBD\u9614\u5355\u97F3", "\u0E42\u0E21\u0E42\u0E19\u0E01\u0E27\u0E49\u0E32\u0E07"],
   "Piano digital": ["Digital piano", "Piano digital", "Piano num\xE9rique", "Piano digitala", "\u0426\u0438\u0444\u0440\u043E\u0432\u043E\u0435 \u043F\u0438\u0430\u043D\u0438\u043D\u043E", "\u30C7\u30B8\u30BF\u30EB\u30D4\u30A2\u30CE", "\uB514\uC9C0\uD138 \uD53C\uC544\uB178", "\u6570\u7801\u94A2\u7434", "\u0E40\u0E1B\u0E35\u0E22\u0E42\u0E19\u0E14\u0E34\u0E08\u0E34\u0E17\u0E31\u0E25"],
   "Pasos de filtro": ["Filter steps", "Passos de filtro", "Pas de filtre", "Iragazki-urratsak", "\u0428\u0430\u0433\u0438 \u0444\u0438\u043B\u044C\u0442\u0440\u0430", "\u30D5\u30A3\u30EB\u30BF\u30FC\u30B9\u30C6\u30C3\u30D7", "\uD544\uD130 \uC2A4\uD15D", "\u6EE4\u6CE2\u5668\u6B65\u8FDB", "\u0E2A\u0E40\u0E15\u0E47\u0E1B\u0E1F\u0E34\u0E25\u0E40\u0E15\u0E2D\u0E23\u0E4C"],
   "Campana FM": ["FM bell", "Sino FM", "Cloche FM", "FM kanpaia", "\u0427\u041C-\u043A\u043E\u043B\u043E\u043A\u043E\u043B", "FM\u30D9\u30EB", "FM \uBCA8", "FM \u949F", "\u0E23\u0E30\u0E06\u0E31\u0E07 FM"],
@@ -5801,15 +5801,8 @@ var FABRICA = [
     general: { vol: -12 }
   },
   {
-    // (2026-12-30) la onda sola; reemplaza a «Digital brillante», que era esta misma con cuatro armónicos
-    nombre: "SYNTH90_Digital1",
-    inst: TODO([dib64(DIGITAL1)]),
-    capa1: { vat: 2, vrt: 30, vvs: 40 },
-    general: { vol: -8 }
-  },
-  {
     // dos capas de «digital 1» a 9,7 centésimas: cada armónico entra y sale a su velocidad, y parece que habla
-    nombre: "SYNTH90_Habladora",
+    nombre: "Habladora",
     inst: TODO([dib64(DIGITAL1, { afinar: -12 }), corrida(DIGITAL1, 0.165, { afinar: -12 })]),
     capa1: { ...HABLA },
     capa2: { ...HABLA, afi: -0.1 },
@@ -5818,7 +5811,7 @@ var FABRICA = [
   {
     // un oscilador por nota, con su onda por zona; el ataque parte unas 48 centésimas abajo y sube, más
     // lento en lo grave (por eso cada zona va en otra capa). Los cambios de zona no se pudieron medir
-    nombre: "SYNTH90_SaxoDigital",
+    nombre: "Saxo digital",
     inst: {
       zonas: [
         { baja: 0, alta: 42, raiz: 36, capas: [{ m: null }, { m: null }, dib64(SAXO90.grave)] },
@@ -5834,7 +5827,7 @@ var FABRICA = [
   {
     // una sierra con el corte quieto y, en vez de un chorus estéreo lento, otras dos a los lados, 3
     // centésimas arriba y abajo (medido: 2,6)
-    nombre: "SYNTH90_MonoAncho",
+    nombre: "Mono ancho",
     inst: TODO([osc(SIERRA), osc(SIERRA, { pan: -1, gan: -1 }), osc(SIERRA, { pan: 1, gan: -1 })]),
     capa1: { ...ANCHO90 },
     capa2: { ...ANCHO90, afi: 0.03 },
@@ -6386,7 +6379,7 @@ function crearCaratula(nodo) {
     ["\xD3rgano", (k) => ({ 1: 1, 2: 0.7, 4: 0.5, 8: 0.35 })[k] || 0],
     // (un bulto en el 5.º armónico, como una nariz: lo que hace sonar a caña)
     ["Saxo", (k) => [0.3, 0.25, 0.1, 0.4, 1, 0.3, 0.1, 0.1, 0.1, 0.2, 0.1, 0.1, 0.08, 0.08, 0.06, 0.06][k - 1] || 0],
-    // (2026-12-30) la de los SYNTH90: con 64 armónicos va entera
+    // (2026-12-30) las SYNTH90_: ondas de los sintetizadores de los noventa; con 64 armónicos van enteras
     ["SYNTH90_Digital1", (k) => DIGITAL1[k - 1] || 0]
   ];
   const armDe = (c) => {

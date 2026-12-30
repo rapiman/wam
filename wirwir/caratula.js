@@ -575,7 +575,7 @@ export function crearCaratula(nodo) {
     ['Órgano', (k) => ({ 1: 1, 2: 0.7, 4: 0.5, 8: 0.35 })[k] || 0],
     // (un bulto en el 5.º armónico, como una nariz: lo que hace sonar a caña)
     ['Saxo', (k) => [0.3, 0.25, 0.1, 0.4, 1, 0.3, 0.1, 0.1, 0.1, 0.2, 0.1, 0.1, 0.08, 0.08, 0.06, 0.06][k - 1] || 0],
-    // (2026-12-30) la de los SYNTH90: con 64 armónicos va entera
+    // (2026-12-30) las SYNTH90_: ondas de los sintetizadores de los noventa; con 64 armónicos van enteras
     ['SYNTH90_Digital1', (k) => DIGITAL1[k - 1] || 0],
   ];
   // los armónicos de la capa, limpios (lo que no viene queda en un seno)

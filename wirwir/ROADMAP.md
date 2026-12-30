@@ -77,8 +77,9 @@ muestras de 48 kHz, todas con raíz Do4, sin loops ni tramos de teclado. Lo medi
   se busca una muestra CC0 del instrumento en vez de insistir.
 - POR DECIDIR (JP): osciladores o muestras CC0; cuáles de los cinco; los nombres (ya hay un «Arpa»).
 
-Hechos: los cuatro **SYNTH90_** (Digital1, Habladora, SaxoDigital, MonoAncho), a partir de grabaciones
-del M1 de JP. Lo que sigue en esta línea:
+Hechos, a partir de grabaciones del M1 de JP: la onda **SYNTH90_Digital1** y los presets **Habladora**,
+**Saxo digital** y **Mono ancho**. El prefijo SYNTH90_ es solo para las ondas (las de «Partir de»). Lo que
+sigue en esta línea:
 
 - **Split Sync** (JP: «muy cumbia villera») y **CrystalIce**: probados en WAV, sin respuesta todavía.
   Recetas en `/root/wirwir-herramientas/korg/recetas.md`. Después, Wave Sweep (parece la misma onda).
