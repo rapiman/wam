@@ -28,7 +28,8 @@ Los scripts con que se prepararon las muestras viven en wedwed, en `/root/wirwir
 - `oir-preset.mjs <nombre> <wav>`: toca la frase de prueba con un preset de fábrica y sugiere `vol`.
 - `medir-presets.mjs`: el volumen de todos los presets con audios.
 - `fm.mjs`, `nota-preset.mjs`: una nota sola. `pegada.mjs`, `parciales.mjs`, `suciedad.mjs`,
-  `pico-f.mjs`, `clics.mjs`, `piso.mjs`: análisis.
+  `pico-f.mjs`, `clics.mjs`, `piso.mjs`: análisis. `octava.mjs <carpeta>`: si cada nota suena una
+  octava sobre su nombre (la prueba de `multi.mjs` no lo ve).
 - `salamander.mjs`, `epoca.mjs`, `arreglar-epoca.mjs`: el piano.
 
 ## Ahora: instrumentos sostenidos (decidido 2026-12-30)
@@ -48,6 +49,9 @@ el **release real de la muestra** (`lFin…fin`, suena al soltar; el diseño de 
    velocidad y la profundidad del LFO se **calculan** midiendo las versiones con vibrato de cada
    instrumento (Hz y cents), no a oído.
 4. **Release:** el final real de la grabación en cada muestra, no solo el apagado de la envolvente.
+5. **Punteados** (2026-12-31): dan tranh, arpa folk, strumstick y pizzicatos de violín y viola,
+   en prueba (JP los revisa). Quedan por medir, con `sostenido.mjs`: las copas de vidrio (cuatro
+   notas), el salterio con arco y el didgeridoo (una sola nota).
 
 Cada instrumento: prueba en WAV → JP aprueba → preset de fábrica con volumen igualado, LEEME de
 la fuente, README (créditos), DISENO, CHANGELOG, traducciones → commit y push.

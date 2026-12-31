@@ -21,6 +21,11 @@ Las muestras de las carpetas de vientos (`flauta/`, `clarinete/`, `oboe/`, `trom
   Todos nombrados una octava bajo lo que suenan (se midió).
 - El piano vertical (`vertical/`): «Upright Nr1», mf, un Do y un Sol por octava de Do1 a Sol7 (estos sí
   se llaman como suenan), armado como las percusiones de VCSL (ver `vcsl/LEEME.md`).
+- Los pizzicatos (2026-12-31), armados igual: violín solo (`violinpizz/`, `LLVln_Pizz`, f, RR1), 11
+  notas de Sol3 a La6, nombradas como suenan (sin el Do5, sucio); viola de sección (`violapizz/`,
+  `ViolaEns_pizz`, v2, rr1), 7 notas de Do3 a Sol5, nombradas una octava bajo lo que suenan. El chelo de
+  sección (`pizzT`) sonaba sucio en todas sus notas y el contrabajo solo no dio su altura en la mitad:
+  no entraron.
 - Nivel: cada nota se lleva a una recta que sube 6 dB del grave al agudo (en VSCO la flauta tenía 35 dB
   entre el Do4 y el Do7).
 - Qué se cambió: recorte a 3 ms antes del ataque, con 2 ms de entrada; el loop (unos 8 s, con el

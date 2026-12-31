@@ -39,3 +39,12 @@ Las muestras de las carpetas `marimba/`, `vibrafono/`, `xilofono/`, `glockenspie
   se usaron.
 - Las campanas de mano (`chimes/`, Hand Chimes, 2026-12-31): 13 de sus 19 notas, de Do3 a La#5, armadas
   como las percusiones (sin las tres que sonaban sucias ni las tres que no se dejaron medir).
+- Los punteados (2026-12-31), armados como las percusiones; los tres suenan una octava sobre su nombre
+  (se midió: la nota se repite a medio período) y así quedan en el teclado:
+  - Dan tranh (`dantranh/`, Normal, mf): 13 de sus 15 notas, de Do#3 a Si5 (sin el Si1 y el Re#2 del
+    nombre, que sonaban sucios).
+  - Arpa folk (`arpafolk/`, Folk Harp, `v2`; Do5, Re5 y Fa#5 del nombre, `v3`): 27 notas, de Do2 a Fa#6
+    (sin el La#4 ni el Sol#5 del nombre, que no dieron su altura).
+  - Strumstick (`strumstick/`, Finger, `vl2`): 16 notas, de Fa#3 a La5 (sin el Re2 y el Mi2 del nombre,
+    sucios).
+  Se midió y no entró el salterio punteado (seis notas útiles, con ruido).

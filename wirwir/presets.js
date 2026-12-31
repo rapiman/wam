@@ -315,6 +315,15 @@ const VERTICAL = VCSL('vertical', [[24, 'c1', -6], [31, 'g1', -11], [36, 'c2', -
 // tubular de VCSL se midieron y no entraron: afinación tradicional o alturas que no se dejan medir.
 const CHIMES = VCSL('chimes', [[48, 'c3', 30], [50, 'd3', 19], [56, 'gs3', -5], [58, 'as3', 2], [60, 'c4', 0], [62, 'd4', 5], [64, 'e4', 4], [66, 'fs4', 6], [68, 'gs4', 2], [69, 'a4', 12], [76, 'e5', 8], [78, 'fs5', 30], [82, 'as5', 26]]);
 const MBIRA = VCSL('mbira', [[58, 'as3', 54], [61, 'cs4', -43], [63, 'ds4', 42], [65, 'f4', 54], [67, 'g4', 11], [75, 'ds5', 10], [77, 'f5', 50], [83, 'b5', -44], [90, 'fs6', -24], [92, 'gs6', 8]]);
+// Los punteados de VCSL y VSCO 2 CE (2026-12-31; JP: «dale haz nomás y los vamos revisando»). El dan
+// tranh, la arpa folk, el strumstick y la viola suenan una octava sobre su nombre (medido: la nota se
+// repite a medio período); el violín, donde dice. Fuera las tomas con ruido (más de −11 dB fuera de los
+// armónicos) y las que no dan su altura.
+const DANTRANH = VCSL('dantranh', [[37, 'cs2', 23], [42, 'fs2', 9], [44, 'gs2', 15], [49, 'cs3', 44], [51, 'ds3', 7], [54, 'fs3', -11], [56, 'gs3', -3], [59, 'b3', 10], [61, 'cs4', -2], [63, 'ds4', 10], [66, 'fs4', 8], [68, 'gs4', 11], [71, 'b4', 4]], 12);
+const ARPAFOLK = VCSL('arpafolk', [[24, 'c1', 10], [26, 'd1', 4], [28, 'e1', 13], [30, 'fs1', -1], [32, 'gs1', 1], [34, 'as1', 2], [36, 'c2', 1], [38, 'd2', 1], [40, 'e2', 4], [42, 'fs2', 2], [44, 'gs2', 2], [46, 'as2', 2], [48, 'c3', 2], [50, 'd3', 2], [52, 'e3', 5], [54, 'fs3', 4], [56, 'gs3', 10], [58, 'as3', 13], [60, 'c4', 2], [62, 'd4', 12], [64, 'e4', -6], [66, 'fs4', -1], [68, 'gs4', 5], [72, 'c5', -32], [74, 'd5', 16], [76, 'e5', 10], [78, 'fs5', 0]], 12);
+const STRUMSTICK = VCSL('strumstick', [[42, 'fs2', 2], [43, 'g2', 2], [45, 'a2', 7], [47, 'b2', 0], [49, 'cs3', 6], [50, 'd3', 9], [52, 'e3', 0], [54, 'fs3', -1], [55, 'g3', 5], [57, 'a3', 3], [59, 'b3', 6], [61, 'cs4', 4], [62, 'd4', 5], [64, 'e4', 3], [66, 'fs4', 3], [69, 'a4', 0]], 12);
+const VIOLINPIZZ = VCSL('violinpizz', [[55, 'g3', -12], [57, 'a3', 3], [60, 'c4', -23], [64, 'e4', -11], [67, 'g4', -17], [69, 'a4', -6], [76, 'e5', 6], [79, 'g5', -2], [81, 'a5', -20], [88, 'e6', 14], [93, 'a6', -2]]);
+const VIOLAPIZZ = VCSL('violapizz', [[36, 'c2', 5], [40, 'e2', 4], [47, 'b2', -23], [50, 'd3', 19], [60, 'c4', -4], [64, 'e4', -9], [67, 'g4', -9]], 12);
 // LOS SYNTH90 (2026-12-30; JP: «quiero que repliquemos algunos sampler del korg, pero hacerlo en nuestro
 // esquema», «pongámosle un prefijo SYNTH90_»): sonidos de los sintetizadores de esos años, hechos solo con
 // osciladores y ajustados a lo medido en las grabaciones de JP; ningún audio ajeno. Ver `DISENO.md`.
@@ -674,6 +683,11 @@ export const FABRICA = [
   { nombre: 'Piano vertical', ...VERTICAL, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 350 }, general: { vol: -3.5 } },
   { nombre: 'Campanas de mano', ...CHIMES, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1200 }, general: { vol: -7.5 } },
   { nombre: 'Mbira', ...MBIRA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 400 }, general: { vol: -2 } },
+  { nombre: 'Dan tranh', ...DANTRANH, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 600 }, general: { vol: -2.5 } },
+  { nombre: 'Arpa folk', ...ARPAFOLK, capa1: { niv: 10, vat: 0, vdt: 20000, vsl: 100, vrt: 800 }, general: { vol: 0 } },
+  { nombre: 'Strumstick', ...STRUMSTICK, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 500 }, general: { vol: -3 } },
+  { nombre: 'Violín pizzicato', ...VIOLINPIZZ, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 200 }, general: { vol: 4.5 } },
+  { nombre: 'Viola pizzicato', ...VIOLAPIZZ, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 200 }, general: { vol: -4 } },
   // (2026-12-30, JP: «si es eléctrico, ¿no se puede simular desde la onda?») el piano FM del TX81Z,
   // hecho con osciladores, medido contra las muestras del TX81Z de VCSL (JP eligió este y no las
   // muestras; «le faltan agudos»: más FM y la capa 3 lleva también el 3.º, 7.º, 9.º y 11.º; medido en la
