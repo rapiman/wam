@@ -580,7 +580,7 @@ export function crearCaratula(nodo) {
     // (JP eligió los nombres, los de las ondas del M1; la del saxo es el ciclo de la zona grave, y la sierra
     // del M1 es exacta: igual a «Sierra»)
     ['SYNTH90_Digital1', (k) => DIGITAL1[k - 1] || 0],
-    ['SYNTH90_TenorSax', (k) => SAXO90.grave[k - 1] || 0],
+    ['SYNTH90_TenorSax', (k) => SAXO90[0].arm[k - 1] || 0],
     ['SYNTH90_SawWave', (k) => 1 / k],
   ];
   // los armónicos de la capa, limpios (lo que no viene queda en un seno)

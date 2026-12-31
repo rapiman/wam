@@ -9,6 +9,7 @@ decisión está en `DISENO.md`; lo que viene, en `ROADMAP.md`. Versión del desc
   paralelo y guardados con el preset: Salón, Cuarto, Eco, Eco cruzado, Chorus, Flanger, Phaser y
   Trémolo. Carpeta «FX». Apagados, el sonido queda idéntico.
   «Habladora» lleva chorus y salón; «Mono ancho», una sola sierra con chorus.
+- «Saxo digital» pasa de tres a once ondas, medidas tecla por tecla en la grabación de JP.
 - Ondas **SYNTH90_Digital1**, **SYNTH90_TenorSax** y **SYNTH90_SawWave** en «Partir de», y los presets
   **Habladora** (usa la primera), **Saxo digital** y
   **Mono ancho**: sonidos de sintetizador de los noventa hechos solo con osciladores, ajustados a
