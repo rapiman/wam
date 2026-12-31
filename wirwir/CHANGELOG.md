@@ -26,6 +26,7 @@ decisión está en `DISENO.md`; lo que viene, en `ROADMAP.md`. Versión del desc
 - La trompeta, el corno (abiertos y con sordina) y el trombón antiguo se probaron y salieron (JP: «suenan
   muy falso»).
 - **Piano vertical** (VSCO 2 CE).
+- **Campanas de mano** (VCSL).
 - **Ocarina**, **Ocarina pequeña**, **Flauta dulce soprano**, **tenor** y **bajo** (VCSL).
   «Flauta dulce» pasa a llamarse «Flauta dulce contralto». La armónica y el fagot se probaron y salieron.
 - «Ligado entre muestras»: Vuelve a atacar (por defecto), Funde o Sigue la muestra; y «Fundido del

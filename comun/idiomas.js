@@ -392,6 +392,7 @@ const TEXTOS = {
   'Flauta dulce bajo': ['Bass recorder', 'Flauta doce baixo', 'Flûte à bec basse', 'Txirula baxua', 'Басовая блокфлейта', 'バスリコーダー', '베이스 리코더', '低音竖笛', 'เบสรีคอร์เดอร์'],
   Ocarina: ['Ocarina', 'Ocarina', 'Ocarina', 'Okarina', 'Окарина', 'オカリナ', '오카리나', '陶笛', 'โอคารินา'],
   'Ocarina pequeña': ['Small ocarina', 'Ocarina pequena', 'Petite ocarina', 'Okarina txikia', 'Маленькая окарина', '小さなオカリナ', '작은 오카리나', '小陶笛', 'โอคารินาเล็ก'],
+  'Campanas de mano': ['Hand chimes', 'Sinos de mão', 'Cloches à main', 'Esku-kanpaiak', 'Ручные колокольчики', 'ハンドチャイム', '핸드 차임', '手铃', 'แฮนด์ไชม์'],
   'Piano vertical': ['Upright piano', 'Piano vertical', 'Piano droit', 'Piano bertikala', 'Пианино', 'アップライトピアノ', '업라이트 피아노', '立式钢琴', 'อัปไรต์เปียโน'],
   Tuba: ['Tuba', 'Tuba', 'Tuba', 'Tuba', 'Туба', 'チューバ', '튜바', '大号', 'ทูบา'],
   'Píccolo': ['Piccolo', 'Flautim', 'Piccolo', 'Pikoloa', 'Флейта-пикколо', 'ピッコロ', '피콜로', '短笛', 'พิคโคโล'],

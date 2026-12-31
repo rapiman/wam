@@ -37,3 +37,5 @@ Las muestras de las carpetas `marimba/`, `vibrafono/`, `xilofono/`, `glockenspie
   el vibrato de la otra). En la ocarina la altura se mueve a lo largo de la toma: el loop se
   busca en todo el sostenido. Las tomas sostenidas ya traen su final; los releases aparte de VCSL no
   se usaron.
+- Las campanas de mano (`chimes/`, Hand Chimes, 2026-12-31): 13 de sus 19 notas, de Do3 a La#5, armadas
+  como las percusiones (sin las tres que sonaban sucias ni las tres que no se dejaron medir).

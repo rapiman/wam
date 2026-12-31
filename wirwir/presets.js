@@ -310,6 +310,10 @@ const BAJO = VCSL('bajo', [
 // (2026-12-30) el piano vertical «Upright Nr1» de VSCO 2 CE (CC0), mf, un Do y un Sol por octava; más
 // opaco que el Salamander.
 const VERTICAL = VCSL('vertical', [[24, 'c1', -6], [31, 'g1', -11], [36, 'c2', -6], [43, 'g2', 3], [48, 'c3', 5], [55, 'g3', 6], [60, 'c4', 1], [67, 'g4', 9], [72, 'c5', -2], [79, 'g5', 2], [84, 'c6', 4], [91, 'g6', 2], [96, 'c7', 12], [103, 'g7', -6]]);
+// (2026-12-31) las campanas de mano (hand chimes) de VCSL (CC0): 13 de sus 19 notas, de Do3 a La#5 (tres
+// sonaban sucias y tres no se dejaron medir). El balafón, las campanas tubulares y el glockenspiel
+// tubular de VCSL se midieron y no entraron: afinación tradicional o alturas que no se dejan medir.
+const CHIMES = VCSL('chimes', [[48, 'c3', 30], [50, 'd3', 19], [56, 'gs3', -5], [58, 'as3', 2], [60, 'c4', 0], [62, 'd4', 5], [64, 'e4', 4], [66, 'fs4', 6], [68, 'gs4', 2], [69, 'a4', 12], [76, 'e5', 8], [78, 'fs5', 30], [82, 'as5', 26]]);
 const MBIRA = VCSL('mbira', [[58, 'as3', 54], [61, 'cs4', -43], [63, 'ds4', 42], [65, 'f4', 54], [67, 'g4', 11], [75, 'ds5', 10], [77, 'f5', 50], [83, 'b5', -44], [90, 'fs6', -24], [92, 'gs6', 8]]);
 // LOS SYNTH90 (2026-12-30; JP: «quiero que repliquemos algunos sampler del korg, pero hacerlo en nuestro
 // esquema», «pongámosle un prefijo SYNTH90_»): sonidos de los sintetizadores de esos años, hechos solo con
@@ -668,6 +672,7 @@ export const FABRICA = [
   { nombre: 'Flauta dulce tenor', ...TENOR, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, ligaT: 10, vol: -2.5, l1f: 0, l1v: 5.6, l1p: 8, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.6, l2p: 45, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Flauta dulce bajo', ...BAJO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1000 }, general: { mono: 2, porta: 40, liga: 1, vol: -4.5, l1f: 0, l1v: 5.45, l1p: 11, l1d: 0, l1e: 300, l1s: 150, l1t: 5000, l2f: 0, l2v: 5.45, l2p: 45, l2d: 1, l2e: 300, l2s: 150, l2t: 5000 } },
   { nombre: 'Piano vertical', ...VERTICAL, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 350 }, general: { vol: -3.5 } },
+  { nombre: 'Campanas de mano', ...CHIMES, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1200 }, general: { vol: -7.5 } },
   { nombre: 'Mbira', ...MBIRA, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 400 }, general: { vol: -2 } },
   // (2026-12-30, JP: «si es eléctrico, ¿no se puede simular desde la onda?») el piano FM del TX81Z,
   // hecho con osciladores, medido contra las muestras del TX81Z de VCSL (JP eligió este y no las
