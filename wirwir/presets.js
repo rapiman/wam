@@ -324,6 +324,12 @@ const ARPAFOLK = VCSL('arpafolk', [[24, 'c1', 10], [26, 'd1', 4], [28, 'e1', 13]
 const STRUMSTICK = VCSL('strumstick', [[42, 'fs2', 2], [43, 'g2', 2], [45, 'a2', 7], [47, 'b2', 0], [49, 'cs3', 6], [50, 'd3', 9], [52, 'e3', 0], [54, 'fs3', -1], [55, 'g3', 5], [57, 'a3', 3], [59, 'b3', 6], [61, 'cs4', 4], [62, 'd4', 5], [64, 'e4', 3], [66, 'fs4', 3], [69, 'a4', 0]], 12);
 const VIOLINPIZZ = VCSL('violinpizz', [[55, 'g3', -12], [57, 'a3', 3], [60, 'c4', -23], [64, 'e4', -11], [67, 'g4', -17], [69, 'a4', -6], [76, 'e5', 6], [79, 'g5', -2], [81, 'a5', -20], [88, 'e6', 14], [93, 'a6', -2]]);
 const VIOLAPIZZ = VCSL('violapizz', [[36, 'c2', 5], [40, 'e2', 4], [47, 'b2', -23], [50, 'd3', 19], [60, 'c4', -4], [64, 'e4', -9], [67, 'g4', -9]], 12);
+// Los sostenidos de VCSL que no son vientos (2026-12-31): copas de vidrio frotadas (Slow), salterio con
+// arco (LongBow) y didgeridoo (una sola nota, Do#2). Suenan una octava sobre su nombre (el didgeridoo se
+// midió aparte). Loop y cola con `sostenido.mjs`.
+const COPAS = VCSL('copas', [[75, 'ds5', 25, 1.5489, 25.2385, 25.2685], [78, 'fs5', -12, 1.5495, 15.6263, 15.6563], [82, 'as5', 56, 1.4983, 17.47, 17.5], [86, 'd6', 7, 1.5165, 11.3, 11.42]]);
+const SALARCO = VCSL('salterio', [[70, 'as4', 0, 6.737, 7.41, 7.63], [72, 'c5', 2, 6.8693, 7.37, 8.37], [74, 'd5', 3, 2.4563, 2.992, 6.232], [76, 'e5', -2, 6.1237, 7.4188, 7.6488], [78, 'fs5', 0, 6.5594, 7.426, 7.486], [80, 'gs5', 2, 4.5076, 6.21, 6.69], [82, 'as5', 0, 4.2705, 5.475, 5.545], [84, 'c6', 2, 2.5385, 3.047, 6.487], [86, 'd6', 0, 4.4563, 5.1347, 5.4047], [88, 'e6', 0, 2.277, 3.0102, 5.1602], [90, 'fs6', 0, 2.8844, 3.7173, 4.6973]]);
+const DIDGE = VCSL('didgeridoo', [[37, 'cs2', 4, 1.5453, 11.77, 12.35]]);
 // LOS SYNTH90 (2026-12-30; JP: «quiero que repliquemos algunos sampler del korg, pero hacerlo en nuestro
 // esquema», «pongámosle un prefijo SYNTH90_»): sonidos de los sintetizadores de esos años, hechos solo con
 // osciladores y ajustados a lo medido en las grabaciones de JP; ningún audio ajeno. Ver `DISENO.md`.
@@ -688,6 +694,9 @@ export const FABRICA = [
   { nombre: 'Strumstick', ...STRUMSTICK, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 500 }, general: { vol: -3 } },
   { nombre: 'Violín pizzicato', ...VIOLINPIZZ, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 200 }, general: { vol: 4.5 } },
   { nombre: 'Viola pizzicato', ...VIOLAPIZZ, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 200 }, general: { vol: -4 } },
+  { nombre: 'Copas de vidrio', ...COPAS, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 1500 }, general: { vol: -7 } },
+  { nombre: 'Salterio con arco', ...SALARCO, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 400 }, general: { vol: 3 } },
+  { nombre: 'Didgeridoo', ...DIDGE, capa1: { vat: 0, vdt: 20000, vsl: 100, vrt: 300 }, general: { vol: -5 } },
   // (2026-12-30, JP: «si es eléctrico, ¿no se puede simular desde la onda?») el piano FM del TX81Z,
   // hecho con osciladores, medido contra las muestras del TX81Z de VCSL (JP eligió este y no las
   // muestras; «le faltan agudos»: más FM y la capa 3 lleva también el 3.º, 7.º, 9.º y 11.º; medido en la

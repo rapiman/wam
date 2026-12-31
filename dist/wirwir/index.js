@@ -4158,6 +4158,9 @@ var TEXTOS = {
   "Strumstick": ["Strumstick", "Strumstick", "Strumstick", "Strumstick", "\u0421\u0442\u0440\u0430\u043C\u0441\u0442\u0438\u043A", "\u30B9\u30C8\u30E9\u30E0\u30B9\u30C6\u30A3\u30C3\u30AF", "\uC2A4\uD2B8\uB7FC\uC2A4\uD2F1", "\u5F39\u62E8\u68D2", "\u0E2A\u0E15\u0E23\u0E31\u0E21\u0E2A\u0E15\u0E34\u0E01"],
   "Viol\xEDn pizzicato": ["Violin pizzicato", "Violino pizzicato", "Violon pizzicato", "Biolina pizzicato", "\u0421\u043A\u0440\u0438\u043F\u043A\u0430 \u043F\u0438\u0446\u0446\u0438\u043A\u0430\u0442\u043E", "\u30F4\u30A1\u30A4\u30AA\u30EA\u30F3\u30FB\u30D4\u30C3\u30C4\u30A3\u30AB\u30FC\u30C8", "\uBC14\uC774\uC62C\uB9B0 \uD53C\uCE58\uCE74\uD1A0", "\u5C0F\u63D0\u7434\u62E8\u5F26", "\u0E44\u0E27\u0E42\u0E2D\u0E25\u0E34\u0E19\u0E1E\u0E34\u0E0B\u0E0B\u0E34\u0E01\u0E32\u0E42\u0E15"],
   "Viola pizzicato": ["Viola pizzicato", "Viola pizzicato", "Alto pizzicato", "Biola pizzicato", "\u0410\u043B\u044C\u0442 \u043F\u0438\u0446\u0446\u0438\u043A\u0430\u0442\u043E", "\u30F4\u30A3\u30AA\u30E9\u30FB\u30D4\u30C3\u30C4\u30A3\u30AB\u30FC\u30C8", "\uBE44\uC62C\uB77C \uD53C\uCE58\uCE74\uD1A0", "\u4E2D\u63D0\u7434\u62E8\u5F26", "\u0E27\u0E34\u0E42\u0E2D\u0E25\u0E32\u0E1E\u0E34\u0E0B\u0E0B\u0E34\u0E01\u0E32\u0E42\u0E15"],
+  "Copas de vidrio": ["Wine glasses", "Ta\xE7as de vidro", "Verres chantants", "Beirazko kopak", "\u041F\u043E\u044E\u0449\u0438\u0435 \u0431\u043E\u043A\u0430\u043B\u044B", "\u30B0\u30E9\u30B9\u30CF\u30FC\u30D7", "\uC640\uC778\uC794", "\u73BB\u7483\u676F", "\u0E41\u0E01\u0E49\u0E27\u0E44\u0E27\u0E19\u0E4C"],
+  "Salterio con arco": ["Bowed psaltery", "Salt\xE9rio de arco", "Psalt\xE9rion \xE0 archet", "Arkudun salterioa", "\u0421\u043C\u044B\u0447\u043A\u043E\u0432\u0430\u044F \u043F\u0441\u0430\u043B\u0442\u0435\u0440\u0438\u044F", "\u30DC\u30A6\u30C9\u30FB\u30B5\u30EB\u30BF\u30EA\u30FC", "\uD65C \uD504\uC0B4\uD14C\uB9AC", "\u5F13\u5F26\u626C\u7434", "\u0E0B\u0E2D\u0E25\u0E40\u0E17\u0E2D\u0E23\u0E35\u0E2A\u0E35\u0E14\u0E49\u0E27\u0E22\u0E04\u0E31\u0E19\u0E0A\u0E31\u0E01"],
+  "Didgeridoo": ["Didgeridoo", "Didjeridu", "Didgeridoo", "Didgeridooa", "\u0414\u0438\u0434\u0436\u0435\u0440\u0438\u0434\u0443", "\u30C7\u30A3\u30B8\u30E5\u30EA\u30C9\u30A5", "\uB514\uC800\uB9AC\uB450", "\u8FEA\u5409\u91CC\u675C\u7BA1", "\u0E14\u0E34\u0E14\u0E40\u0E08\u0E2D\u0E23\u0E35\u0E14\u0E39"],
   "Piano vertical": ["Upright piano", "Piano vertical", "Piano droit", "Piano bertikala", "\u041F\u0438\u0430\u043D\u0438\u043D\u043E", "\u30A2\u30C3\u30D7\u30E9\u30A4\u30C8\u30D4\u30A2\u30CE", "\uC5C5\uB77C\uC774\uD2B8 \uD53C\uC544\uB178", "\u7ACB\u5F0F\u94A2\u7434", "\u0E2D\u0E31\u0E1B\u0E44\u0E23\u0E15\u0E4C\u0E40\u0E1B\u0E35\u0E22\u0E42\u0E19"],
   Tuba: ["Tuba", "Tuba", "Tuba", "Tuba", "\u0422\u0443\u0431\u0430", "\u30C1\u30E5\u30FC\u30D0", "\uD29C\uBC14", "\u5927\u53F7", "\u0E17\u0E39\u0E1A\u0E32"],
   "P\xEDccolo": ["Piccolo", "Flautim", "Piccolo", "Pikoloa", "\u0424\u043B\u0435\u0439\u0442\u0430-\u043F\u0438\u043A\u043A\u043E\u043B\u043E", "\u30D4\u30C3\u30B3\u30ED", "\uD53C\uCF5C\uB85C", "\u77ED\u7B1B", "\u0E1E\u0E34\u0E04\u0E42\u0E04\u0E42\u0E25"],
@@ -5208,6 +5211,9 @@ var ARPAFOLK = VCSL("arpafolk", [[24, "c1", 10], [26, "d1", 4], [28, "e1", 13], 
 var STRUMSTICK = VCSL("strumstick", [[42, "fs2", 2], [43, "g2", 2], [45, "a2", 7], [47, "b2", 0], [49, "cs3", 6], [50, "d3", 9], [52, "e3", 0], [54, "fs3", -1], [55, "g3", 5], [57, "a3", 3], [59, "b3", 6], [61, "cs4", 4], [62, "d4", 5], [64, "e4", 3], [66, "fs4", 3], [69, "a4", 0]], 12);
 var VIOLINPIZZ = VCSL("violinpizz", [[55, "g3", -12], [57, "a3", 3], [60, "c4", -23], [64, "e4", -11], [67, "g4", -17], [69, "a4", -6], [76, "e5", 6], [79, "g5", -2], [81, "a5", -20], [88, "e6", 14], [93, "a6", -2]]);
 var VIOLAPIZZ = VCSL("violapizz", [[36, "c2", 5], [40, "e2", 4], [47, "b2", -23], [50, "d3", 19], [60, "c4", -4], [64, "e4", -9], [67, "g4", -9]], 12);
+var COPAS = VCSL("copas", [[75, "ds5", 25, 1.5489, 25.2385, 25.2685], [78, "fs5", -12, 1.5495, 15.6263, 15.6563], [82, "as5", 56, 1.4983, 17.47, 17.5], [86, "d6", 7, 1.5165, 11.3, 11.42]]);
+var SALARCO = VCSL("salterio", [[70, "as4", 0, 6.737, 7.41, 7.63], [72, "c5", 2, 6.8693, 7.37, 8.37], [74, "d5", 3, 2.4563, 2.992, 6.232], [76, "e5", -2, 6.1237, 7.4188, 7.6488], [78, "fs5", 0, 6.5594, 7.426, 7.486], [80, "gs5", 2, 4.5076, 6.21, 6.69], [82, "as5", 0, 4.2705, 5.475, 5.545], [84, "c6", 2, 2.5385, 3.047, 6.487], [86, "d6", 0, 4.4563, 5.1347, 5.4047], [88, "e6", 0, 2.277, 3.0102, 5.1602], [90, "fs6", 0, 2.8844, 3.7173, 4.6973]]);
+var DIDGE = VCSL("didgeridoo", [[37, "cs2", 4, 1.5453, 11.77, 12.35]]);
 var DIGITAL1 = [
   0.055,
   0.17,
@@ -5805,6 +5811,9 @@ var FABRICA = [
   { nombre: "Strumstick", ...STRUMSTICK, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 500 }, general: { vol: -3 } },
   { nombre: "Viol\xEDn pizzicato", ...VIOLINPIZZ, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 200 }, general: { vol: 4.5 } },
   { nombre: "Viola pizzicato", ...VIOLAPIZZ, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 200 }, general: { vol: -4 } },
+  { nombre: "Copas de vidrio", ...COPAS, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 1500 }, general: { vol: -7 } },
+  { nombre: "Salterio con arco", ...SALARCO, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 400 }, general: { vol: 3 } },
+  { nombre: "Didgeridoo", ...DIDGE, capa1: { vat: 0, vdt: 2e4, vsl: 100, vrt: 300 }, general: { vol: -5 } },
   // (2026-12-30, JP: «si es eléctrico, ¿no se puede simular desde la onda?») el piano FM del TX81Z,
   // hecho con osciladores, medido contra las muestras del TX81Z de VCSL (JP eligió este y no las
   // muestras; «le faltan agudos»: más FM y la capa 3 lleva también el 3.º, 7.º, 9.º y 11.º; medido en la

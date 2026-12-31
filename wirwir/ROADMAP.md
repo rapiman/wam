@@ -50,8 +50,8 @@ el **release real de la muestra** (`lFin…fin`, suena al soltar; el diseño de 
    instrumento (Hz y cents), no a oído.
 4. **Release:** el final real de la grabación en cada muestra, no solo el apagado de la envolvente.
 5. **Punteados** (2026-12-31): dan tranh, arpa folk, strumstick y pizzicatos de violín y viola,
-   en prueba (JP los revisa). Quedan por medir, con `sostenido.mjs`: las copas de vidrio (cuatro
-   notas), el salterio con arco y el didgeridoo (una sola nota).
+   aprobados (JP: «están quedando bacanes»). Copas de vidrio, salterio con arco y didgeridoo, en
+   prueba.
 
 Cada instrumento: prueba en WAV → JP aprueba → preset de fábrica con volumen igualado, LEEME de
 la fuente, README (créditos), DISENO, CHANGELOG, traducciones → commit y push.
