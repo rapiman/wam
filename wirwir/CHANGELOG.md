@@ -32,7 +32,7 @@ decisión está en `DISENO.md`; lo que viene, en `ROADMAP.md`. Versión del desc
 - **Piano vertical** (VSCO 2 CE).
 - **Campanas de mano** (VCSL).
 - **Dan tranh**, **Arpa folk**, **Strumstick** (VCSL), **Violín pizzicato** y **Viola pizzicato** (VSCO 2 CE).
-- **Copas de vidrio**, **Salterio con arco** y **Didgeridoo** (VCSL).
+- **Copas de vidrio** (VCSL). El salterio con arco y el didgeridoo se probaron y salieron.
 - **Ocarina**, **Ocarina pequeña**, **Flauta dulce soprano**, **tenor** y **bajo** (VCSL).
   «Flauta dulce» pasa a llamarse «Flauta dulce contralto». La armónica y el fagot se probaron y salieron.
 - «Ligado entre muestras»: Vuelve a atacar (por defecto), Funde o Sigue la muestra; y «Fundido del

@@ -399,8 +399,6 @@ const TEXTOS = {
   'Violín pizzicato': ['Violin pizzicato', 'Violino pizzicato', 'Violon pizzicato', 'Biolina pizzicato', 'Скрипка пиццикато', 'ヴァイオリン・ピッツィカート', '바이올린 피치카토', '小提琴拨弦', 'ไวโอลินพิซซิกาโต'],
   'Viola pizzicato': ['Viola pizzicato', 'Viola pizzicato', 'Alto pizzicato', 'Biola pizzicato', 'Альт пиццикато', 'ヴィオラ・ピッツィカート', '비올라 피치카토', '中提琴拨弦', 'วิโอลาพิซซิกาโต'],
   'Copas de vidrio': ['Wine glasses', 'Taças de vidro', 'Verres chantants', 'Beirazko kopak', 'Поющие бокалы', 'グラスハープ', '와인잔', '玻璃杯', 'แก้วไวน์'],
-  'Salterio con arco': ['Bowed psaltery', 'Saltério de arco', 'Psaltérion à archet', 'Arkudun salterioa', 'Смычковая псалтерия', 'ボウド・サルタリー', '활 프살테리', '弓弦扬琴', 'ซอลเทอรีสีด้วยคันชัก'],
-  'Didgeridoo': ['Didgeridoo', 'Didjeridu', 'Didgeridoo', 'Didgeridooa', 'Диджериду', 'ディジュリドゥ', '디저리두', '迪吉里杜管', 'ดิดเจอรีดู'],
   'Piano vertical': ['Upright piano', 'Piano vertical', 'Piano droit', 'Piano bertikala', 'Пианино', 'アップライトピアノ', '업라이트 피아노', '立式钢琴', 'อัปไรต์เปียโน'],
   Tuba: ['Tuba', 'Tuba', 'Tuba', 'Tuba', 'Туба', 'チューバ', '튜바', '大号', 'ทูบา'],
   'Píccolo': ['Piccolo', 'Flautim', 'Piccolo', 'Pikoloa', 'Флейта-пикколо', 'ピッコロ', '피콜로', '短笛', 'พิคโคโล'],

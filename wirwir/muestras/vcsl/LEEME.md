@@ -48,11 +48,7 @@ Las muestras de las carpetas `marimba/`, `vibrafono/`, `xilofono/`, `glockenspie
   - Strumstick (`strumstick/`, Finger, `vl2`): 16 notas, de Fa#3 a La5 (sin el Re2 y el Mi2 del nombre,
     sucios).
   Se midió y no entró el salterio punteado (seis notas útiles, con ruido).
-- Sostenidos que no son vientos (2026-12-31), armados con `sostenido.mjs` como los vientos (loop
-  fundido en el archivo y su cola), una octava sobre su nombre (se midió):
-  - Copas de vidrio (`copas/`, Wine Glasses, Sustains/Slow): las cuatro, Re#5, Fa#5, La#5 y Re6, con
-    loops de 10 a 24 s. Las tomas terminan sin cola (0,03 s): el apagado lo pone la envolvente
-    (1,5 s). Los releases aparte de VCSL no se usaron.
-  - Salterio con arco (`salterio/`, LongBow): las once, de La#4 a Fa#6, con loops cortos (0,5 a 1,7 s)
-    al final de cada arcada.
-  - Didgeridoo (`didgeridoo/`, Sus2): una sola nota, Do#2 (69 Hz, medido), para todo el teclado.
+- Las copas de vidrio (`copas/`, Wine Glasses, Sustains/Slow, 2026-12-31), armadas con `sostenido.mjs`
+  como los vientos, una octava sobre su nombre (se midió): las cuatro, Re#5, Fa#5, La#5 y Re6, con loops
+  de 10 a 24 s. Las tomas terminan sin cola (0,03 s): el apagado lo pone la envolvente (1,5 s). Los
+  releases aparte de VCSL no se usaron. El salterio con arco y el didgeridoo se probaron y no entraron.
