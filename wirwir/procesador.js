@@ -1,13 +1,13 @@
 // EL PROCESADOR DE WIRWIR (hilo de audio). Va como texto con `mandarConFunciones` junto con
-// `nucleoWirwir`, `osciladorWirwir` y `filtroZWirwir`: tiene que bastarse solo.
+// `nucleoWirwir`, `osciladorWirwir`, `filtroZWirwir` y `efectosWirwir`: tiene que bastarse solo.
 //
 // Recibe: las notas por MIDI (`wam-midi`: 0x90 encender, 0x80 apagar, CC 120/123 callar todo, CC 1 la rueda, 0xD0 y 0xA0 el aftertouch) y,
 // por el puerto, lo que manda el nodo: { pz: 'muestra', m, canales, fm } (los canales ya
 // decodificados), { pz: 'quitar', m }, { pz: 'inst', inst } (las zonas) y { pz: 'callar' }.
-export function procesadorWirwir(moduleId, nucleo, oscilador, filtroZ) {
+export function procesadorWirwir(moduleId, nucleo, oscilador, filtroZ, efectos) {
   const ambito = globalThis.webAudioModules.getModuleScope(moduleId);
   const { WamProcessor, WamParameterInfo } = ambito;
-  const N = nucleo(oscilador, filtroZ);
+  const N = nucleo(oscilador, filtroZ, efectos);
   const ids = N.PARAMS.map((p) => p.id);
 
   class ProcesadorWirwir extends WamProcessor {

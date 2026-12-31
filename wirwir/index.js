@@ -13,6 +13,7 @@ import { mandarConFunciones } from '../comun/hilo.js';
 import { nucleoWirwir } from './nucleo.js';
 import { osciladorWirwir } from './oscilador.js';
 import { filtroZWirwir } from './filtroz.js';
+import { efectosWirwir } from './efectos.js';
 import { procesadorWirwir } from './procesador.js';
 import { crearCaratula } from './caratula.js';
 import { energias, golpes } from './tajadas.js';
@@ -34,7 +35,7 @@ export class NodoWirwir extends WamNode {
     if (!p) {
       p = (async () => {
         await super.addModules(contexto, moduleId);
-        await mandarConFunciones(contexto.audioWorklet, procesadorWirwir, moduleId, nucleoWirwir, osciladorWirwir, filtroZWirwir);
+        await mandarConFunciones(contexto.audioWorklet, procesadorWirwir, moduleId, nucleoWirwir, osciladorWirwir, filtroZWirwir, efectosWirwir);
       })();
       mandados.set(contexto, p);
       p.catch(() => mandados.delete(contexto));

@@ -4,13 +4,14 @@ import { existsSync } from 'node:fs';
 import { nucleoWirwir } from './nucleo.js';
 import { osciladorWirwir } from './oscilador.js';
 import { filtroZWirwir } from './filtroz.js';
+import { efectosWirwir } from './efectos.js';
 import { energias, golpes, parejos } from './tajadas.js';
 import { estirarTramos, segundosDe } from './estirar.js';
 import { FM, tono, porDefecto, anotador, pico, diferencia } from '../comun/probar.mjs';
 import * as PRESETS from './presets.js';
 import { FABRICA, estadoDeFabrica, empaquetar, desempaquetar, empaquetarOnda, desempaquetarOnda } from './presets.js';
 
-const N = nucleoWirwir(osciladorWirwir, filtroZWirwir);
+const N = nucleoWirwir(osciladorWirwir, filtroZWirwir, efectosWirwir);
 // Los parámetros por capa (2026-11-25): las pruebas de antes hablan de una envolvente y un filtro
 // para todo; `PD` los pasa a las tres capas con sus nombres de ahora.
 const DE_ANTES = { atq: ['vat'], dec: ['vdt'], sos: ['vbp', 'vsl'], sol: ['vrt'], vel: ['vvs'], ftipo: ['ft'], corte: ['fc'], reso: ['fr'], fenv: ['fi'], fatq: ['fat'], fdec: ['fdt'] };
@@ -995,6 +996,56 @@ function dB24() {
   a.ver('en vivo: la capa 1 dice en qué lugar de la fila va (la mitad)', v && v[0] ? v[0].po : -9, 0.5, 0.01);
   a.mayorQue('… y su corte va abierto por la envolvente (Hz)', v && v[0] ? v[0].fc : 0, 1500);
   a.ver('… y las otras capas, nada', v && v[1] === null && v[2] === null ? 1 : 0, 1, 0);
+}
+
+// 2026-12-30: LOS DOS EFECTOS DEL FINAL (FX 1 y FX 2), como en el Korg M1
+{
+  const sierra = { osc: { forma: 3, ancho: 50 } };
+  const z = [{ baja: 0, alta: 127, raiz: 60, capas: [sierra] }];
+  // una nota corta y su cola
+  const suena = (o, seg = 2, notas = [[0, 'on', 57], [0.3, 'off', 57]]) => correr(nuevo(z, []), seg, notas, porDefecto(N, { c1vat: 1, c1vrt: 20, ...o }));
+  const nivel = (x, d, h) => Math.sqrt(x.subarray(Math.round(d * FM), Math.round(h * FM)).reduce((q, y) => q + y * y, 0) / Math.round((h - d) * FM));
+  const T = Object.fromEntries(N.TIPOS_FX.map((x, i) => [x, i]));
+  const seco = suena({});
+  const sinFx = correr(nuevo(z, []), 2, [[0, 'on', 57], [0.3, 'off', 57]], porDefecto(N, { c1vat: 1, c1vrt: 20, fx1m: 90, fx2f: 80, fxr: 1 }));
+  a.ver('FX: los dos apagados, el sonido es idéntico', seco.L.every((y, i) => y === sinFx.L[i] && seco.R[i] === sinFx.R[i]) ? 1 : 0, 1, 0);
+  a.menorQue('FX: sin efectos, a los 0,6 s ya no suena', nivel(seco.L, 0.6, 1), 1e-6);
+  for (const [i, nombre] of N.TIPOS_FX.entries()) {
+    if (!i) continue;
+    const extremo = suena({ fx1t: i, fx1l: 10, fx1r: 1000, fx1p: 100, fx1v: 15, fx1f: 95, fx1b: 20000, fx1m: 100, fx2t: i, fx2f: -95, fx2m: 100 }, 6);
+    a.ver(`FX: ${nombre}, con todo al máximo y dos seguidos, no se dispara`, extremo.L.every((y) => Number.isFinite(y) && Math.abs(y) < 8) ? 1 : 0, 1, 0);
+    const uno = suena({ fx1t: i });
+    a.mayorQue(`FX: ${nombre} cambia el sonido`, diferencia(uno.L, seco.L), 1e-4);
+  }
+  const largo = suena({ fx1t: T['Salón'], fx1l: 4, fx1m: 50 }, 3);
+  const corto = suena({ fx1t: T['Salón'], fx1l: 0.5, fx1m: 50 }, 3);
+  a.mayorQue('FX: el Salón deja cola', nivel(largo.L, 1, 1.5), 1e-4);
+  a.menorQue('FX: con menos Largo, la cola se apaga antes', nivel(corto.L, 1, 1.5) / nivel(largo.L, 1, 1.5), 0.05);
+  const eco = suena({ fx1t: T.Eco, fx1r: 600, fx1f: 50, fx1b: 20000, fx1m: 50 }, 2);
+  a.mayorQue('FX: el Eco repite a los 600 ms', nivel(eco.L, 0.65, 0.85), 0.01);
+  a.menorQue('FX: … y entre la nota y la repetición, nada', nivel(eco.L, 0.45, 0.58), 1e-5);
+  const cruz = suena({ fx1t: T['Eco cruzado'], fx1r: 400, fx1m: 50 }, 2);
+  a.mayorQue('FX: en el Eco cruzado la primera repetición va a la izquierda', nivel(cruz.L, 0.42, 0.68) / (nivel(cruz.R, 0.42, 0.68) + 1e-9), 100);
+  a.mayorQue('FX: … y la segunda a la derecha', nivel(cruz.R, 0.82, 1.08) / (nivel(cruz.L, 0.82, 1.08) + 1e-9), 100);
+  const cho = suena({ fx1t: T.Chorus }, 1, [[0, 'on', 57]]);
+  a.mayorQue('FX: el Chorus separa las orejas', diferencia(cho.L, cho.R), 0.01);
+  // serie y paralelo: en serie, el eco también se repite con reverberación; en paralelo, sale seco
+  const dos = { fx1t: T.Eco, fx1r: 900, fx1f: 0, fx1m: 50, fx2t: T.Cuarto, fx2l: 0.3, fx2m: 50 };
+  const serie = suena({ ...dos, fxr: 0 }, 2);
+  const paral = suena({ ...dos, fxr: 1 }, 2);
+  a.mayorQue('FX: en serie, la repetición pasa por el Cuarto', nivel(serie.L, 1.25, 1.35), 1e-4);
+  a.menorQue('FX: en paralelo, no', nivel(paral.L, 1.25, 1.35), 1e-5);
+  // callar todo se lleva también las colas
+  const s = nuevo(z, []);
+  const p = porDefecto(N, { fx1t: T['Salón'], fx1l: 10, fx1m: 80 });
+  const L = new Float32Array(FM);
+  const R = new Float32Array(FM);
+  s.notaOn(57, 100, p);
+  for (let i = 0; i < FM; i += 128) {
+    if (i === 128 * 100) s.callar();
+    s.procesar(L, R, i, Math.min(FM, i + 128), p);
+  }
+  a.menorQue('FX: al callar todo, se callan también las colas', nivel(L, 0.45, 0.9), 1e-6);
 }
 
 a.cerrar();

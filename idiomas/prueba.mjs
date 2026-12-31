@@ -62,9 +62,10 @@ for (const a of archivos) {
   const { nucleoWirwir } = await import('../wirwir/nucleo.js');
   const { osciladorWirwir } = await import('../wirwir/oscilador.js');
   const { filtroZWirwir } = await import('../wirwir/filtroz.js');
-  for (const p of nucleoWirwir(osciladorWirwir, filtroZWirwir).PARAMS) {
-    const partes = p.nombre.replace(/^(Banda|Capa|Ruta) \d+: /, '').split(': ');
-    if (/^(Banda|Capa|Ruta) \d+: /.test(p.nombre)) mirar(p.nombre.split(' ')[0]);
+  const { efectosWirwir } = await import('../wirwir/efectos.js');
+  for (const p of nucleoWirwir(osciladorWirwir, filtroZWirwir, efectosWirwir).PARAMS) {
+    const partes = p.nombre.replace(/^(Banda|Capa|Ruta|FX) \d+: /, '').split(': ');
+    if (/^(Banda|Capa|Ruta|FX) \d+: /.test(p.nombre)) mirar(p.nombre.split(' ')[0]);
     for (const x of partes) if (!/ \d$/.test(x) || !(x in _TEXTOS)) mirar(x);
     if (p.corto) mirar(p.corto);
     for (const o of p.opciones || []) mirar(o);

@@ -276,6 +276,22 @@ CAPA = { m, ini, lIni, lFin, fin, loop, alt: [a, l, r], gan, pan, afinar, cortes
      en la carpeta Fuente, con una fila de ondas, se ve en el color de acento la onda mezclada que suena.
    - FALTA: oírlo y verlo con sonido de verdad (en el espacio de Claude solo se prueba con Node y la vista).
 
+## Los dos efectos del final (2026-12-30)
+
+JP: «¿podemos agregarle dos canales de efecto como el korg?», «los 2 efx basados en el korg m1». En
+`efectos.js`, aparte del corazón: `nucleoWirwir(oscilador, filtroZ, efectos)`; sin el tercero, Wirwir anda
+igual pero sin esos parámetros.
+
+- Van después de la distorsión general, sobre todo lo que suena, y siguen con las voces calladas (las
+  colas). En silencio y con la cola apagada no se calculan. «Callar todo» se lleva también las colas.
+- 17 parámetros: `fxr` (Serie o Paralelo) y, por efecto (`fx1…`, `fx2…`), tipo, largo, retardo, profundidad,
+  velocidad, realimentación, brillo y mezcla. Cada nombre significa lo mismo en todos los tipos; la
+  carátula muestra solo los que el tipo usa y, al elegirlo, los pone en valores que suenan.
+- El chorus va al revés en cada oreja, como se midió en «Mono Synth» del M1. Los valores del M1 (profundidad
+  0–99) no son las mismas unidades: se ajusta de oído.
+- La reverberación es calculada (ocho líneas realimentadas), no la de `reverberacion/`, que usa la
+  convolución del navegador y no puede ir dentro del hilo de audio.
+
 ## Presets (2026-11-26)
 
 JP: «presets que se puedan grabar»; un preset es **el instrumento entero**, como un programa del Korg M1 (las capas son sus osciladores). Guardados en la caja y en un archivo (hasta el 2026-11-29, también en el navegador); de fábrica, «algunos de a poco».

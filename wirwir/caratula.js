@@ -11,11 +11,12 @@ import { t } from '../comun/idiomas.js';
 import { nucleoWirwir } from './nucleo.js';
 import { osciladorWirwir } from './oscilador.js';
 import { filtroZWirwir } from './filtroz.js';
+import { efectosWirwir } from './efectos.js';
 import { parejos } from './tajadas.js';
 import { crearMoldeado } from './moldear.js';
 import { FABRICA, DIGITAL1, SAXO90, estadoDeFabrica, empaquetar, desempaquetar, sinDireccion, empaquetarOnda, desempaquetarOnda, EN_CAJA_ONDA } from './presets.js';
 
-const N = nucleoWirwir(osciladorWirwir, filtroZWirwir);
+const N = nucleoWirwir(osciladorWirwir, filtroZWirwir, efectosWirwir);
 const NOTA_BAJA = 24; // C1
 const NOTA_ALTA = 108; // C8
 const NOMBRES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -1036,6 +1037,9 @@ export function crearCaratula(nodo) {
   // (las rutas de la matriz, una hoja cada una)
   GRUPOS.push(['macros', 'Macros']);
   GRUPOS.push(['pasos', 'Pasos']);
+  GRUPOS.push(['fx', 'FX']);
+  GRUPOS.push(['fx1', 'FX 1']);
+  GRUPOS.push(['fx2', 'FX 2']);
   const textoDe = (p, x) => `${numero(x, p.dec !== undefined ? p.dec : 0)}${p.unidad ? ` ${p.unidad}` : ''}`;
   const mandar = (id, x) => void nodo.setParameterValues({ [id]: { id, value: x, normalized: false } });
   const generales = {};
@@ -1071,6 +1075,37 @@ export function crearCaratula(nodo) {
     hojas[g] = hoja;
   }
 
+
+  // --- LOS DOS EFECTOS (2026-12-30): cada uno muestra solo las perillas que su tipo usa; al elegir otro
+  // tipo, esas perillas parten en valores que suenan (`PARTIDA_FX`).
+  const perillasFx = { 1: {}, 2: {} };
+  for (const n of [1, 2]) {
+    for (const c of ['l', 'r', 'p', 'v', 'f', 'b', 'm']) perillasFx[n][c] = generales[`fx${n}${c}`];
+    const lista = generales[`fx${n}t`];
+    let tipoVisto = -1;
+    const mostrarFx = (tipo) => {
+      if (tipo === tipoVisto) return;
+      tipoVisto = tipo;
+      const usa = N.USA_FX[tipo] || [];
+      for (const [c, k] of Object.entries(perillasFx[n])) k.el.style.display = usa.includes(c) ? 'flex' : 'none';
+    };
+    lista.el.addEventListener('change', () => {
+      const tipo = Number(lista.el.value);
+      for (const [c, x] of Object.entries(N.PARTIDA_FX[tipo] || {})) {
+        mandar(`fx${n}${c}`, x);
+        perillasFx[n][c].poner(x);
+      }
+      mostrarFx(tipo);
+    });
+    generales[`fx${n}t`] = {
+      ...lista,
+      poner: (x) => {
+        lista.poner(x);
+        mostrarFx(Math.round(x));
+      },
+    };
+    mostrarFx(0);
+  }
 
   // --- LAS MACROS (2026-11-30): cuatro perillas con nombre, que se usan como fuente en la matriz. El
   // nombre va en el instrumento (`inst.macros`); en las listas de fuentes de las rutas se ve al lado
@@ -1331,6 +1366,18 @@ export function crearCaratula(nodo) {
         const dos = el('div', 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6px;align-items:stretch;');
         for (const [nombre, cortos] of [['', ['mhm', 'mhi', 'mhz']], ['', ['mrm', 'mrf', 'mrz']], ['', ['mcm', 'mct', 'mcy']]]) dos.append(conjunto(nombre ? t(nombre) : '', moldeado.crearGrupo(cortos, true)));
         return [marco(arriba, sub, conjunto(t('Capa'), dos))];
+      },
+    ],
+    [
+      'fx',
+      'FX',
+      () => {
+        const uno = (n) => {
+          const g = el('div', 'display:grid;grid-template-columns:2fr repeat(5,minmax(0,1fr));gap:4px;align-items:start;min-height:78px;');
+          g.append(...['t', 'l', 'r', 'p', 'v', 'f', 'b', 'm'].map((c) => pieza(`fx${n}${c}`)));
+          return conjunto(t(`FX ${n}`), g);
+        };
+        return [marco(conjunto('', fila(['fxr'], 3)), uno(1), uno(2))];
       },
     ],
   ];

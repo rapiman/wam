@@ -477,6 +477,15 @@ const TEXTOS = {
   Final: ['End', 'Final', 'Fin', 'Amaiera', 'Конец', 'エンド', '끝', '结束', 'สุดท้าย'],
   'Fácil': ['Easy', 'Fácil', 'Facile', 'Erraza', 'Просто', 'イージー', '간편', '简易', 'ง่าย'],
   Control: ['Control', 'Controle', 'Contrôle', 'Kontrola', 'Управление', 'コントロール', '컨트롤', '控制', 'ควบคุม'],
+  // los dos efectos del final (2026-12-30)
+  FX: ['FX', 'FX', 'FX', 'FX', 'FX', 'FX', 'FX', 'FX', 'FX'],
+  'FX 1': ['FX 1', 'FX 1', 'FX 1', 'FX 1', 'FX 1', 'FX 1', 'FX 1', 'FX 1', 'FX 1'],
+  'FX 2': ['FX 2', 'FX 2', 'FX 2', 'FX 2', 'FX 2', 'FX 2', 'FX 2', 'FX 2', 'FX 2'],
+  Salón: ['Hall', 'Salão', 'Salle', 'Aretoa', 'Зал', 'ホール', '홀', '大厅', 'ฮอลล์'],
+  Cuarto: ['Room', 'Quarto', 'Pièce', 'Gela', 'Комната', 'ルーム', '룸', '房间', 'ห้อง'],
+  Eco: ['Echo', 'Eco', 'Écho', 'Oihartzuna', 'Эхо', 'エコー', '에코', '回声', 'เอคโค'],
+  'Eco cruzado': ['Cross echo', 'Eco cruzado', 'Écho croisé', 'Oihartzun gurutzatua', 'Перекрёстное эхо', 'クロスエコー', '크로스 에코', '交叉回声', 'เอคโคไขว้'],
+  'Conexión de los efectos': ['Effects routing', 'Ligação dos efeitos', 'Branchement des effets', 'Efektuen konexioa', 'Соединение эффектов', 'エフェクトの接続', '이펙트 연결', '效果连接', 'การต่อเอฟเฟกต์'],
   Efectos: ['Effects', 'Efeitos', 'Effets', 'Efektuak', 'Эффекты', 'エフェクト', '이펙트', '效果', 'เอฟเฟกต์'],
   'Realce de armónicos': ['Harmonic enhancer', 'Realce de harmônicos', 'Rehausseur d’harmoniques', 'Harmonikoen indartzailea', 'Усилитель гармоник', 'ハーモニック・エンハンサー', '하모닉 인핸서', '谐波增强', 'ตัวเสริมฮาร์มอนิก'],
   Resonador: ['Resonator', 'Ressonador', 'Résonateur', 'Erresonadorea', 'Резонатор', 'レゾネーター', '레조네이터', '共鸣器', 'ตัวสั่นพ้อง'],
@@ -683,7 +692,7 @@ export function t(texto, cual = idioma()) {
 export function tEtiqueta(texto, cual = idioma()) {
   if (TEXTOS[texto]) return t(texto, cual);
   // «Banda 3: Q», «Capa 2: Corte», «Capa 1: Tecla en los tiempos del volumen: Ataque»: cada parte
-  const m = /^(Banda|Capa|Ruta) (\d+)(?:: (.+))?$/.exec(String(texto));
+  const m = /^(Banda|Capa|Ruta|FX) (\d+)(?:: (.+))?$/.exec(String(texto));
   if (!m) return texto;
   const resto = m[3] ? m[3].split(': ').map((x) => t(x, cual)).join(': ') : '';
   return `${t(m[1], cual)} ${m[2]}${resto ? `: ${resto}` : ''}`;

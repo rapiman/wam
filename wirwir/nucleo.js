@@ -87,10 +87,12 @@
 // en el cubo elegido; el «Corte» corre todo el dibujo (2000 Hz lo deja como está) y lo mueven, como
 // siempre, la envolvente del filtro, el vaivén y la matriz. Detalle en `filtroz.js`.
 
-export function nucleoWirwir(oscilador, filtroZ) {
+export function nucleoWirwir(oscilador, filtroZ, efectos) {
   const TIPOS_FILTRO = ['Apagado', 'Pasa bajos', 'Pasa altos', 'Pasa banda', 'Morph'];
   // el filtro Morph (2026-11-30): siete secciones y sus cubos, en `filtroz.js`
   const Z = filtroZ();
+  // los dos efectos del final (2026-12-30), en `efectos.js`; sin ellos, Wirwir anda igual
+  const FX = efectos ? efectos() : null;
   const FORMAS = ['Seno', 'Triángulo', 'Cuadrada', 'Sierra', 'Azar'];
   const DESTINOS = ['Altura', 'Volumen', 'Filtro', 'Distorsión', 'Paneo', 'Sync', 'Onda'];
   // LA MATRIZ DE MODULACIÓN (2026-11-30, JP: «8», «matriz», con rueda y aftertouch): ocho rutas,
@@ -291,6 +293,7 @@ export function nucleoWirwir(oscilador, filtroZ) {
     ...capa(1),
     ...capa(2),
     ...capa(3),
+    ...(FX ? FX.PARAMS : []),
   ];
   const VOCES = 32;
   const CRUCE_S = 0.004; // el loop se junta con un fundido de 4 ms, para que no haga clic
@@ -310,6 +313,7 @@ export function nucleoWirwir(oscilador, filtroZ) {
   const { armonicosDeOsc, tablasDibujadas, tablasDeFila, tablaPara, cicloDibujado, armonicosDeCiclo, cruda, onda, oscilar } = oscilador();
 
   function crear(fm) {
+    const fx = FX ? FX.crear(fm) : null;
     const muestras = new Map(); // m → { c: Float32Array[], fm }
     let zonas = [];
     const voces = [];
@@ -823,6 +827,7 @@ export function nucleoWirwir(oscilador, filtroZ) {
 
     function callar() {
       for (const v of voces) v.ahogo = v.ahogo || AHOGO_S * fm;
+      if (fx) fx.callar();
     }
 
     // Un vaivén en su fase (0…1): de −1 a 1.
@@ -1509,6 +1514,9 @@ export function nucleoWirwir(oscilador, filtroZ) {
           sR[i] = sR[i] * (1 - mez) + Math.tanh(g * sR[i]) * comp * mez;
         }
       }
+
+      // --- FX 1 y FX 2, al final de todo (siguen con las voces calladas: las colas)
+      if (fx) fx.procesar(sL, sR, desde, hasta, p);
     }
 
     return {
@@ -1566,5 +1574,8 @@ export function nucleoWirwir(oscilador, filtroZ) {
     };
   }
 
-  return { PARAMS, TIPOS_FILTRO, CUBOS: Z.NOMBRES, respuestaZ: Z.respuesta, complejoZ: Z.complejo, FORMAS, DESTINOS, FUENTES_M, DESTINOS_M, RUTAS, MACROS, POLARIDAD, crear, cicloDibujado, armonicosDeCiclo, armonicosDeOsc };
+  return {
+    ...(FX ? { TIPOS_FX: FX.TIPOS_FX, USA_FX: FX.USA_FX, PARTIDA_FX: FX.PARTIDA_FX } : {}),
+    PARAMS, TIPOS_FILTRO, CUBOS: Z.NOMBRES, respuestaZ: Z.respuesta, complejoZ: Z.complejo, FORMAS, DESTINOS, FUENTES_M, DESTINOS_M, RUTAS, MACROS, POLARIDAD, crear, cicloDibujado, armonicosDeCiclo, armonicosDeOsc,
+  };
 }

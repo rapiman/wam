@@ -88,9 +88,10 @@ sigue en esta línea:
 
 - **Split Sync** (JP: «muy cumbia villera») y **CrystalIce**: probados en WAV, sin respuesta todavía.
   Recetas en `/root/wirwir-herramientas/korg/recetas.md`. Después, Wave Sweep (parece la misma onda).
-- **Digital2 a Digital5**, Clav, Voice, EP1 y Orgn1 del M1: falta la grabación (Do2, un segundo cada una,
-  con el M1 plano).
-- **Chorus** propio para Wirwir: muchos sonidos de esos años dependen de él. Por decidir (JP).
+- Del M1 no se hace la serie completa (JP: «hay pocos sonidos que quiero rescatar de ahí»): solo los que
+  vaya eligiendo.
+- **FX 1 y FX 2**: hechos (2026-12-30), en `efectos.js`. «Habladora» y «Mono ancho» ya los
+  usan. Otros tipos del M1, si hacen falta: ecualizador, exciter, rotary, reflexiones tempranas.
 
 Hechos de los vientos: Flauta traversa, Clarinete, Oboe, Trombón, Saxo tenor,
 Flauta dulce; una nota a la vez, ligado que funde entre muestras, nivel igualado. Y Tuba, Píccolo,

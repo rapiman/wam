@@ -1590,9 +1590,10 @@ function mandarConFunciones(audioWorklet, fn, moduleId, ...cosas) {
 }
 
 // wirwir/nucleo.js
-function nucleoWirwir(oscilador, filtroZ) {
+function nucleoWirwir(oscilador, filtroZ, efectos) {
   const TIPOS_FILTRO = ["Apagado", "Pasa bajos", "Pasa altos", "Pasa banda", "Morph"];
   const Z = filtroZ();
+  const FX = efectos ? efectos() : null;
   const FORMAS = ["Seno", "Tri\xE1ngulo", "Cuadrada", "Sierra", "Azar"];
   const DESTINOS = ["Altura", "Volumen", "Filtro", "Distorsi\xF3n", "Paneo", "Sync", "Onda"];
   const FUENTES_M = ["Ninguna", "Vaiv\xE9n 1", "Vaiv\xE9n 2", "Envolvente de volumen", "Envolvente de filtro", "Envolvente de altura", "Intensidad", "Tecla", "Azar por nota", "Rueda de modulaci\xF3n", "Aftertouch", "Macro 1", "Macro 2", "Macro 3", "Macro 4", "Pasos"];
@@ -1780,7 +1781,8 @@ function nucleoWirwir(oscilador, filtroZ) {
     ...Array.from({ length: RUTAS }, (_, i) => ruta(i + 1)).flat(),
     ...capa(1),
     ...capa(2),
-    ...capa(3)
+    ...capa(3),
+    ...FX ? FX.PARAMS : []
   ];
   const VOCES = 32;
   const CRUCE_S = 4e-3;
@@ -1795,6 +1797,7 @@ function nucleoWirwir(oscilador, filtroZ) {
   const porTiempo = (pol, cant, x) => Math.pow(2, POL[Math.round(pol)] * cant * x * 3);
   const { armonicosDeOsc, tablasDibujadas, tablasDeFila, tablaPara, cicloDibujado, armonicosDeCiclo, cruda, onda, oscilar } = oscilador();
   function crear(fm) {
+    const fx = FX ? FX.crear(fm) : null;
     const muestras = /* @__PURE__ */ new Map();
     let zonas = [];
     const voces = [];
@@ -2267,6 +2270,7 @@ function nucleoWirwir(oscilador, filtroZ) {
     }
     function callar() {
       for (const v2 of voces) v2.ahogo = v2.ahogo || AHOGO_S * fm;
+      if (fx) fx.callar();
     }
     const forma = (k, ph, l) => {
       if (k === 0) return Math.sin(2 * Math.PI * ph);
@@ -2898,6 +2902,7 @@ function nucleoWirwir(oscilador, filtroZ) {
           sR[i] = sR[i] * (1 - mez) + Math.tanh(g * sR[i]) * comp * mez;
         }
       }
+      if (fx) fx.procesar(sL, sR, desde, hasta, p);
     }
     return {
       ponerMuestra(m, canales, fmMuestra) {
@@ -2952,7 +2957,25 @@ function nucleoWirwir(oscilador, filtroZ) {
       }
     };
   }
-  return { PARAMS, TIPOS_FILTRO, CUBOS: Z.NOMBRES, respuestaZ: Z.respuesta, complejoZ: Z.complejo, FORMAS, DESTINOS, FUENTES_M, DESTINOS_M, RUTAS, MACROS, POLARIDAD, crear, cicloDibujado, armonicosDeCiclo, armonicosDeOsc };
+  return {
+    ...FX ? { TIPOS_FX: FX.TIPOS_FX, USA_FX: FX.USA_FX, PARTIDA_FX: FX.PARTIDA_FX } : {},
+    PARAMS,
+    TIPOS_FILTRO,
+    CUBOS: Z.NOMBRES,
+    respuestaZ: Z.respuesta,
+    complejoZ: Z.complejo,
+    FORMAS,
+    DESTINOS,
+    FUENTES_M,
+    DESTINOS_M,
+    RUTAS,
+    MACROS,
+    POLARIDAD,
+    crear,
+    cicloDibujado,
+    armonicosDeCiclo,
+    armonicosDeOsc
+  };
 }
 
 // wirwir/oscilador.js
@@ -3352,11 +3375,311 @@ function filtroZWirwir() {
   return { NOMBRES: NOMBRES2, SECC, REF, nuevo, coefs, pasar, pasar2, respuesta, complejo };
 }
 
+// wirwir/efectos.js
+function efectosWirwir() {
+  const TIPOS_FX = ["Apagado", "Sal\xF3n", "Cuarto", "Eco", "Eco cruzado", "Chorus", "Flanger", "Phaser", "Tr\xE9molo"];
+  const CONEXIONES = ["Serie", "Paralelo"];
+  const USA = [[], ["l", "r", "b", "m"], ["l", "r", "b", "m"], ["r", "f", "b", "m"], ["r", "f", "b", "m"], ["r", "p", "v", "m"], ["r", "p", "v", "f", "m"], ["p", "v", "f", "m"], ["p", "v", "m"]];
+  const PARTIDA = [
+    {},
+    { l: 2.4, r: 20, b: 6e3, m: 25 },
+    { l: 0.9, r: 5, b: 7e3, m: 25 },
+    { r: 375, f: 35, b: 6e3, m: 30 },
+    { r: 250, f: 45, b: 6e3, m: 30 },
+    { r: 10, p: 60, v: 0.3, m: 40 },
+    { r: 3, p: 80, v: 0.2, f: 50, m: 50 },
+    { p: 60, v: 0.4, f: 30, m: 50 },
+    { p: 70, v: 4, m: 100 }
+  ];
+  const fx = (n) => [
+    { id: `fx${n}t`, nombre: `FX ${n}: Tipo`, corto: "Tipo", grupo: `fx${n}`, tipo: "choice", opciones: TIPOS_FX, defecto: 0, min: 0, max: TIPOS_FX.length - 1 },
+    { id: `fx${n}l`, nombre: `FX ${n}: Largo`, corto: "Largo", grupo: `fx${n}`, min: 0.2, max: 10, defecto: 2.4, unidad: "s", paso: 0.01, dec: 2, log: true },
+    { id: `fx${n}r`, nombre: `FX ${n}: Retardo`, corto: "Retardo", grupo: `fx${n}`, min: 0.5, max: 1e3, defecto: 10, unidad: "ms", paso: 0.1, dec: 1, log: true },
+    { id: `fx${n}p`, nombre: `FX ${n}: Profundidad`, corto: "Profundidad", grupo: `fx${n}`, min: 0, max: 100, defecto: 60, unidad: "%", paso: 1 },
+    { id: `fx${n}v`, nombre: `FX ${n}: Velocidad`, corto: "Velocidad", grupo: `fx${n}`, min: 0.03, max: 15, defecto: 0.3, unidad: "Hz", paso: 0.01, dec: 2, log: true },
+    { id: `fx${n}f`, nombre: `FX ${n}: Realimentaci\xF3n`, corto: "Realimentaci\xF3n", grupo: `fx${n}`, min: -95, max: 95, defecto: 35, unidad: "%", paso: 1 },
+    { id: `fx${n}b`, nombre: `FX ${n}: Brillo`, corto: "Brillo", grupo: `fx${n}`, min: 500, max: 2e4, defecto: 6e3, unidad: "Hz", paso: 1, log: true },
+    { id: `fx${n}m`, nombre: `FX ${n}: Mezcla`, corto: "Mezcla", grupo: `fx${n}`, min: 0, max: 100, defecto: 30, unidad: "%", paso: 1 }
+  ];
+  const PARAMS = [{ id: "fxr", nombre: "Conexi\xF3n de los efectos", corto: "Conexi\xF3n", grupo: "fx", tipo: "choice", opciones: CONEXIONES, defecto: 0, min: 0, max: 1 }, ...fx(1), ...fx(2)];
+  const entre2 = (x, a, b) => Math.min(b, Math.max(a, x));
+  const nada = (x) => x > -1e-15 && x < 1e-15 ? 0 : x;
+  const triangulo = (u) => 1 - 4 * Math.abs(u - Math.floor(u) - 0.5);
+  const crearFx = (fm) => {
+    let LARGO = 1;
+    while (LARGO < 1.1 * fm) LARGO *= 2;
+    const MASC = LARGO - 1;
+    let lI = null;
+    let lD = null;
+    let w = 0;
+    let vuelta = 0;
+    let atraso = -1;
+    let fI = 0;
+    let fD = 0;
+    let tipo = 0;
+    const ETAPAS = 8;
+    const px = new Float64Array(ETAPAS * 2);
+    const py = new Float64Array(ETAPAS * 2);
+    let uI = 0;
+    let uD = 0;
+    let aI = 0;
+    let aD = 0;
+    let falta = 0;
+    const MS = [31.7, 37.1, 41.3, 47.9, 53.3, 59.9, 67.1, 73.7];
+    const DIF = [4.7, 3.6, 12.7, 9.3];
+    let red = null;
+    const armarRed = (cuarto) => {
+      const k = cuarto ? 0.45 : 1;
+      red = {
+        cuarto,
+        l: MS.map((x) => new Float32Array(Math.max(8, Math.round(x * k * fm / 1e3)))),
+        i: new Int32Array(8),
+        z: new Float64Array(8),
+        y: new Float64Array(8),
+        g: new Float64Array(8),
+        dl: [0, 1].flatMap((o) => DIF.map((x) => new Float32Array(Math.max(4, Math.round(x * (o ? 1.07 : 1) * (cuarto ? 0.7 : 1) * fm / 1e3))))),
+        di: new Int32Array(8),
+        largo: -1
+      };
+    };
+    const limpiar = () => {
+      if (lI) {
+        lI.fill(0);
+        lD.fill(0);
+      }
+      px.fill(0);
+      py.fill(0);
+      uI = uD = fI = fD = 0;
+      atraso = -1;
+      falta = 0;
+      red = null;
+    };
+    const leer = (l, d) => {
+      const pos = w - d;
+      const k = Math.floor(pos);
+      const f = pos - k;
+      return l[k & MASC] * (1 - f) + l[k + 1 & MASC] * f;
+    };
+    const difundir = (x, o) => {
+      for (let k = o; k < o + 4; k++) {
+        const l = red.dl[k];
+        const j = red.di[k];
+        const a = l[j];
+        const g = k - o < 2 ? 0.75 : 0.625;
+        const e = nada(x - g * a);
+        l[j] = e;
+        red.di[k] = j + 1 === l.length ? 0 : j + 1;
+        x = a + g * e;
+      }
+      return x;
+    };
+    return {
+      limpiar,
+      mojar(eI, eD, sI, sD, desde, hasta, q) {
+        if (q.t !== tipo) {
+          tipo = q.t;
+          limpiar();
+        }
+        if (!lI) {
+          lI = new Float32Array(LARGO);
+          lD = new Float32Array(LARGO);
+        }
+        const kb = q.b >= 18e3 ? 1 : 1 - Math.exp(-2 * Math.PI * entre2(q.b, 100, 2e4) / fm);
+        const fb = entre2(q.f / 100, -0.95, 0.95);
+        const prof = entre2(q.p / 100, 0, 1);
+        const baja = tipo === 6 || tipo === 7 ? Math.pow(1 - fb * fb, 0.75) : 1;
+        const paso = entre2(q.v, 0.01, 40) / fm;
+        const tope = tipo === 5 ? 50 : tipo === 6 ? 20 : 1e3;
+        const meta = Math.max(1, entre2(q.r, 0.1, tope) * fm / 1e3);
+        if (atraso < 0) atraso = meta;
+        const va = 1 - Math.exp(-1 / (0.05 * fm));
+        if (tipo === 1 || tipo === 2) {
+          if (!red || red.cuarto !== (tipo === 2)) armarRed(tipo === 2);
+          const R = red;
+          if (R.largo !== q.l) {
+            R.largo = q.l;
+            for (let k = 0; k < 8; k++) R.g[k] = Math.pow(10, -3 * R.l[k].length / (entre2(q.l, 0.1, 20) * fm));
+          }
+          for (let i = desde; i < hasta; i++) {
+            atraso += (meta - atraso) * va;
+            lI[w] = eI[i];
+            lD[w] = eD[i];
+            const xI = difundir(leer(lI, atraso), 0);
+            const xD = difundir(leer(lD, atraso), 4);
+            w = w + 1 & MASC;
+            let s = 0;
+            for (let k = 0; k < 8; k++) {
+              const a = R.l[k][R.i[k]];
+              R.z[k] = nada(R.z[k] + (a - R.z[k]) * kb);
+              R.y[k] = R.z[k] * R.g[k];
+              s += R.y[k];
+            }
+            s *= 0.25;
+            for (let k = 0; k < 8; k++) {
+              const l = R.l[k];
+              l[R.i[k]] = nada((k & 1 ? xD : xI) * 0.5 + R.y[k] - s);
+              R.i[k] = R.i[k] + 1 === l.length ? 0 : R.i[k] + 1;
+            }
+            const y = R.y;
+            sI[i] = 0.7 * (y[0] - y[2] + y[4] - y[6] + 0.5 * (y[1] - y[5]));
+            sD[i] = 0.7 * (y[1] - y[3] + y[5] - y[7] + 0.5 * (y[2] - y[6]));
+          }
+          return;
+        }
+        if (tipo === 3 || tipo === 4) {
+          const cruz = tipo === 4;
+          for (let i = desde; i < hasta; i++) {
+            atraso += (meta - atraso) * va;
+            const a = leer(lI, atraso);
+            const b = leer(lD, atraso);
+            fI = nada(fI + (a - fI) * kb);
+            fD = nada(fD + (b - fD) * kb);
+            if (cruz) {
+              lI[w] = 0.5 * (eI[i] + eD[i]) + fb * fD;
+              lD[w] = fI;
+            } else {
+              lI[w] = eI[i] + fb * fI;
+              lD[w] = eD[i] + fb * fD;
+            }
+            w = w + 1 & MASC;
+            sI[i] = fI;
+            sD[i] = fD;
+          }
+          return;
+        }
+        if (tipo === 5 || tipo === 6) {
+          const re = tipo === 6 ? fb : 0;
+          const lado = tipo === 5 ? 0.5 : 0.25;
+          for (let i = desde; i < hasta; i++) {
+            atraso += (meta - atraso) * va;
+            const am = atraso * 0.9 * prof;
+            const a = leer(lI, Math.max(1, atraso + am * triangulo(vuelta)));
+            const b = leer(lD, Math.max(1, atraso + am * triangulo(vuelta + lado)));
+            vuelta += paso;
+            if (vuelta >= 1) vuelta -= 1;
+            lI[w] = nada(baja * eI[i] + re * a);
+            lD[w] = nada(baja * eD[i] + re * b);
+            w = w + 1 & MASC;
+            sI[i] = a;
+            sD[i] = b;
+          }
+          return;
+        }
+        if (tipo === 7) {
+          const coef = (u) => {
+            const x = Math.tan(Math.PI * entre2(800 * Math.pow(2, 2.5 * prof * Math.sin(2 * Math.PI * u)), 20, 0.45 * fm) / fm);
+            return (x - 1) / (x + 1);
+          };
+          for (let i = desde; i < hasta; i++) {
+            if (falta <= 0) {
+              aI = coef(vuelta);
+              aD = coef(vuelta + 0.25);
+              falta = 8;
+            }
+            falta -= 1;
+            vuelta += paso;
+            if (vuelta >= 1) vuelta -= 1;
+            let l = baja * eI[i] + fb * uI;
+            let r = baja * eD[i] + fb * uD;
+            for (let j = 0; j < ETAPAS * 2; j += 2) {
+              const a = aI * l + px[j] - aI * py[j];
+              px[j] = l;
+              py[j] = l = nada(a);
+              const b = aD * r + px[j + 1] - aD * py[j + 1];
+              px[j + 1] = r;
+              py[j + 1] = r = nada(b);
+            }
+            uI = l;
+            uD = r;
+            sI[i] = l;
+            sD[i] = r;
+          }
+          return;
+        }
+        for (let i = desde; i < hasta; i++) {
+          const s = 0.5 * Math.sin(2 * Math.PI * vuelta);
+          vuelta += paso;
+          if (vuelta >= 1) vuelta -= 1;
+          sI[i] = eI[i] * (1 - prof * (0.5 - s));
+          sD[i] = eD[i] * (1 - prof * (0.5 + s));
+        }
+      }
+    };
+  };
+  const crear = (fm) => {
+    const F = [crearFx(fm), crearFx(fm)];
+    const Q = [1, 2].map((n) => ({ ids: ["t", "l", "r", "p", "v", "f", "b", "m"].map((c) => [c, `fx${n}${c}`]), t: 0, m: -1 }));
+    const DEF = {};
+    for (const p of PARAMS) DEF[p.id] = p.defecto;
+    let mI = [new Float32Array(128), new Float32Array(128)];
+    let mD = [new Float32Array(128), new Float32Array(128)];
+    const vm = 1 - Math.exp(-1 / (0.01 * fm));
+    let callado = 0;
+    let borrar = 0;
+    const procesar = (sL, sR, desde, hasta, p) => {
+      let hay = false;
+      for (const q of Q) {
+        const antes = q.t;
+        const m = q.m;
+        for (const [c, id] of q.ids) q[c] = p && Number.isFinite(p[id]) ? p[id] : DEF[id];
+        q.t = entre2(Math.round(q.t), 0, TIPOS_FX.length - 1);
+        q.meta = entre2(q.m / 100, 0, 1);
+        q.m = antes === q.t && m >= 0 ? m : q.meta;
+        if (q.t > 0) hay = true;
+      }
+      if (!hay) return;
+      if (borrar > 0) {
+        borrar -= hasta - desde;
+        if (borrar <= 0) for (const f of F) f.limpiar();
+        else for (const q of Q) q.meta = 0;
+      }
+      let pico = 0;
+      for (let i = desde; i < hasta; i++) pico = Math.max(pico, Math.abs(sL[i]), Math.abs(sR[i]));
+      if (pico > 1e-7) callado = 0;
+      else if (callado > 2 * fm) return;
+      if (mI[0].length < hasta) {
+        mI = mI.map(() => new Float32Array(hasta));
+        mD = mD.map(() => new Float32Array(hasta));
+      }
+      const paralelo = Math.round(p && Number.isFinite(p.fxr) ? p.fxr : 0) === 1 && Q[0].t > 0 && Q[1].t > 0;
+      if (paralelo) {
+        for (const k of [0, 1]) F[k].mojar(sL, sR, mI[k], mD[k], desde, hasta, Q[k]);
+        for (let i = desde; i < hasta; i++) {
+          const a = Q[0].m += (Q[0].meta - Q[0].m) * vm;
+          const b = Q[1].m += (Q[1].meta - Q[1].m) * vm;
+          const seco = Math.max(0, 1 - a - b);
+          sL[i] = sL[i] * seco + mI[0][i] * a + mI[1][i] * b;
+          sR[i] = sR[i] * seco + mD[0][i] * a + mD[1][i] * b;
+        }
+      } else {
+        for (const k of [0, 1]) {
+          const q = Q[k];
+          if (q.t === 0) continue;
+          F[k].mojar(sL, sR, mI[k], mD[k], desde, hasta, q);
+          for (let i = desde; i < hasta; i++) {
+            const a = q.m += (q.meta - q.m) * vm;
+            sL[i] = sL[i] * (1 - a) + mI[k][i] * a;
+            sR[i] = sR[i] * (1 - a) + mD[k][i] * a;
+          }
+        }
+      }
+      let sale = 0;
+      for (let i = desde; i < hasta; i++) sale = Math.max(sale, Math.abs(sL[i]), Math.abs(sR[i]));
+      callado = pico <= 1e-7 && sale <= 1e-6 ? callado + (hasta - desde) : 0;
+    };
+    const callar = () => {
+      borrar = Math.round(0.06 * fm);
+    };
+    return { procesar, callar };
+  };
+  return { TIPOS_FX, CONEXIONES, USA_FX: USA, PARTIDA_FX: PARTIDA, PARAMS, crear };
+}
+
 // wirwir/procesador.js
-function procesadorWirwir(moduleId, nucleo, oscilador, filtroZ) {
+function procesadorWirwir(moduleId, nucleo, oscilador, filtroZ, efectos) {
   const ambito = globalThis.webAudioModules.getModuleScope(moduleId);
   const { WamProcessor, WamParameterInfo } = ambito;
-  const N2 = nucleo(oscilador, filtroZ);
+  const N2 = nucleo(oscilador, filtroZ, efectos);
   const ids = N2.PARAMS.map((p) => p.id);
   class ProcesadorWirwir extends WamProcessor {
     constructor(options) {
@@ -4237,6 +4560,15 @@ var TEXTOS = {
   Final: ["End", "Final", "Fin", "Amaiera", "\u041A\u043E\u043D\u0435\u0446", "\u30A8\u30F3\u30C9", "\uB05D", "\u7ED3\u675F", "\u0E2A\u0E38\u0E14\u0E17\u0E49\u0E32\u0E22"],
   "F\xE1cil": ["Easy", "F\xE1cil", "Facile", "Erraza", "\u041F\u0440\u043E\u0441\u0442\u043E", "\u30A4\u30FC\u30B8\u30FC", "\uAC04\uD3B8", "\u7B80\u6613", "\u0E07\u0E48\u0E32\u0E22"],
   Control: ["Control", "Controle", "Contr\xF4le", "Kontrola", "\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435", "\u30B3\u30F3\u30C8\u30ED\u30FC\u30EB", "\uCEE8\uD2B8\uB864", "\u63A7\u5236", "\u0E04\u0E27\u0E1A\u0E04\u0E38\u0E21"],
+  // los dos efectos del final (2026-12-30)
+  FX: ["FX", "FX", "FX", "FX", "FX", "FX", "FX", "FX", "FX"],
+  "FX 1": ["FX 1", "FX 1", "FX 1", "FX 1", "FX 1", "FX 1", "FX 1", "FX 1", "FX 1"],
+  "FX 2": ["FX 2", "FX 2", "FX 2", "FX 2", "FX 2", "FX 2", "FX 2", "FX 2", "FX 2"],
+  Sal\u00F3n: ["Hall", "Sal\xE3o", "Salle", "Aretoa", "\u0417\u0430\u043B", "\u30DB\u30FC\u30EB", "\uD640", "\u5927\u5385", "\u0E2E\u0E2D\u0E25\u0E25\u0E4C"],
+  Cuarto: ["Room", "Quarto", "Pi\xE8ce", "Gela", "\u041A\u043E\u043C\u043D\u0430\u0442\u0430", "\u30EB\u30FC\u30E0", "\uB8F8", "\u623F\u95F4", "\u0E2B\u0E49\u0E2D\u0E07"],
+  Eco: ["Echo", "Eco", "\xC9cho", "Oihartzuna", "\u042D\u0445\u043E", "\u30A8\u30B3\u30FC", "\uC5D0\uCF54", "\u56DE\u58F0", "\u0E40\u0E2D\u0E04\u0E42\u0E04"],
+  "Eco cruzado": ["Cross echo", "Eco cruzado", "\xC9cho crois\xE9", "Oihartzun gurutzatua", "\u041F\u0435\u0440\u0435\u043A\u0440\u0451\u0441\u0442\u043D\u043E\u0435 \u044D\u0445\u043E", "\u30AF\u30ED\u30B9\u30A8\u30B3\u30FC", "\uD06C\uB85C\uC2A4 \uC5D0\uCF54", "\u4EA4\u53C9\u56DE\u58F0", "\u0E40\u0E2D\u0E04\u0E42\u0E04\u0E44\u0E02\u0E27\u0E49"],
+  "Conexi\xF3n de los efectos": ["Effects routing", "Liga\xE7\xE3o dos efeitos", "Branchement des effets", "Efektuen konexioa", "\u0421\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435 \u044D\u0444\u0444\u0435\u043A\u0442\u043E\u0432", "\u30A8\u30D5\u30A7\u30AF\u30C8\u306E\u63A5\u7D9A", "\uC774\uD399\uD2B8 \uC5F0\uACB0", "\u6548\u679C\u8FDE\u63A5", "\u0E01\u0E32\u0E23\u0E15\u0E48\u0E2D\u0E40\u0E2D\u0E1F\u0E40\u0E1F\u0E01\u0E15\u0E4C"],
   Efectos: ["Effects", "Efeitos", "Effets", "Efektuak", "\u042D\u0444\u0444\u0435\u043A\u0442\u044B", "\u30A8\u30D5\u30A7\u30AF\u30C8", "\uC774\uD399\uD2B8", "\u6548\u679C", "\u0E40\u0E2D\u0E1F\u0E40\u0E1F\u0E01\u0E15\u0E4C"],
   "Realce de arm\xF3nicos": ["Harmonic enhancer", "Realce de harm\xF4nicos", "Rehausseur d\u2019harmoniques", "Harmonikoen indartzailea", "\u0423\u0441\u0438\u043B\u0438\u0442\u0435\u043B\u044C \u0433\u0430\u0440\u043C\u043E\u043D\u0438\u043A", "\u30CF\u30FC\u30E2\u30CB\u30C3\u30AF\u30FB\u30A8\u30F3\u30CF\u30F3\u30B5\u30FC", "\uD558\uBAA8\uB2C9 \uC778\uD578\uC11C", "\u8C10\u6CE2\u589E\u5F3A", "\u0E15\u0E31\u0E27\u0E40\u0E2A\u0E23\u0E34\u0E21\u0E2E\u0E32\u0E23\u0E4C\u0E21\u0E2D\u0E19\u0E34\u0E01"],
   Resonador: ["Resonator", "Ressonador", "R\xE9sonateur", "Erresonadorea", "\u0420\u0435\u0437\u043E\u043D\u0430\u0442\u043E\u0440", "\u30EC\u30BE\u30CD\u30FC\u30BF\u30FC", "\uB808\uC870\uB124\uC774\uD130", "\u5171\u9E23\u5668", "\u0E15\u0E31\u0E27\u0E2A\u0E31\u0E48\u0E19\u0E1E\u0E49\u0E2D\u0E07"],
@@ -4433,7 +4765,7 @@ function t(texto, cual = idioma()) {
 }
 function tEtiqueta(texto, cual = idioma()) {
   if (TEXTOS[texto]) return t(texto, cual);
-  const m = /^(Banda|Capa|Ruta) (\d+)(?:: (.+))?$/.exec(String(texto));
+  const m = /^(Banda|Capa|Ruta|FX) (\d+)(?:: (.+))?$/.exec(String(texto));
   if (!m) return texto;
   const resto = m[3] ? m[3].split(": ").map((x) => t(x, cual)).join(": ") : "";
   return `${t(m[1], cual)} ${m[2]}${resto ? `: ${resto}` : ""}`;
@@ -5835,7 +6167,8 @@ var FABRICA = [
     inst: TODO([dib64(DIGITAL1, { afinar: -12 }), corrida(DIGITAL1, 0.165, { afinar: -12 })]),
     capa1: { ...HABLA },
     capa2: { ...HABLA, afi: -0.1 },
-    general: { vol: -8.5 }
+    // (chorus y salón, como lo lleva el M1; JP, 2026-12-31: «dale suena bien»)
+    general: { vol: -3, fx1t: 5, fx1r: 10, fx1p: 60, fx1v: 0.3, fx1m: 40, fx2t: 1, fx2l: 2.4, fx2r: 20, fx2b: 6e3, fx2m: 25 }
   },
   {
     // un oscilador por nota, con su onda por zona; el ataque parte unas 48 centésimas abajo y sube, más
@@ -5854,14 +6187,12 @@ var FABRICA = [
     general: { l1v: 4.9, l1p: 4, l1d: 0, vol: -6.5 }
   },
   {
-    // una sierra con el corte quieto y, en vez de un chorus estéreo lento, otras dos a los lados, 3
-    // centésimas arriba y abajo (medido: 2,6)
+    // una sierra con el corte quieto y un chorus estéreo lento (unas 2,6 centésimas arriba en una oreja y
+    // abajo en la otra, como se midió)
     nombre: "Mono ancho",
-    inst: TODO([osc(SIERRA), osc(SIERRA, { pan: -1, gan: -1 }), osc(SIERRA, { pan: 1, gan: -1 })]),
+    inst: TODO([osc(SIERRA)]),
     capa1: { ...ANCHO90 },
-    capa2: { ...ANCHO90, afi: 0.03 },
-    capa3: { ...ANCHO90, afi: -0.03 },
-    general: { mono: 1, vol: -12.5 }
+    general: { mono: 1, vol: -4, fx1t: 5, fx1r: 10, fx1p: 30, fx1v: 0.14, fx1m: 50 }
   }
 ];
 function estadoDeFabrica(P, params) {
@@ -5901,7 +6232,7 @@ function desempaquetarOnda(d) {
 }
 
 // wirwir/caratula.js
-var N = nucleoWirwir(osciladorWirwir, filtroZWirwir);
+var N = nucleoWirwir(osciladorWirwir, filtroZWirwir, efectosWirwir);
 var NOTA_BAJA = 24;
 var NOTA_ALTA = 108;
 var NOMBRES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
@@ -6838,6 +7169,9 @@ function crearCaratula(nodo) {
   ];
   GRUPOS.push(["macros", "Macros"]);
   GRUPOS.push(["pasos", "Pasos"]);
+  GRUPOS.push(["fx", "FX"]);
+  GRUPOS.push(["fx1", "FX 1"]);
+  GRUPOS.push(["fx2", "FX 2"]);
   const textoDe = (p, x) => `${numero(x, p.dec !== void 0 ? p.dec : 0)}${p.unidad ? ` ${p.unidad}` : ""}`;
   const mandar = (id, x) => void nodo.setParameterValues({ [id]: { id, value: x, normalized: false } });
   const generales = {};
@@ -6871,6 +7205,34 @@ function crearCaratula(nodo) {
       }
     }
     hojas[g] = hoja;
+  }
+  const perillasFx = { 1: {}, 2: {} };
+  for (const n of [1, 2]) {
+    for (const c of ["l", "r", "p", "v", "f", "b", "m"]) perillasFx[n][c] = generales[`fx${n}${c}`];
+    const lista = generales[`fx${n}t`];
+    let tipoVisto = -1;
+    const mostrarFx = (tipo) => {
+      if (tipo === tipoVisto) return;
+      tipoVisto = tipo;
+      const usa = N.USA_FX[tipo] || [];
+      for (const [c, k] of Object.entries(perillasFx[n])) k.el.style.display = usa.includes(c) ? "flex" : "none";
+    };
+    lista.el.addEventListener("change", () => {
+      const tipo = Number(lista.el.value);
+      for (const [c, x] of Object.entries(N.PARTIDA_FX[tipo] || {})) {
+        mandar(`fx${n}${c}`, x);
+        perillasFx[n][c].poner(x);
+      }
+      mostrarFx(tipo);
+    });
+    generales[`fx${n}t`] = {
+      ...lista,
+      poner: (x) => {
+        lista.poner(x);
+        mostrarFx(Math.round(x));
+      }
+    };
+    mostrarFx(0);
   }
   const nombresMacro = () => Array.from({ length: N.MACROS }, (_, k) => Array.isArray(inst.macros) && typeof inst.macros[k] === "string" ? inst.macros[k] : "");
   const filaNombresMacro = el("div", `display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:2px;`);
@@ -7108,6 +7470,18 @@ function crearCaratula(nodo) {
         const dos = el("div", "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6px;align-items:stretch;");
         for (const [nombre, cortos] of [["", ["mhm", "mhi", "mhz"]], ["", ["mrm", "mrf", "mrz"]], ["", ["mcm", "mct", "mcy"]]]) dos.append(conjunto(nombre ? t(nombre) : "", moldeado.crearGrupo(cortos, true)));
         return [marco(arriba, sub, conjunto(t("Capa"), dos))];
+      }
+    ],
+    [
+      "fx",
+      "FX",
+      () => {
+        const uno = (n) => {
+          const g = el("div", "display:grid;grid-template-columns:2fr repeat(5,minmax(0,1fr));gap:4px;align-items:start;min-height:78px;");
+          g.append(...["t", "l", "r", "p", "v", "f", "b", "m"].map((c) => pieza(`fx${n}${c}`)));
+          return conjunto(t(`FX ${n}`), g);
+        };
+        return [marco(conjunto("", fila(["fxr"], 3)), uno(1), uno(2))];
       }
     ]
   ];
@@ -7600,7 +7974,7 @@ var NodoWirwir = class extends WamNode {
     if (!p) {
       p = (async () => {
         await super.addModules(contexto, moduleId);
-        await mandarConFunciones(contexto.audioWorklet, procesadorWirwir, moduleId, nucleoWirwir, osciladorWirwir, filtroZWirwir);
+        await mandarConFunciones(contexto.audioWorklet, procesadorWirwir, moduleId, nucleoWirwir, osciladorWirwir, filtroZWirwir, efectosWirwir);
       })();
       mandados.set(contexto, p);
       p.catch(() => mandados.delete(contexto));

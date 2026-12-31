@@ -718,7 +718,8 @@ export const FABRICA = [
     inst: TODO([dib64(DIGITAL1, { afinar: -12 }), corrida(DIGITAL1, 0.165, { afinar: -12 })]),
     capa1: { ...HABLA },
     capa2: { ...HABLA, afi: -0.1 },
-    general: { vol: -8.5 },
+    // (chorus y salón, como lo lleva el M1; JP, 2026-12-31: «dale suena bien»)
+    general: { vol: -3, fx1t: 5, fx1r: 10, fx1p: 60, fx1v: 0.3, fx1m: 40, fx2t: 1, fx2l: 2.4, fx2r: 20, fx2b: 6000, fx2m: 25 },
   },
   {
     // un oscilador por nota, con su onda por zona; el ataque parte unas 48 centésimas abajo y sube, más
@@ -737,14 +738,12 @@ export const FABRICA = [
     general: { l1v: 4.9, l1p: 4, l1d: 0, vol: -6.5 },
   },
   {
-    // una sierra con el corte quieto y, en vez de un chorus estéreo lento, otras dos a los lados, 3
-    // centésimas arriba y abajo (medido: 2,6)
+    // una sierra con el corte quieto y un chorus estéreo lento (unas 2,6 centésimas arriba en una oreja y
+    // abajo en la otra, como se midió)
     nombre: 'Mono ancho',
-    inst: TODO([osc(SIERRA), osc(SIERRA, { pan: -1, gan: -1 }), osc(SIERRA, { pan: 1, gan: -1 })]),
+    inst: TODO([osc(SIERRA)]),
     capa1: { ...ANCHO90 },
-    capa2: { ...ANCHO90, afi: 0.03 },
-    capa3: { ...ANCHO90, afi: -0.03 },
-    general: { mono: 1, vol: -12.5 },
+    general: { mono: 1, vol: -4, fx1t: 5, fx1r: 10, fx1p: 30, fx1v: 0.14, fx1m: 50 },
   },
 ];
 

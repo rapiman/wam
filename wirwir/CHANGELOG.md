@@ -5,6 +5,10 @@ decisión está en `DISENO.md`; lo que viene, en `ROADMAP.md`. Versión del desc
 
 ## Sin publicar en Pizarrita (2026-12-30)
 
+- **FX 1 y FX 2**: dos efectos al final de todo el instrumento, como en el Korg M1, en serie o en
+  paralelo y guardados con el preset: Salón, Cuarto, Eco, Eco cruzado, Chorus, Flanger, Phaser y
+  Trémolo. Carpeta «FX». Apagados, el sonido queda idéntico.
+  «Habladora» lleva chorus y salón; «Mono ancho», una sola sierra con chorus.
 - Ondas **SYNTH90_Digital1**, **SYNTH90_TenorSax** y **SYNTH90_SawWave** en «Partir de», y los presets
   **Habladora** (usa la primera), **Saxo digital** y
   **Mono ancho**: sonidos de sintetizador de los noventa hechos solo con osciladores, ajustados a
